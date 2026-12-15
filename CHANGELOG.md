@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 – unreleased
+## 1.3.0 – 2026-12-15
 
 ### Android app
 - **Fire TV (ADB)**: for TVs that do not list the phone over Bluetooth (Fire OS, #3). The phone connects
