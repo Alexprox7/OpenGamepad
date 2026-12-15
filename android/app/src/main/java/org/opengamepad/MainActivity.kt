@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var shizuku: ShizukuScreen
     private lateinit var saver: ScreenSaver
     private lateinit var bluetooth: BluetoothGamepad
+    private val adb by lazy { org.opengamepad.adb.AdbGamepad(applicationContext) }
     private lateinit var macros: MacroEngine
     private lateinit var motion: MotionController
     private lateinit var amiiboLibrary: AmiiboLibrary
@@ -234,6 +235,7 @@ class MainActivity : ComponentActivity() {
             macros.output.collect { state ->
                 connection.send(state)
                 bluetooth.send(state)
+                adb.send(state)
                 motion.onPadState(state)
             }
         }
@@ -241,12 +243,19 @@ class MainActivity : ComponentActivity() {
             macros.keyboard.collect { keys ->
                 connection.sendKeys(keys)
                 bluetooth.sendKeys(keys.modifiers, keys.keys)
+                adb.sendKeys(keys.modifiers, keys.keys)
             }
         }
         lifecycleScope.launch {
             bluetooth.state.collect { state ->
                 if (state is BluetoothGamepad.State.Connected) showPad = true
                 if (state is BluetoothGamepad.State.Failed) toast("Bluetooth: ${state.reason}")
+            }
+        }
+        lifecycleScope.launch {
+            adb.state.collect { state ->
+                if (state is org.opengamepad.adb.AdbGamepad.State.Connected) showPad = true
+                if (state is org.opengamepad.adb.AdbGamepad.State.Failed) toast("ADB: ${state.reason}")
             }
         }
         lifecycleScope.launch { connection.feedback.collect(::onFeedback) }
@@ -286,7 +295,9 @@ class MainActivity : ComponentActivity() {
             val status by connection.status.collectAsState()
             val saverState by saver.state.collectAsState()
             val btState by bluetooth.state.collectAsState()
-            val statusText = (btState as? BluetoothGamepad.State.Connected)?.let {
+            val adbState by adb.state.collectAsState()
+            val statusText = (adbState as? org.opengamepad.adb.AdbGamepad.State.Connected)?.let { "ADB: ${it.host}" }
+                ?: (btState as? BluetoothGamepad.State.Connected)?.let {
                 if (bluetoothProfileId == SwitchProProfile.ID) {
                     "Switch: ${it.name}" + if (switchPlayer > 0) " · " + str(R.string.player, switchPlayer) else ""
                 } else {
@@ -331,6 +342,7 @@ class MainActivity : ComponentActivity() {
                         saver.exit()
                         connection.disconnect()
                         bluetooth.disconnectHost()
+                        adb.disconnect()
                         input.resetTouch()
                         showPad = false
                     },
@@ -367,7 +379,8 @@ class MainActivity : ComponentActivity() {
                 ConnectScreen(
                     status = statusText,
                     statusKind = when {
-                        btState is BluetoothGamepad.State.Connected || status is ConnectionStatus.Connected -> StatusKind.CONNECTED
+                        btState is BluetoothGamepad.State.Connected || status is ConnectionStatus.Connected ||
+                            adbState is org.opengamepad.adb.AdbGamepad.State.Connected -> StatusKind.CONNECTED
                         status is ConnectionStatus.Failed -> StatusKind.ERROR
                         status is ConnectionStatus.Connecting -> StatusKind.BUSY
                         else -> StatusKind.IDLE
@@ -411,6 +424,19 @@ class MainActivity : ComponentActivity() {
                         shizuku.requestPermission { refreshShizuku() }
                     },
                     bluetooth = bluetoothPanel(btState),
+                    adb = org.opengamepad.ui.AdbPanel(
+                        host = prefs.adbHost,
+                        status = when (val s = adbState) {
+                            org.opengamepad.adb.AdbGamepad.State.Off -> ""
+                            is org.opengamepad.adb.AdbGamepad.State.Connecting -> str(R.string.adb_connecting, s.host)
+                            is org.opengamepad.adb.AdbGamepad.State.Connected -> str(R.string.connected_to, s.host)
+                            is org.opengamepad.adb.AdbGamepad.State.Failed -> str(R.string.error, s.reason)
+                        },
+                        active = adbState is org.opengamepad.adb.AdbGamepad.State.Connected ||
+                            adbState is org.opengamepad.adb.AdbGamepad.State.Connecting,
+                        onConnect = { host -> prefs.adbHost = host; adb.connect(host) },
+                        onDisconnect = adb::disconnect,
+                    ),
                     motion = { org.opengamepad.ui.MotionCard(motion) },
                     amiibo = {
                         org.opengamepad.ui.AmiiboCard(
@@ -456,6 +482,7 @@ class MainActivity : ComponentActivity() {
         if (wifiLock.isHeld) wifiLock.release()
         unregisterReceiver(pairingReceiver)
         connection.release()
+        adb.disconnect()
         // With Bluetooth mode on, the registration stays alive in the foreground service.
         if (!prefs.bluetoothEnabled) bluetooth.stop()
         shizuku.release()

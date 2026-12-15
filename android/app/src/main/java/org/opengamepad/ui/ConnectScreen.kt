@@ -95,6 +95,7 @@ fun ConnectScreen(
     onOrientation: (ScreenOrientation) -> Unit = {},
     onShizukuPermission: () -> Unit,
     bluetooth: BluetoothPanel,
+    adb: AdbPanel,
     motion: (@Composable () -> Unit)? = null,
     amiibo: (@Composable () -> Unit)? = null,
 ) {
@@ -137,7 +138,7 @@ fun ConnectScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         when (shown) {
                             Section.CONNECT -> ConnectSection(
-                                narrow, initialTarget, onScan, found, searching, onSearch, onFound, onUsb, onConnect, bluetooth,
+                                narrow, initialTarget, onScan, found, searching, onSearch, onFound, onUsb, onConnect, bluetooth, adb,
                             )
                             Section.MOTION -> motion?.invoke()
                             Section.AMIIBO -> amiibo?.invoke()
@@ -216,6 +217,7 @@ private fun ConnectSection(
     onUsb: () -> Unit,
     onConnect: (String) -> Unit,
     bluetooth: BluetoothPanel,
+    adb: AdbPanel,
 ) {
     var target by remember { mutableStateOf(initialTarget) }
     val wifi: @Composable (Modifier) -> Unit = { modifier ->
@@ -291,6 +293,32 @@ private fun ConnectSection(
             val card = Modifier.weight(1f).fillMaxHeight()
             wifi(card); usb(card); bt(card)
         }
+    }
+    AdbCard(adb)
+}
+
+/** Fire TV and other TVs that do not list phones over Bluetooth: ADB debugging instead. */
+@Composable
+private fun AdbCard(adb: AdbPanel) {
+    var host by remember { mutableStateOf(adb.host) }
+    Card("📺", str(R.string.adb_title), str(R.string.adb_subtitle), Modifier.fillMaxWidth()) {
+        Text(str(R.string.adb_note), color = Faint, fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = host,
+                onValueChange = { host = it },
+                label = { Text(str(R.string.adb_tv_ip)) },
+                singleLine = true,
+                enabled = !adb.active,
+                modifier = Modifier.weight(1f),
+            )
+            if (adb.active) {
+                TextButton(onClick = adb.onDisconnect) { Text(str(R.string.adb_disconnect)) }
+            } else {
+                TextButton(onClick = { adb.onConnect(host.trim()) }, enabled = host.isNotBlank()) { Text(str(R.string.nav_connect)) }
+            }
+        }
+        if (adb.status.isNotEmpty()) Text(adb.status, color = Muted, fontSize = 12.sp)
     }
 }
 
@@ -392,6 +420,14 @@ private fun SettingsSection(
 }
 
 /** State and actions of the Bluetooth section. [pairedHosts]: address to name. */
+class AdbPanel(
+    val host: String,
+    val status: String,
+    val active: Boolean,
+    val onConnect: (String) -> Unit,
+    val onDisconnect: () -> Unit,
+)
+
 class BluetoothPanel(
     val active: Boolean,
     val status: String,

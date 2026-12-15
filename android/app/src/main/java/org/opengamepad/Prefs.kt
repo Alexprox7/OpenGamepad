@@ -16,6 +16,11 @@ class Prefs(context: Context) {
             return prefs.getLong(KEY_DEVICE_ID, 0L)
         }
 
+    /** TV address for the ADB mode (Fire TV). */
+    var adbHost: String
+        get() = prefs.getString(KEY_ADB_HOST, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_ADB_HOST, value).apply()
+
     var lastTarget: String
         get() = prefs.getString(KEY_LAST_TARGET, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_TARGET, value).apply()
@@ -88,6 +93,7 @@ class Prefs(context: Context) {
         const val KEY_MACROS = "macros_v2"
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_LAST_TARGET = "last_target"
+        const val KEY_ADB_HOST = "adb_host"
         const val KEY_SAVER_MODE = "saver_mode"
     }
 }

@@ -47,7 +47,7 @@
     <string name="language_sub">应用的文字；默认使用系统语言</string>
     <string name="language_system">跟随系统</string>
     <string name="about">关于</string>
-    <string name="about_sub">OpenGamepad %1$s · 开源，MIT 许可证</string>
+    <string name="about_sub">OpenGamepad %1$s · 开源，AGPL-3.0 许可证</string>
     <string name="about_note">独立项目，与所支持设备的制造商无关。开发过程中借助了人工智能工具。</string>
     <string name="about_source">GitHub 上的源代码</string>
     <string name="amiibo_title">Switch 的 amiibo</string>
@@ -270,4 +270,10 @@
     <string name="ex_save">保存</string>
     <string name="ex_reload">换弹</string>
     <string name="ex_menu">菜单</string>
+    <string name="adb_title">Fire TV (ADB)</string>
+    <string name="adb_subtitle">适用于蓝牙列表中看不到手机的电视,例如 Fire TV</string>
+    <string name="adb_note">在电视上操作一次:设置 → 我的 Fire TV → 关于,选择设备名称 7 次;然后在开发者选项中打开 ADB 调试。IP 在 关于 → 网络 中。点按“连接”,并在电视上选择“始终允许”。电视上无需安装任何东西。</string>
+    <string name="adb_tv_ip">电视 IP 地址</string>
+    <string name="adb_connecting">正在连接 %1$s… 请在电视上允许调试</string>
+    <string name="adb_disconnect">断开连接</string>
 </resources>

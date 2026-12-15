@@ -165,11 +165,21 @@ Su Android e Google TV gamepad e tastiera funzionano subito. Su macOS il gamepad
 SDL e Steam; il framework GameController di Apple (giochi dell'App Store) accetta solo controller
 Xbox, PlayStation e Switch, e macOS non ha un driver Xbox virtuale da usare con un companion.
 
-**Fire TV / Fire TV Stick**: abbina da *Impostazioni → Controller e dispositivi Bluetooth → Controller di
-gioco → Aggiungi nuovo controller di gioco* mentre l'app è visibile. Fire OS accetta qualsiasi gamepad HID
-Bluetooth, quindi GeForce NOW, Xbox Cloud Gaming e i giochi Android sulla chiavetta lo leggono come un
-controller normale. Sulla chiavetta non serve nessuna app: un'app lì non potrebbe creare un controller per
-le altre app senza root.
+**Fire TV / Fire TV Stick**: Fire OS può non mostrare il telefono tra i controller di gioco. Usa la
+scheda **Fire TV (ADB)**: non serve il root e sulla TV non si installa nulla.
+
+1. Sulla TV, una volta: *Impostazioni → La mia Fire TV → Informazioni*, seleziona 7 volte il nome del
+   dispositivo per far comparire *Opzioni sviluppatore*, poi *Opzioni sviluppatore → Debug ADB* attivo.
+2. Leggi l'IP della TV in *Informazioni → Rete*, scrivilo nella scheda e tocca *Connetti*.
+3. La prima volta la TV chiede di consentire il debug USB: scegli *Consenti sempre da questo computer*.
+
+Il telefono copia il proprio APK sulla TV e ci avvia via ADB un piccolo ricevitore, che crea un gamepad
+HID virtuale (lo stesso descrittore della modalità Bluetooth) con `/dev/uhid` di Linux. GeForce NOW,
+Xbox Cloud Gaming e i giochi Android vedono un controller normale. Funziona con qualsiasi Android TV che
+abbia il debug ADB in rete. Dopo un aggiornamento la prima connessione copia l'APK (circa 15 s); le
+successive pochi secondi. Il ricevitore si ferma quando il telefono si scollega o la TV si riavvia:
+tocca di nuovo *Connetti*. Vale la pena provare prima l'abbinamento Bluetooth da *Impostazioni →
+Controller e dispositivi Bluetooth → Controller di gioco*.
 
 Tieni OpenGamepad aperta sul telefono mentre giochi sulla TV: i comandi touch sono il controller. Se cambi
 app sul telefono il collegamento Bluetooth resta attivo (notifica), ma i comandi non sono a schermo.
@@ -240,6 +250,8 @@ tools/            Script di supporto
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) e
   [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache‑2.0) – spegnimento pannello.
 - La tecnica di spegnimento del pannello segue [scrcpy](https://github.com/Genymobile/scrcpy) (Apache‑2.0).
+- [dadb](https://github.com/mobile-dev-inc/dadb) (Apache‑2.0) – client ADB della modalità Fire TV; il
+  controller virtuale con `/dev/uhid` segue scrcpy.
 - [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) (Apache‑2.0) – lettore QR.
 - [QRCoder](https://github.com/codebude/QRCoder) (MIT) – codice QR del companion.
 - [emuiibo](https://github.com/XorTroll/emuiibo) (usato tramite il suo servizio IPC, non incluso) –
@@ -253,6 +265,7 @@ Claude di Anthropic.
 
 ## Licenza
 
-[MIT](LICENSE) per il codice. La licenza non riguarda il nome e il logo di OpenGamepad.
+[AGPL-3.0-or-later](LICENSE) per il codice dalla versione 1.3.0; le versioni fino alla 1.2.1 restano
+disponibili con licenza MIT. La licenza non riguarda il nome e il logo di OpenGamepad.
 Nintendo Switch, Joy-Con e amiibo sono marchi di Nintendo; Xbox è un marchio di Microsoft; gli altri
 nomi appartengono ai rispettivi proprietari. OpenGamepad non è affiliato né approvato da loro.

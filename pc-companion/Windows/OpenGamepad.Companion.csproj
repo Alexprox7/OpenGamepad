@@ -12,7 +12,7 @@
     <Version>1.2.1</Version>
     <Product>OpenGamepad Companion</Product>
     <Description>Turns the OpenGamepad Android app into a virtual Xbox 360 controller.</Description>
-    <Copyright>OpenGamepad contributors · MIT License</Copyright>
+    <Copyright>OpenGamepad contributors · AGPL-3.0-or-later</Copyright>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
 

@@ -13,6 +13,7 @@ class PhysicalGamepad(private val input: GamepadInput) {
 
     fun onKey(event: KeyEvent): Boolean {
         if (!isGamepad(event.source)) return false
+        if (isOwn(event.device)) return true
         if (event.keyCode in DPAD_KEYS) return onDpadKey(event)
         val button = KEY_MAP[event.keyCode] ?: return triggerKey(event)
         when (event.action) {
@@ -36,6 +37,7 @@ class PhysicalGamepad(private val input: GamepadInput) {
 
     fun onMotion(event: MotionEvent): Boolean {
         if (!isGamepad(event.source) || event.action != MotionEvent.ACTION_MOVE) return false
+        if (isOwn(event.device)) return true
         val device = event.device
         fun axis(code: Int): Float {
             val value = event.getAxisValue(code)
@@ -81,6 +83,9 @@ class PhysicalGamepad(private val input: GamepadInput) {
     companion object {
         private const val DPAD_MASK =
             Buttons.DPAD_UP or Buttons.DPAD_DOWN or Buttons.DPAD_LEFT or Buttons.DPAD_RIGHT
+
+        /** The ADB mode's own virtual pad, when the phone is its own host: reading it would loop. */
+        private fun isOwn(device: InputDevice?) = device?.name?.startsWith("OpenGamepad") == true
 
         fun isGamepad(source: Int) =
             source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD ||
