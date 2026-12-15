@@ -23,7 +23,7 @@ controller input, ignoring the video.
 - **PlayStation (PS4/PS5)**: feasible. The protocol is implemented in open source by chiaki-ng
   (`libchiaki`, C, already built for Android). It needs a one-time registration with the console (PSN
   account id + PIN shown on the console). The console treats the session as player 1. chiaki-ng is
-  AGPL-3.0: the code cannot enter the MIT app, but a separate plugin under AGPL can use it.
+  AGPL-3.0, like OpenGamepad from 1.3.0, so its code can be used directly.
   Closed apps such as PS Play/PXPlay cannot be reused.
 - **Xbox**: possible but weaker. The console remote play protocol is less documented, changes with system
   updates, and the open implementations are less mature. Worth it only after the PlayStation plugin.
@@ -32,7 +32,7 @@ controller input, ignoring the video.
 
 ## Plugins downloaded on request
 
-Keep the core app small and MIT, and offer extra protocols as **separate APKs**, installed from a button:
+Keep the core app small and offer extra protocols as **separate APKs**, installed from a button:
 
 1. The app lists the plugins published with **the same version tag** on GitHub Releases
    (`opengamepad-plugin-playstation-<version>.apk`).
@@ -42,7 +42,7 @@ Keep the core app small and MIT, and offer extra protocols as **separate APKs**,
    signed with the project key can attach.
 
 Why separate APKs and not code loaded at runtime: Android's installer and signature checks do the security
-work; a plugin can keep its own license (AGPL for chiaki-ng) without affecting the MIT core; a crash in a
+work; a crash in a
 plugin cannot take the controller down; users who never need it never download it.
 
 Cost: one AIDL interface (input state in, status/rumble out), the download/verify/install flow, and one CI

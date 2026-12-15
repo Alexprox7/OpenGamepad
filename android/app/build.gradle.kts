@@ -84,6 +84,9 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 
+    // ADB client for the Fire TV mode (Apache-2.0)
+    implementation("dev.mobile:dadb:2.0.0")
+
     // QR scanner (fully open source, no Google Play Services)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 – unreleased
+
+### Android app
+- **Fire TV (ADB)**: for TVs that do not list the phone over Bluetooth (Fire OS, #3). The phone connects
+  to the TV's ADB debugging over the network and creates a virtual HID gamepad there; no root and no app
+  on the TV.
+
+### License
+- From this version OpenGamepad is licensed under **AGPL-3.0-or-later**; 1.2.1 and earlier stay MIT.
+
 ## 1.2.1 – 2026-12-15
 
 ### Android app

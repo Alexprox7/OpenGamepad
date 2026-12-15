@@ -167,10 +167,21 @@ On Android and Google TV the gamepad and keyboard work out of the box. On macOS 
 seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts
 Xbox, PlayStation and Switch controllers, and macOS has no virtual Xbox driver for a companion.
 
-**Fire TV / Fire TV Stick**: pair from *Settings → Controllers & Bluetooth Devices → Game Controllers →
-Add New Game Controller* while the app is visible. Fire OS accepts any Bluetooth HID gamepad, so GeForce NOW,
-Xbox Cloud Gaming and Android games on the stick read it like a normal controller. No app is needed on the
-stick: an app there could not create a controller for other apps without root.
+**Fire TV / Fire TV Stick**: Fire OS may not list a phone among game controllers. Use the
+**Fire TV (ADB)** card instead; it needs no root and nothing installed on the TV:
+
+1. On the TV, once: *Settings → My Fire TV → About*, select the device name 7 times to show
+   *Developer options*, then *Developer options → ADB debugging* on.
+2. Read the TV's IP in *About → Network*, type it in the card and tap *Connect*.
+3. The first time the TV asks to allow USB debugging: choose *Always allow from this computer*.
+
+The phone copies its own APK to the TV and starts a small receiver there through ADB, which creates a
+virtual HID gamepad (the same descriptor as the Bluetooth mode) with Linux `/dev/uhid`. GeForce NOW,
+Xbox Cloud Gaming and Android games see a normal controller. It works with any Android TV that has
+network ADB debugging. After an update the first connection copies the APK (about 15 s); later
+ones take a few seconds. The receiver stops when the phone disconnects or the TV restarts; tap *Connect*
+again. Bluetooth pairing from *Settings → Controllers & Bluetooth Devices → Game Controllers* is worth a
+try first.
 
 Keep OpenGamepad open on the phone while you play on the TV: the touch controls are the controller.
 If you switch app on the phone, the Bluetooth link stays up (notification), but the controls are not on screen.
@@ -240,6 +251,8 @@ tools/            Helper scripts
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) and
   [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache‑2.0) – panel off.
 - The panel-off technique follows [scrcpy](https://github.com/Genymobile/scrcpy) (Apache‑2.0).
+- [dadb](https://github.com/mobile-dev-inc/dadb) (Apache‑2.0) – ADB client for the Fire TV mode; the
+  `/dev/uhid` virtual controller follows scrcpy.
 - [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) (Apache‑2.0) – QR scanner.
 - [QRCoder](https://github.com/codebude/QRCoder) (MIT) – QR code in the companion.
 - [emuiibo](https://github.com/XorTroll/emuiibo) (used through its IPC service, not bundled) –
@@ -252,6 +265,7 @@ OpenGamepad was developed by Alexprox7 with the help of AI tools, including Anth
 
 ## License
 
-[MIT](LICENSE) for the code. The license does not cover the OpenGamepad name and logo.
+[AGPL-3.0-or-later](LICENSE) for the code from version 1.3.0; versions up to 1.2.1 remain available
+under the MIT license. The license does not cover the OpenGamepad name and logo.
 Nintendo Switch, Joy-Con and amiibo are trademarks of Nintendo; Xbox is a trademark of Microsoft;
 other names belong to their owners. OpenGamepad is not affiliated with or endorsed by them.

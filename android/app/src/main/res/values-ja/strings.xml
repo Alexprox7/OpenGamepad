@@ -47,7 +47,7 @@
     <string name="language_sub">アプリの表示言語。既定ではシステムの言語を使用</string>
     <string name="language_system">システムの既定</string>
     <string name="about">情報</string>
-    <string name="about_sub">OpenGamepad %1$s · オープンソース、MIT ライセンス</string>
+    <string name="about_sub">OpenGamepad %1$s · オープンソース、AGPL-3.0 ライセンス</string>
     <string name="about_note">独立したプロジェクトで、対応機器のメーカーとは提携していません。AI ツールの支援を受けて開発されました。</string>
     <string name="about_source">GitHub のソースコード</string>
     <string name="amiibo_title">Switch 用 amiibo</string>
@@ -270,4 +270,10 @@
     <string name="ex_save">セーブ</string>
     <string name="ex_reload">リロード</string>
     <string name="ex_menu">メニュー</string>
+    <string name="adb_title">Fire TV (ADB)</string>
+    <string name="adb_subtitle">Bluetooth でスマホが表示されない TV(Fire TV など)向け</string>
+    <string name="adb_note">TV で一度だけ: 設定 → マイ Fire TV → バージョン情報でデバイス名を 7 回選択し、開発者オプション → ADB デバッグをオンにします。IP はバージョン情報 → ネットワークにあります。「接続」をタップし、TV で「常に許可」を選びます。TV には何もインストールしません。</string>
+    <string name="adb_tv_ip">TV の IP アドレス</string>
+    <string name="adb_connecting">%1$s に接続中… TV でデバッグを許可してください</string>
+    <string name="adb_disconnect">切断</string>
 </resources>

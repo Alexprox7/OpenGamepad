@@ -47,7 +47,7 @@
     <string name="language_sub">Texts of the app; the system language is used by default</string>
     <string name="language_system">System default</string>
     <string name="about">About</string>
-    <string name="about_sub">OpenGamepad %1$s · open source, MIT license</string>
+    <string name="about_sub">OpenGamepad %1$s · open source, AGPL-3.0 license</string>
     <string name="about_note">Independent project, not affiliated with the makers of the supported devices. Developed with the help of artificial intelligence tools.</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="amiibo_title">Amiibo for Switch</string>
@@ -270,4 +270,10 @@
     <string name="ex_save">Save</string>
     <string name="ex_reload">Reload</string>
     <string name="ex_menu">Menu</string>
+    <string name="adb_title">Fire TV (ADB)</string>
+    <string name="adb_subtitle">For TVs that do not list the phone over Bluetooth, such as Fire TV</string>
+    <string name="adb_note">Once, on the TV: Settings → My Fire TV → About, select the device name 7 times; then Developer options → ADB debugging on. The IP is in About → Network. Tap Connect and choose Always allow on the TV. Nothing is installed on the TV.</string>
+    <string name="adb_tv_ip">TV IP address</string>
+    <string name="adb_connecting">Connecting to %1$s… allow the debugging prompt on the TV</string>
+    <string name="adb_disconnect">Disconnect</string>
 </resources>
