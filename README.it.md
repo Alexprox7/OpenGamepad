@@ -29,7 +29,7 @@
   | Windows 10/11 | Companion → controller Xbox 360 (XInput) | gamepad generico + tastiera |
   | Linux | Companion → controller Xbox 360 (uinput) | gamepad generico + tastiera |
   | macOS | – | gamepad generico + tastiera (giochi SDL/Steam) |
-  | Telefono, tablet, Android TV, Google TV | – | gamepad + tastiera, riconosciuti nativamente |
+  | Telefono, tablet, Android TV, Google TV, Fire TV | – | gamepad + tastiera, riconosciuti nativamente |
   | Nintendo Switch con Atmosphère (CFW) | Sysmodule → Pro Controller | – |
 - **Trova da solo i dispositivi** – *Cerca* elenca i companion e le console nella rete locale;
   codice QR e `IP:porta` funzionano sempre.
@@ -164,6 +164,15 @@ che richiede un telefono capace di cambiare la classe Bluetooth (quasi nessuno c
 Su Android e Google TV gamepad e tastiera funzionano subito. Su macOS il gamepad è visto dai giochi
 SDL e Steam; il framework GameController di Apple (giochi dell'App Store) accetta solo controller
 Xbox, PlayStation e Switch, e macOS non ha un driver Xbox virtuale da usare con un companion.
+
+**Fire TV / Fire TV Stick**: abbina da *Impostazioni → Controller e dispositivi Bluetooth → Controller di
+gioco → Aggiungi nuovo controller di gioco* mentre l'app è visibile. Fire OS accetta qualsiasi gamepad HID
+Bluetooth, quindi GeForce NOW, Xbox Cloud Gaming e i giochi Android sulla chiavetta lo leggono come un
+controller normale. Sulla chiavetta non serve nessuna app: un'app lì non potrebbe creare un controller per
+le altre app senza root.
+
+Tieni OpenGamepad aperta sul telefono mentre giochi sulla TV: i comandi touch sono il controller. Se cambi
+app sul telefono il collegamento Bluetooth resta attivo (notifica), ma i comandi non sono a schermo.
 
 Con la modalità Bluetooth attiva l'app mostra la notifica "Gamepad Bluetooth attivo": Android
 annulla i gamepad Bluetooth delle app che vanno in secondo piano. Se il telefono era già abbinato

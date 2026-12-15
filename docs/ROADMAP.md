@@ -9,7 +9,7 @@ controller already works with it:
 
 | Service | How |
 |---|---|
-| GeForce NOW, Xbox Cloud Gaming, Steam Link, Moonlight / Artemis | On a PC: companion → virtual Xbox controller. On Android TV / Google TV / Shield: Bluetooth gamepad mode. |
+| GeForce NOW, Xbox Cloud Gaming, Steam Link, Moonlight / Artemis | On a PC: companion → virtual Xbox controller. On Android TV / Google TV / Shield / Fire TV: Bluetooth gamepad mode. |
 | PlayStation Remote Play through [chiaki-ng](https://github.com/streetpea/chiaki-ng) | chiaki-ng on a PC reads any SDL controller, so companion → virtual Xbox controller → chiaki-ng → PS4/PS5. |
 
 What is missing is a short guide per service in the README.

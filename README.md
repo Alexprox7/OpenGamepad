@@ -29,7 +29,7 @@
   | Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard |
   | Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
   | macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
-  | Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
+  | Android phone, tablet, Android TV, Google TV, Fire TV | – | Gamepad + keyboard, recognised natively |
   | Nintendo Switch with Atmosphère (CFW) | Sysmodule → Pro Controller | – |
 - **Finds hosts by itself** – *Search* lists companions and consoles on the local network;
   QR code and `IP:port` still work.
@@ -166,6 +166,14 @@ which needs a phone that can change its Bluetooth device class (most cannot with
 On Android and Google TV the gamepad and keyboard work out of the box. On macOS the gamepad is
 seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts
 Xbox, PlayStation and Switch controllers, and macOS has no virtual Xbox driver for a companion.
+
+**Fire TV / Fire TV Stick**: pair from *Settings → Controllers & Bluetooth Devices → Game Controllers →
+Add New Game Controller* while the app is visible. Fire OS accepts any Bluetooth HID gamepad, so GeForce NOW,
+Xbox Cloud Gaming and Android games on the stick read it like a normal controller. No app is needed on the
+stick: an app there could not create a controller for other apps without root.
+
+Keep OpenGamepad open on the phone while you play on the TV: the touch controls are the controller.
+If you switch app on the phone, the Bluetooth link stays up (notification), but the controls are not on screen.
 
 While Bluetooth mode is on the app shows a "Gamepad Bluetooth attivo" notification: Android
 drops Bluetooth gamepads of apps that go to the background. If the phone was paired before with

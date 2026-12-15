@@ -220,8 +220,11 @@ private fun SteerBar(value: Float) {
             modifier = Modifier.fillMaxWidth().fillMaxHeight(),
         ) { measurables, constraints ->
             val marker = measurables.first().measure(constraints.copy(minWidth = 0))
-            val travel = (constraints.maxWidth - marker.width) / 2f
-            layout(constraints.maxWidth, constraints.maxHeight) {
+            // FlowRow can measure with an unbounded width (issue #2): never report an infinite size
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else maxOf(constraints.minWidth, marker.width * 12)
+            val height = if (constraints.hasBoundedHeight) constraints.maxHeight else marker.height
+            val travel = (width - marker.width) / 2f
+            layout(width, height) {
                 marker.place((travel + value.coerceIn(-1f, 1f) * travel).roundToInt(), 0)
             }
         }

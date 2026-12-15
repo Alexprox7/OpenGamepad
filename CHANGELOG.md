@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 – 2026-12-15
+
+### Android app
+- Fixed a crash when opening *Motion* or turning on tilt steering on some phones (#2).
+- README: Fire TV / Fire TV Stick pairing through Bluetooth gamepad mode (#3).
+
 ## 1.2.0 – 2026-11-14
 
 ### Android app
