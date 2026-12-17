@@ -62,6 +62,7 @@ import org.opengamepad.screen.ScreenSaver
 import org.opengamepad.screen.ShizukuScreen
 import org.opengamepad.ui.BluetoothPanel
 import org.opengamepad.ui.ConnectScreen
+import org.opengamepad.ui.look
 import org.opengamepad.ui.StatusKind
 import org.opengamepad.ui.ControllerScreen
 import org.opengamepad.ui.MacroEditorScreen
@@ -83,6 +84,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var amiibo: AmiiboController
 
     private var showPad by mutableStateOf(false)
+    /** Saved TVs of the ADB mode, mirrored in [Prefs.adbSaved]. */
+    private var adbSaved by mutableStateOf(emptyList<Pair<String, String>>())
     private var rumbleOn by mutableStateOf(true)
     private var orientation by mutableStateOf(ScreenOrientation.LANDSCAPE)
     private var theme by mutableStateOf(org.opengamepad.ui.AppTheme.DARK)
@@ -90,6 +93,14 @@ class MainActivity : ComponentActivity() {
     private var homeSection by mutableStateOf(0)
     private var showMacros by mutableStateOf(false)
     private var showJson by mutableStateOf(false)
+    private var faceWheel by mutableStateOf(false)
+    private var floatingStick by mutableStateOf(false)
+    private var padLayouts by mutableStateOf(emptyList<org.opengamepad.ui.PadLayout>())
+    private var activeLandscape by mutableStateOf("")
+    private var activePortrait by mutableStateOf("")
+    private var showLayouts by mutableStateOf(false)
+    /** The layout being edited, shown on the controller screen in its orientation. */
+    private var editingPad by mutableStateOf<org.opengamepad.ui.PadState?>(null)
     private var foundHosts by mutableStateOf(emptyList<org.opengamepad.net.FoundHost>())
     private var searching by mutableStateOf(false)
     private var macroConfig by mutableStateOf(MacroConfig.EMPTY)
@@ -178,6 +189,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         connection = WifiConnection(prefs.deviceId)
+        adbSaved = prefs.adbSaved
+        faceWheel = prefs.faceWheel
+        floatingStick = prefs.floatingStick
+        padLayouts = prefs.padLayouts
+        activeLandscape = prefs.activeLayout(false)
+        activePortrait = prefs.activeLayout(true)
         shizuku = ShizukuScreen(this)
         saver = ScreenSaver(this, lifecycleScope, shizuku, ::toast)
         saverMode = prefs.saverMode
@@ -306,7 +323,50 @@ class MainActivity : ComponentActivity() {
             } ?: describe(status)
             val radial by macros.radial.collectAsState()
             val motionSettings by motion.settings.collectAsState()
-            if (showMacros && showJson) {
+            val editing = editingPad
+            if (editing != null) {
+                ControllerScreen(
+                    input = input,
+                    status = "",
+                    blackout = false,
+                    radial = null,
+                    onScreenSaver = {},
+                    onDisconnect = {},
+                    faceWheel = faceWheel,
+                    landscapePad = editing.takeIf { !it.layout.portrait },
+                    portraitPad = editing.takeIf { it.layout.portrait },
+                    macroLook = { macroConfig.look(it) },
+                    editBar = {
+                        org.opengamepad.ui.PadEditBar(
+                            editing,
+                            macroConfig,
+                            onSave = { savePadLayout(editing.layout); closePadEditor() },
+                            onCancel = ::closePadEditor,
+                        )
+                    },
+                )
+                androidx.activity.compose.BackHandler(onBack = ::closePadEditor)
+            } else if (showLayouts) {
+                org.opengamepad.ui.PadLayoutsScreen(
+                    layouts = padLayouts,
+                    activeLandscape = activeLandscape,
+                    activePortrait = activePortrait,
+                    onActivate = ::activatePadLayout,
+                    onCreate = { portrait, name -> openPadEditor(org.opengamepad.ui.PadLayout(name, portrait)) },
+                    onEdit = ::openPadEditor,
+                    onRename = { layout, name ->
+                        padLayouts = padLayouts.map { if (it == layout) it.copy(name = name) else it }
+                        prefs.padLayouts = padLayouts
+                        if (layout.name == (if (layout.portrait) activePortrait else activeLandscape)) activatePadLayout(layout.portrait, name)
+                    },
+                    onDelete = { layout ->
+                        padLayouts = padLayouts - layout
+                        prefs.padLayouts = padLayouts
+                        if (layout.name == (if (layout.portrait) activePortrait else activeLandscape)) activatePadLayout(layout.portrait, "")
+                    },
+                    onClose = { showLayouts = false },
+                )
+            } else if (showMacros && showJson) {
                 MacroEditorScreen(
                     initial = macroConfig.toJson(),
                     onSave = { json ->
@@ -374,6 +434,12 @@ class MainActivity : ComponentActivity() {
                     onAmiibo = if ((status as? ConnectionStatus.Connected)?.pcOs?.startsWith("Switch") == true) {
                         { macros.openRadial(AmiiboMenu.ID) }
                     } else null,
+                    faceWheel = faceWheel,
+                    floatingStick = floatingStick,
+                    landscapePad = activePad(false),
+                    portraitPad = activePad(true),
+                    macroLook = { macroConfig.look(it) },
+                    onMacroPad = macros::padButton,
                 )
             } else {
                 ConnectScreen(
@@ -420,6 +486,13 @@ class MainActivity : ComponentActivity() {
                         prefs.orientation = it
                         requestedOrientation = it.android
                     },
+                    pad = org.opengamepad.ui.PadOptions(
+                        faceWheel = faceWheel,
+                        onFaceWheel = { faceWheel = it; prefs.faceWheel = it },
+                        floatingStick = floatingStick,
+                        onFloatingStick = { floatingStick = it; prefs.floatingStick = it },
+                        onCustomize = { showLayouts = true },
+                    ),
                     onShizukuPermission = {
                         shizuku.requestPermission { refreshShizuku() }
                     },
@@ -436,6 +509,13 @@ class MainActivity : ComponentActivity() {
                             adbState is org.opengamepad.adb.AdbGamepad.State.Connecting,
                         onConnect = { host -> prefs.adbHost = host; adb.connect(host) },
                         onDisconnect = adb::disconnect,
+                        saved = adbSaved,
+                        onHostChange = { prefs.adbHost = it },
+                        onRemember = { host -> adbSaved = (adbSaved + (host to host)).also { prefs.adbSaved = it } },
+                        onRename = { host, name ->
+                            adbSaved = adbSaved.map { if (it.first == host) host to name else it }.also { prefs.adbSaved = it }
+                        },
+                        onForget = { host -> adbSaved = adbSaved.filter { it.first != host }.also { prefs.adbSaved = it } },
                     ),
                     motion = { org.opengamepad.ui.MotionCard(motion) },
                     amiibo = {
@@ -449,6 +529,38 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /** The active user layout of an orientation, as applied to the controller. */
+    @androidx.compose.runtime.Composable
+    private fun activePad(portrait: Boolean): org.opengamepad.ui.PadState? {
+        val name = if (portrait) activePortrait else activeLandscape
+        val layout = padLayouts.firstOrNull { it.portrait == portrait && it.name == name }
+        return androidx.compose.runtime.remember(layout) { layout?.let { org.opengamepad.ui.PadState(it) } }
+    }
+
+    private fun activatePadLayout(portrait: Boolean, name: String) {
+        if (portrait) activePortrait = name else activeLandscape = name
+        prefs.setActiveLayout(portrait, name)
+    }
+
+    /** Edits [layout] in its own orientation; the screen turns back when the editor closes. */
+    private fun openPadEditor(layout: org.opengamepad.ui.PadLayout) {
+        requestedOrientation = if (layout.portrait) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        editingPad = org.opengamepad.ui.PadState(layout, editing = true)
+    }
+
+    private fun closePadEditor() {
+        editingPad = null
+        requestedOrientation = orientation.android
+    }
+
+    /** Saves an edited layout (new or existing, by name) and makes it the active one. */
+    private fun savePadLayout(layout: org.opengamepad.ui.PadLayout) {
+        padLayouts = padLayouts.filter { !(it.name == layout.name && it.portrait == layout.portrait) } + layout
+        prefs.padLayouts = padLayouts
+        activatePadLayout(layout.portrait, layout.name)
     }
 
     override fun onResume() {

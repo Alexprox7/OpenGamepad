@@ -87,6 +87,9 @@ class MacroEngine(
     /** Combos currently held, with their pending/running work. */
     private val held = mutableMapOf<Macro, Job?>()
 
+    /** Macros held through an on-screen macro button rather than their combo. */
+    private val padHeld = mutableSetOf<Macro>()
+
     /** One level of an open wheel: [id] is null for a runtime-only [RadialSlice.folder]. */
     private class Level(val id: String?, val menu: RadialMenu, val via: RadialSlice?)
 
@@ -192,6 +195,26 @@ class MacroEngine(
         publish()
     }
 
+    /**
+     * An on-screen macro button ([PadTarget]): a macro behaves as if its combo were held (turbo,
+     * wheels and holds included); a wheel slice runs its actions on press.
+     */
+    fun padButton(target: String, down: Boolean) {
+        val macro = config.macroFor(target)
+        if (macro != null) {
+            if (down) {
+                padHeld += macro
+                if (macro !in held) press(macro)
+            } else {
+                padHeld -= macro
+                if (macro in held) release(macro)
+            }
+        } else if (down) {
+            config.sliceFor(target)?.let { slice -> scope.launch { run(slice.actions) } }
+        }
+        publish()
+    }
+
     private fun isHeld(trigger: Trigger, s: ControllerState) =
         s.buttons and trigger.buttons == trigger.buttons &&
             (!trigger.leftTrigger || s.leftTrigger > TRIGGER_THRESHOLD) &&
@@ -206,7 +229,7 @@ class MacroEngine(
             active += macro
         }
 
-        for (macro in held.keys.toList() - active.toSet()) release(macro)
+        for (macro in held.keys.toList() - active.toSet() - padHeld) release(macro)
         for (macro in active) if (macro !in held) press(macro)
     }
 
@@ -454,6 +477,7 @@ class MacroEngine(
     private fun reset() {
         held.values.forEach { it?.cancel() }
         held.clear()
+        padHeld.clear()
         close()
         injectedButtons.clear()
         injectedLt = 0

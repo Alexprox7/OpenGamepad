@@ -318,4 +318,50 @@ class MacroEngineTest {
     fun `a folder pointing at a missing wheel is rejected`() {
         MacroConfig.parse("""{"radials":[{"id":"a","slices":[{"label":"x","submenu":"nope"}]}]}""")
     }
+
+    private val padConfig = MacroConfig.parse(
+        """
+        {
+          "macros": [
+            { "name": "Turbo", "trigger": { "buttons": ["LB", "A"] }, "repeat": true,
+              "actions": [ { "press": ["A"], "ms": 40 }, { "wait": 40 } ] }
+          ],
+          "radials": [
+            { "id": "w", "stick": "RIGHT", "slices": [ { "label": "Jump", "icon": "⬆", "actions": [ { "press": ["Y"], "ms": 80 } ] } ] }
+          ]
+        }
+        """.trimIndent(),
+    )
+
+    @Test
+    fun `macro button runs the macro while held, without its combo`() = runTest {
+        val engine = engine(padConfig)
+        engine.padButton(PadTarget.macro("Turbo"), true); runCurrent()
+        assertTrue(engine.has(Buttons.A))
+        // Other input does not release it: the combo is not held, the button is.
+        engine.onInput(pressed(Buttons.B)); runCurrent()
+        advanceTimeBy(80); runCurrent()
+        assertTrue(engine.has(Buttons.A))
+        engine.padButton(PadTarget.macro("Turbo"), false); runCurrent()
+        advanceTimeBy(100); runCurrent()
+        assertTrue(!engine.has(Buttons.A))
+    }
+
+    @Test
+    fun `slice button runs the slice actions`() = runTest {
+        val engine = engine(padConfig)
+        engine.padButton(PadTarget.slice("w", "Jump"), true); runCurrent()
+        assertTrue(engine.has(Buttons.Y))
+        engine.padButton(PadTarget.slice("w", "Jump"), false)
+        advanceTimeBy(100); runCurrent()
+        assertTrue(!engine.has(Buttons.Y))
+    }
+
+    @Test
+    fun `unknown targets are ignored`() = runTest {
+        val engine = engine(padConfig)
+        engine.padButton(PadTarget.macro("Gone"), true)
+        engine.padButton("slice:w", true); runCurrent()
+        assertEquals(0, engine.output.value.buttons)
+    }
 }

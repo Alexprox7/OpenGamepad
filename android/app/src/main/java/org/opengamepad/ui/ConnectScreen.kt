@@ -96,6 +96,7 @@ fun ConnectScreen(
     onShizukuPermission: () -> Unit,
     bluetooth: BluetoothPanel,
     adb: AdbPanel,
+    pad: PadOptions? = null,
     motion: (@Composable () -> Unit)? = null,
     amiibo: (@Composable () -> Unit)? = null,
 ) {
@@ -143,7 +144,7 @@ fun ConnectScreen(
                             Section.MOTION -> motion?.invoke()
                             Section.AMIIBO -> amiibo?.invoke()
                             Section.SETTINGS -> SettingsSection(
-                                narrow, theme, onTheme, language, onLanguage, orientation, onOrientation, saverMode, onSaverMode, shizuku, onShizukuPermission,
+                                narrow, theme, onTheme, language, onLanguage, orientation, onOrientation, saverMode, onSaverMode, shizuku, onShizukuPermission, pad,
                             )
                         }
                     }
@@ -306,7 +307,7 @@ private fun AdbCard(adb: AdbPanel) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = host,
-                onValueChange = { host = it },
+                onValueChange = { host = it; adb.onHostChange(it.trim()) },
                 label = { Text(str(R.string.adb_tv_ip)) },
                 singleLine = true,
                 enabled = !adb.active,
@@ -316,9 +317,35 @@ private fun AdbCard(adb: AdbPanel) {
                 TextButton(onClick = adb.onDisconnect) { Text(str(R.string.adb_disconnect)) }
             } else {
                 TextButton(onClick = { adb.onConnect(host.trim()) }, enabled = host.isNotBlank()) { Text(str(R.string.nav_connect)) }
+                TextButton(
+                    onClick = { adb.onRemember(host.trim()) },
+                    enabled = host.isNotBlank() && adb.saved.none { it.first == host.trim() },
+                ) { Text(str(R.string.adb_remember)) }
             }
         }
         if (adb.status.isNotEmpty()) Text(adb.status, color = Muted, fontSize = 12.sp)
+        if (adb.saved.isNotEmpty()) SectionLabel(str(R.string.adb_saved))
+        var renaming by remember { mutableStateOf<Pair<String, String>?>(null) }
+        adb.saved.forEach { tv ->
+            val (address, name) = tv
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedButton(
+                    onClick = { host = address; adb.onHostChange(address); adb.onConnect(address) },
+                    enabled = !adb.active,
+                    modifier = Modifier.weight(1f),
+                ) { Text(if (name == address) "📺 $address" else "📺 $name · $address", maxLines = 1) }
+                TextButton(onClick = { renaming = tv }) { Text(str(R.string.adb_rename)) }
+                TextButton(onClick = { adb.onForget(address) }) { Text("✕") }
+            }
+        }
+        renaming?.let { (address, name) ->
+            NameDialog(
+                title = str(R.string.adb_rename),
+                initial = if (name == address) "" else name,
+                onSave = { adb.onRename(address, it); renaming = null },
+                onDismiss = { renaming = null },
+            )
+        }
     }
 }
 
@@ -336,6 +363,7 @@ private fun SettingsSection(
     onSaverMode: (SaverMode) -> Unit,
     shizuku: ShizukuScreen.Availability,
     onShizukuPermission: () -> Unit,
+    pad: PadOptions?,
 ) {
     val chips = Arrangement.spacedBy(8.dp)
     // Two cards per row on wide screens (tablets, handhelds), one under the other on phones.
@@ -361,6 +389,19 @@ private fun SettingsSection(
                 FilterChip(selected = language == tag, onClick = { onLanguage(tag) }, label = { Text(name) })
             }
         }
+    }
+    if (pad != null) Card("🕹️", str(R.string.pad_title), str(R.string.pad_sub), card) {
+        for ((checked, label, note, onChange) in listOf(
+            PadToggle(pad.faceWheel, R.string.pad_face_wheel, R.string.pad_face_wheel_note, pad.onFaceWheel),
+            PadToggle(pad.floatingStick, R.string.pad_floating, R.string.pad_floating_note, pad.onFloatingStick),
+        )) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange)
+                Text(str(label), color = LocalPalette.current.text, fontSize = 15.sp)
+            }
+            Text(str(note), color = Faint, fontSize = 12.sp)
+        }
+        OutlinedButton(onClick = pad.onCustomize) { Text(str(R.string.pad_customize)) }
     }
     Card("📱", str(R.string.orientation), str(R.string.orientation_sub), card) {
         // One option per line: the labels are long.
@@ -420,12 +461,29 @@ private fun SettingsSection(
 }
 
 /** State and actions of the Bluetooth section. [pairedHosts]: address to name. */
+private data class PadToggle(val checked: Boolean, val label: Int, val note: Int, val onChange: (Boolean) -> Unit)
+
+/** Settings → Controller on screen. */
+class PadOptions(
+    val faceWheel: Boolean,
+    val onFaceWheel: (Boolean) -> Unit,
+    val floatingStick: Boolean,
+    val onFloatingStick: (Boolean) -> Unit,
+    val onCustomize: () -> Unit,
+)
+
 class AdbPanel(
     val host: String,
     val status: String,
     val active: Boolean,
     val onConnect: (String) -> Unit,
     val onDisconnect: () -> Unit,
+    /** Saved TVs: address to name. */
+    val saved: List<Pair<String, String>> = emptyList(),
+    val onHostChange: (String) -> Unit = {},
+    val onRemember: (String) -> Unit = {},
+    val onRename: (String, String) -> Unit = { _, _ -> },
+    val onForget: (String) -> Unit = {},
 )
 
 class BluetoothPanel(

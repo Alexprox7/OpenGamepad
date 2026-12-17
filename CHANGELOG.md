@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 – unreleased
+
+### Android app
+- **Fire TV**: the last TV address stays in the field; *Remember* saves TVs in a list where each can get a
+  name (*Living room*, *Kitchen*) and connects with one tap. README: Fire TV has its own section.
+- **Controller on screen** (*Settings*): *A B X Y in one round button* (four slices of a circle) and a
+  *floating left stick* centred where the thumb lands. Both off by default.
+- **Customize controller**: named layouts for landscape and for the Game Boy layout. Drag controls, hide
+  them, or add round macro buttons that run a macro or a wheel slice and show its icon and colour. The
+  default layouts stay as they are.
+
 ## 1.3.0 – 2026-12-15
 
 ### Android app

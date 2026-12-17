@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -154,4 +156,28 @@ internal fun StatusPill(text: String, kind: StatusKind) {
 @Composable
 internal fun Dot(color: Color) {
     Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+}
+
+/** Asks for a name (saved TVs, controller layouts); [onSave] gets it trimmed, never blank. */
+@Composable
+fun NameDialog(title: String, initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(initial) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(32) },
+                label = { Text(org.opengamepad.str(org.opengamepad.R.string.name)) },
+                singleLine = true,
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name.trim()) }, enabled = name.isNotBlank()) {
+                Text(org.opengamepad.str(org.opengamepad.R.string.save))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(org.opengamepad.str(org.opengamepad.R.string.cancel)) } },
+    )
 }
