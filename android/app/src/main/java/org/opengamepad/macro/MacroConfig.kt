@@ -64,6 +64,21 @@ const val DEFAULT_SLICE_COLOR = 0xFF3A3F4AL
 /** Ids starting with this prefix name menus registered at runtime with [MacroEngine.registerDynamicRadial]. */
 const val DYNAMIC_RADIAL_PREFIX = "@"
 
+/** What an on-screen macro button runs: a macro (by name) or a wheel slice (wheel id + label). */
+object PadTarget {
+    fun macro(name: String) = "macro:$name"
+    fun slice(radialId: String, label: String) = "slice:$radialId\n$label"
+}
+
+fun MacroConfig.macroFor(target: String): Macro? =
+    target.removePrefix("macro:").takeIf { it != target }?.let { name -> macros.firstOrNull { it.name == name } }
+
+fun MacroConfig.sliceFor(target: String): RadialSlice? {
+    val (radialId, label) = target.removePrefix("slice:").takeIf { it != target }?.split('\n', limit = 2)
+        ?.takeIf { it.size == 2 } ?: return null
+    return radials[radialId]?.slices?.firstOrNull { it.label == label && !it.isFolder }
+}
+
 enum class RadialMode {
     /** Open while the combo is held; the highlighted slice runs on release. */
     HOLD,

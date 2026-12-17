@@ -21,6 +21,17 @@ class Prefs(context: Context) {
         get() = prefs.getString(KEY_ADB_HOST, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ADB_HOST, value).apply()
 
+    /** Saved TVs for the ADB mode: address to name (the address when unnamed), in insertion order. */
+    var adbSaved: List<Pair<String, String>>
+        get() = runCatching {
+            val array = org.json.JSONArray(prefs.getString(KEY_ADB_SAVED, "[]"))
+            List(array.length()) { array.getJSONObject(it).let { o -> o.getString("host") to o.getString("name") } }
+        }.getOrDefault(emptyList())
+        set(value) = prefs.edit().putString(
+            KEY_ADB_SAVED,
+            org.json.JSONArray(value.map { (host, name) -> org.json.JSONObject().put("host", host).put("name", name) }).toString(),
+        ).apply()
+
     var lastTarget: String
         get() = prefs.getString(KEY_LAST_TARGET, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_TARGET, value).apply()
@@ -76,6 +87,25 @@ class Prefs(context: Context) {
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
     /** The sensor's centring hint was shown once. */
+    /** A B X Y drawn as one round button in four slices. */
+    var faceWheel: Boolean
+        get() = prefs.getBoolean(KEY_FACE_WHEEL, false)
+        set(value) = prefs.edit().putBoolean(KEY_FACE_WHEEL, value).apply()
+
+    /** Left stick centred where the thumb lands. */
+    var floatingStick: Boolean
+        get() = prefs.getBoolean(KEY_FLOATING_STICK, false)
+        set(value) = prefs.edit().putBoolean(KEY_FLOATING_STICK, value).apply()
+
+    var padLayouts: List<org.opengamepad.ui.PadLayout>
+        get() = org.opengamepad.ui.PadLayout.listFromJson(prefs.getString(KEY_PAD_LAYOUTS, "[]") ?: "[]")
+        set(value) = prefs.edit().putString(KEY_PAD_LAYOUTS, org.opengamepad.ui.PadLayout.listToJson(value)).apply()
+
+    /** Name of the active layout per orientation; empty = the default layout. */
+    fun activeLayout(portrait: Boolean): String = prefs.getString(if (portrait) KEY_PAD_PORTRAIT else KEY_PAD_LANDSCAPE, "") ?: ""
+    fun setActiveLayout(portrait: Boolean, name: String) =
+        prefs.edit().putString(if (portrait) KEY_PAD_PORTRAIT else KEY_PAD_LANDSCAPE, name).apply()
+
     var motionHintShown: Boolean
         get() = prefs.getBoolean(KEY_MOTION_HINT, false)
         set(value) = prefs.edit().putBoolean(KEY_MOTION_HINT, value).apply()
@@ -94,6 +124,12 @@ class Prefs(context: Context) {
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_LAST_TARGET = "last_target"
         const val KEY_ADB_HOST = "adb_host"
+        const val KEY_ADB_SAVED = "adb_saved"
+        const val KEY_FACE_WHEEL = "face_wheel"
+        const val KEY_FLOATING_STICK = "floating_stick"
+        const val KEY_PAD_LAYOUTS = "pad_layouts"
+        const val KEY_PAD_LANDSCAPE = "pad_landscape"
+        const val KEY_PAD_PORTRAIT = "pad_portrait"
         const val KEY_SAVER_MODE = "saver_mode"
     }
 }

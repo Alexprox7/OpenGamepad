@@ -51,19 +51,33 @@ fun PadButton(
     fontSize: Int = 18,
     /** On/off buttons: blue border and fill while on (emoji labels cannot change colour). */
     selected: Boolean = false,
+    /** Layout id ([PadLayout]): the control can be moved or hidden. */
+    id: String? = null,
+    /** Background instead of the theme surface (macro buttons). */
+    fill: Color = Color.Unspecified,
 ) {
+    if (hiddenInPlay(id)) {
+        androidx.compose.foundation.layout.Spacer(modifier)
+        return
+    }
     val view = LocalView.current
     val p = LocalPalette.current
+    val enabled by rememberUpdatedState(padInputEnabled())
     val callback by rememberUpdatedState(onChange)
     var pressed by remember { mutableStateOf(false) }
     Box(
         modifier
+            .placed(id)
             .clip(shape)
-            .background(if (pressed) p.pressed else if (selected) Accent.copy(alpha = 0.22f) else p.surface)
+            .background(
+                if (pressed) p.pressed else if (selected) Accent.copy(alpha = 0.22f)
+                else if (fill != Color.Unspecified) fill else p.surface,
+            )
             .border(if (selected) 2.dp else 1.dp, if (selected) Accent else if (pressed) p.knob else p.outline, shape)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
+                    if (!enabled) return@awaitEachGesture
                     pressed = true
                     callback(true)
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -85,13 +99,20 @@ fun Stick(
     onMove: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 150.dp,
+    id: String? = null,
 ) {
+    if (hiddenInPlay(id)) {
+        androidx.compose.foundation.layout.Spacer(modifier.size(size))
+        return
+    }
+    val enabled by rememberUpdatedState(padInputEnabled())
     val callback by rememberUpdatedState(onMove)
     val p = LocalPalette.current
     var knob by remember { mutableStateOf(Offset.Zero) }
     Canvas(
         modifier
             .size(size)
+            .placed(id)
             .pointerInput(Unit) {
                 val radius = min(this.size.width, this.size.height) / 2f
                 val center = Offset(this.size.width / 2f, this.size.height / 2f)
@@ -104,6 +125,7 @@ fun Stick(
                 }
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    if (!enabled) return@awaitEachGesture
                     update(down.position)
                     drag(down.id) { change -> update(change.position) }
                     knob = Offset.Zero
@@ -111,12 +133,7 @@ fun Stick(
                 }
             },
     ) {
-        val radius = min(this.size.width, this.size.height) / 2f
-        drawCircle(p.surface, radius - 1f)
-        drawCircle(p.outline, radius - 1f, style = Stroke(2f))
-        // Rest area: where the thumb starts.
-        drawCircle(p.outline.copy(alpha = 0.6f), radius * 0.38f, style = Stroke(1.5f))
-        drawCircle(if (knob == Offset.Zero) p.knob else Accent.copy(alpha = 0.85f), radius * 0.36f, center + knob)
+        drawStick(center, min(this.size.width, this.size.height) / 2f, knob, p)
     }
 }
 
@@ -126,14 +143,21 @@ fun DPad(
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 140.dp,
+    id: String? = null,
 ) {
+    if (hiddenInPlay(id)) {
+        androidx.compose.foundation.layout.Spacer(modifier.size(size))
+        return
+    }
     val view = LocalView.current
     val p = LocalPalette.current
+    val enabled by rememberUpdatedState(padInputEnabled())
     val callback by rememberUpdatedState(onChange)
     var current by remember { mutableStateOf(0) }
     Canvas(
         modifier
             .size(size)
+            .placed(id)
             .pointerInput(Unit) {
                 val center = Offset(this.size.width / 2f, this.size.height / 2f)
                 val deadZone = min(this.size.width, this.size.height) * 0.12f
@@ -148,6 +172,7 @@ fun DPad(
                 }
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    if (!enabled) return@awaitEachGesture
                     update(down.position)
                     drag(down.id) { change -> update(change.position) }
                     current = 0

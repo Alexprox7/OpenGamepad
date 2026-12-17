@@ -29,13 +29,22 @@
   | Windows 10/11 | Companion → controller Xbox 360 (XInput) | gamepad generico + tastiera |
   | Linux | Companion → controller Xbox 360 (uinput) | gamepad generico + tastiera |
   | macOS | – | gamepad generico + tastiera (giochi SDL/Steam) |
-  | Telefono, tablet, Android TV, Google TV, Fire TV | – | gamepad + tastiera, riconosciuti nativamente |
+  | Telefono, tablet, Android TV, Google TV | – | gamepad + tastiera, riconosciuti nativamente |
+  | Fire TV / Fire TV Stick | Wi‑Fi tramite debug ADB → gamepad virtuale, nulla da installare sulla TV | gamepad + tastiera |
   | Nintendo Switch con Atmosphère (CFW) | Sysmodule → Pro Controller | – |
+- **Pronto per Fire TV** – si collega a una Fire TV Stick via Wi‑Fi con il debug ADB, senza root e senza
+  app sulla TV; le TV salvate con un nome si collegano con un tocco ([come](#fire-tv--fire-tv-stick-wi-fi-configurazione-facile)).
 - **Trova da solo i dispositivi** – *Cerca* elenca i companion e le console nella rete locale;
   codice QR e `IP:porta` funzionano sempre.
 - **Controller fisico** – collega un controller al telefono (es. GameSir G8 Galileo): i suoi input
   vengono uniti ai comandi touch e inviati al PC.
 - **Vibrazione e numero giocatore** inoltrati dal gioco al telefono.
+- **Il tuo controller** – i layout predefiniti non cambiano mai, ma *Impostazioni → Controller sullo schermo* aggiunge:
+  - *A B X Y in un unico tasto tondo*: i quattro tasti diventano i quattro spicchi di un cerchio;
+  - *Stick sinistro mobile*: lo stick compare centrato dove appoggi il pollice nella metà sinistra;
+  - *Personalizza controller*: layout con un nome per l'orizzontale e per il layout Game Boy, dove i
+    comandi si trascinano, si nascondono o si affiancano a tasti macro tondi che avviano una macro o uno
+    spicchio di una ruota (con la sua icona).
 - **Orizzontale o verticale** – orizzontale fisso, invertito, rotazione automatica di Android oppure un
   layout verticale stile Game Boy (*Impostazioni → Orientamento*).
 - **Temi scuro e nero OLED** – tema scuro antracite di base; *Nero OLED* usa il nero puro, così i pixel
@@ -155,18 +164,10 @@ Sospensione, memoria e log sono descritti in [switch-sysmodule/README.md](switch
 Funziona solo sulle console con firmware modificato: su una Switch originale serve la via Bluetooth,
 che richiede un telefono capace di cambiare la classe Bluetooth (quasi nessuno ci riesce senza root).
 
-### Bluetooth (nessun programma da installare)
+### Fire TV / Fire TV Stick (Wi‑Fi, configurazione facile)
 
-1. Nell'app tocca *Attiva Bluetooth*, poi *Rendi visibile*.
-2. Sul PC, Mac, telefono o TV aggiungi un dispositivo Bluetooth e scegli il telefono.
-3. Le volte successive il telefono si ricollega da solo all'avvio dell'app.
-
-Su Android e Google TV gamepad e tastiera funzionano subito. Su macOS il gamepad è visto dai giochi
-SDL e Steam; il framework GameController di Apple (giochi dell'App Store) accetta solo controller
-Xbox, PlayStation e Switch, e macOS non ha un driver Xbox virtuale da usare con un companion.
-
-**Fire TV / Fire TV Stick**: Fire OS può non mostrare il telefono tra i controller di gioco. Usa la
-scheda **Fire TV (ADB)**: non serve il root e sulla TV non si installa nulla.
+Fire OS può non mostrare il telefono tra i controller Bluetooth. La scheda **Fire TV (ADB)** nella
+schermata *Connetti* si collega via Wi‑Fi: niente root, niente cavo e nulla da installare sulla TV.
 
 1. Sulla TV, una volta: *Impostazioni → La mia Fire TV → Informazioni*, seleziona 7 volte il nome del
    dispositivo per far comparire *Opzioni sviluppatore*, poi *Opzioni sviluppatore → Debug ADB* attivo.
@@ -180,6 +181,19 @@ abbia il debug ADB in rete. Dopo un aggiornamento la prima connessione copia l'A
 successive pochi secondi. Il ricevitore si ferma quando il telefono si scollega o la TV si riavvia:
 tocca di nuovo *Connetti*. Vale la pena provare prima l'abbinamento Bluetooth da *Impostazioni →
 Controller e dispositivi Bluetooth → Controller di gioco*.
+
+L'ultimo indirizzo resta nel campo. *Ricorda* lo aggiunge a una lista sotto la scheda, dove ogni TV può
+avere un nome (*Soggiorno*, *Cucina*…): toccalo per collegarti. Con una Fire TV a IP fisso basta un tocco.
+
+### Bluetooth (nessun programma da installare)
+
+1. Nell'app tocca *Attiva Bluetooth*, poi *Rendi visibile*.
+2. Sul PC, Mac, telefono o TV aggiungi un dispositivo Bluetooth e scegli il telefono.
+3. Le volte successive il telefono si ricollega da solo all'avvio dell'app.
+
+Su Android e Google TV gamepad e tastiera funzionano subito. Su macOS il gamepad è visto dai giochi
+SDL e Steam; il framework GameController di Apple (giochi dell'App Store) accetta solo controller
+Xbox, PlayStation e Switch, e macOS non ha un driver Xbox virtuale da usare con un companion.
 
 Tieni OpenGamepad aperta sul telefono mentre giochi sulla TV: i comandi touch sono il controller. Se cambi
 app sul telefono il collegamento Bluetooth resta attivo (notifica), ma i comandi non sono a schermo.

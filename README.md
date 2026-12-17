@@ -29,13 +29,21 @@
   | Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard |
   | Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
   | macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
-  | Android phone, tablet, Android TV, Google TV, Fire TV | – | Gamepad + keyboard, recognised natively |
+  | Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
+  | Fire TV / Fire TV Stick | Wi‑Fi through ADB debugging → virtual gamepad, nothing installed on the TV | Gamepad + keyboard |
   | Nintendo Switch with Atmosphère (CFW) | Sysmodule → Pro Controller | – |
+- **Fire TV ready** – connects to a Fire TV Stick over Wi‑Fi with ADB debugging, no root and no app on the
+  TV; saved TVs with a name connect with one tap ([how](#fire-tv--fire-tv-stick-wi-fi-easy-setup)).
 - **Finds hosts by itself** – *Search* lists companions and consoles on the local network;
   QR code and `IP:port` still work.
 - **Physical controller passthrough** – plug a controller into the phone (e.g. GameSir G8 Galileo):
   its input is merged with the touch controls and sent to the PC.
 - **Rumble and player index** forwarded from the game to the phone.
+- **Your own controller** – the default layouts never change, but *Settings → Controller on screen* adds:
+  - *A B X Y in one round button*: the four buttons become the four slices of a circle;
+  - *Floating left stick*: the stick appears centred wherever the thumb lands on the left half;
+  - *Customize controller*: named layouts for landscape and for the Game Boy layout, where controls are
+    dragged, hidden, or joined by round macro buttons that run a macro or a wheel slice (with its icon).
 - **Landscape or vertical** – fixed landscape, reversed, Android's auto-rotate, or a Game Boy-style
   vertical layout (*Settings → Orientation*).
 - **Dark and OLED black themes** – a dark anthracite theme by default; *OLED black* uses pure black,
@@ -157,18 +165,10 @@ See [switch-sysmodule/README.md](switch-sysmodule/README.md) for sleep handling,
 It only runs on consoles with custom firmware: on a stock Switch use the Bluetooth route below,
 which needs a phone that can change its Bluetooth device class (most cannot without root).
 
-### Bluetooth (no software on the host)
+### Fire TV / Fire TV Stick (Wi‑Fi, easy setup)
 
-1. In the app tap *Turn on Bluetooth*, then *Make visible*.
-2. On the PC, Mac, phone or TV add a Bluetooth device and pick the phone.
-3. Next time the phone reconnects by itself when the app starts.
-
-On Android and Google TV the gamepad and keyboard work out of the box. On macOS the gamepad is
-seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts
-Xbox, PlayStation and Switch controllers, and macOS has no virtual Xbox driver for a companion.
-
-**Fire TV / Fire TV Stick**: Fire OS may not list a phone among game controllers. Use the
-**Fire TV (ADB)** card instead; it needs no root and nothing installed on the TV:
+Fire OS may not list a phone among Bluetooth game controllers. The **Fire TV (ADB)** card on the
+*Connect* screen connects over Wi‑Fi instead: no root, no cable and nothing installed on the TV.
 
 1. On the TV, once: *Settings → My Fire TV → About*, select the device name 7 times to show
    *Developer options*, then *Developer options → ADB debugging* on.
@@ -182,6 +182,19 @@ network ADB debugging. After an update the first connection copies the APK (abou
 ones take a few seconds. The receiver stops when the phone disconnects or the TV restarts; tap *Connect*
 again. Bluetooth pairing from *Settings → Controllers & Bluetooth Devices → Game Controllers* is worth a
 try first.
+
+The last address stays in the field. *Remember* adds it to a list under the card, where each TV can get
+a name (*Living room*, *Kitchen*…): tap it to connect. A Fire TV with a fixed IP is then one tap away.
+
+### Bluetooth (no software on the host)
+
+1. In the app tap *Turn on Bluetooth*, then *Make visible*.
+2. On the PC, Mac, phone or TV add a Bluetooth device and pick the phone.
+3. Next time the phone reconnects by itself when the app starts.
+
+On Android and Google TV the gamepad and keyboard work out of the box. On macOS the gamepad is
+seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts
+Xbox, PlayStation and Switch controllers, and macOS has no virtual Xbox driver for a companion.
 
 Keep OpenGamepad open on the phone while you play on the TV: the touch controls are the controller.
 If you switch app on the phone, the Bluetooth link stays up (notification), but the controls are not on screen.
