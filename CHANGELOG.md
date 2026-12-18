@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 – unreleased
+## 1.4.0 – 2026-12-18
 
 ### Android app
 - **Fire TV**: the last TV address stays in the field; *Remember* saves TVs in a list where each can get a
