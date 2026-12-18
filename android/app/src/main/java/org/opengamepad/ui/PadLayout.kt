@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -454,7 +455,7 @@ fun PadLayoutsScreen(
                 if (portrait) "📱" else "🎮",
                 str(if (portrait) R.string.layouts_portrait else R.string.layouts_landscape),
                 "",
-                Modifier,
+                Modifier.fillMaxWidth(),
             ) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = active.isEmpty(), onClick = { onActivate(portrait, "") }, label = { Text(str(R.string.layouts_default)) })
