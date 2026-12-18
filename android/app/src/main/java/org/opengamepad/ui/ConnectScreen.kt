@@ -394,6 +394,7 @@ private fun SettingsSection(
         for ((checked, label, note, onChange) in listOf(
             PadToggle(pad.faceWheel, R.string.pad_face_wheel, R.string.pad_face_wheel_note, pad.onFaceWheel),
             PadToggle(pad.floatingStick, R.string.pad_floating, R.string.pad_floating_note, pad.onFloatingStick),
+            PadToggle(pad.floatingRight, R.string.pad_floating_right, R.string.pad_floating_right_note, pad.onFloatingRight),
         )) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange)
@@ -469,6 +470,8 @@ class PadOptions(
     val onFaceWheel: (Boolean) -> Unit,
     val floatingStick: Boolean,
     val onFloatingStick: (Boolean) -> Unit,
+    val floatingRight: Boolean,
+    val onFloatingRight: (Boolean) -> Unit,
     val onCustomize: () -> Unit,
 )
 

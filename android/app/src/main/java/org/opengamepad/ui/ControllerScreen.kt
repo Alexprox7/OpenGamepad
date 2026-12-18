@@ -75,6 +75,8 @@ fun ControllerScreen(
     faceWheel: Boolean = false,
     /** The left stick appears where the thumb lands on the left half. */
     floatingStick: Boolean = false,
+    /** Same for the right stick, on the right half. */
+    floatingRight: Boolean = false,
     /** User layouts for each orientation (null = default layout). */
     landscapePad: PadState? = null,
     portraitPad: PadState? = null,
@@ -124,8 +126,11 @@ fun ControllerScreen(
         val portrait = maxHeight > maxWidth
         val pad = if (portrait) portraitPad else landscapePad
         val floatOn = floatingStick && pad?.editing != true
+        val floatRight = floatingRight && pad?.editing != true
         var floating by remember { mutableStateOf(false) }
+        var floatingR by remember { mutableStateOf(false) }
         val leftMove: (Float, Float) -> Unit = { x, y -> input.touch { it.copy(leftX = ControllerState.axis(x), leftY = ControllerState.axis(y)) } }
+        val rightMove: (Float, Float) -> Unit = { x, y -> input.touch { it.copy(rightX = ControllerState.axis(x), rightY = ControllerState.axis(y)) } }
         val faceMove: (Int) -> Unit = { mask -> input.touch { it.copy(buttons = withFace(it.buttons, mask)) } }
         CompositionLocalProvider(LocalPad provides pad) {
         if (portrait) {
@@ -133,13 +138,21 @@ fun ControllerScreen(
                 FloatingStickZone(leftMove, { floating = it },
                     Modifier.align(Alignment.BottomStart).fillMaxWidth(0.5f).fillMaxHeight(0.6f), (maxWidth * 0.40f).coerceAtMost(170.dp))
             }
+            if (floatRight) {
+                FloatingStickZone(rightMove, { floatingR = it },
+                    Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.5f).fillMaxHeight(0.6f), (maxWidth * 0.34f).coerceAtMost(145.dp))
+            }
             PortraitLayout(input, status, nintendoLayout, maxWidth, editBar ?: systemButtons, editBar != null, ::button,
-                faceWheel, faceMove, if (floating) 0.25f else 1f)
+                faceWheel, faceMove, if (floating) 0.25f else 1f, if (floatingR) 0.25f else 1f)
         } else {
         val stick = (maxHeight * 0.42f).coerceAtMost(190.dp)
         if (floatOn) {
             FloatingStickZone(leftMove, { floating = it },
                 Modifier.align(Alignment.TopStart).fillMaxWidth(0.5f).fillMaxHeight().padding(top = 76.dp), stick)
+        }
+        if (floatRight) {
+            FloatingStickZone(rightMove, { floatingR = it },
+                Modifier.align(Alignment.TopEnd).fillMaxWidth(0.5f).fillMaxHeight().padding(top = 76.dp), stick * 0.85f)
         }
         val face = (maxHeight * 0.14f).coerceIn(48.dp, 72.dp)
 
@@ -206,7 +219,7 @@ fun ControllerScreen(
         }
         Stick(
             onMove = { x, y -> input.touch { it.copy(rightX = ControllerState.axis(x), rightY = ControllerState.axis(y)) } },
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = -(face * 3 + 56.dp), y = (-12).dp),
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = -(face * 3 + 56.dp), y = (-12).dp).alpha(if (floatingR) 0.25f else 1f),
             size = stick * 0.85f,
             id = "RS",
         )
@@ -248,6 +261,7 @@ private fun PortraitLayout(
     faceWheel: Boolean,
     faceMove: (Int) -> Unit,
     leftStickAlpha: Float,
+    rightStickAlpha: Float,
 ) {
     val stick = (width * 0.40f).coerceAtMost(170.dp)
     val face = (width * 0.15f).coerceIn(48.dp, 68.dp)
@@ -283,6 +297,7 @@ private fun PortraitLayout(
             )
             Stick(
                 onMove = { x, y -> input.touch { it.copy(rightX = ControllerState.axis(x), rightY = ControllerState.axis(y)) } },
+                modifier = Modifier.alpha(rightStickAlpha),
                 size = stick * 0.85f,
                 id = "RS",
             )

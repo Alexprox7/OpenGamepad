@@ -285,6 +285,8 @@
     <string name="pad_face_wheel_note">4 つのボタンが円の 4 つの扇形になります。親指を滑らせて切り替えられます。</string>
     <string name="pad_floating">フローティング左スティック</string>
     <string name="pad_floating_note">画面の左半分で親指を置いた場所に、そこを中心として左スティックが現れます。</string>
+    <string name="pad_floating_right">フローティング右スティック</string>
+    <string name="pad_floating_right_note">画面の右半分で親指を置いた場所に、そこを中心として右スティックが現れます。ボタンはそのまま使えます。</string>
     <string name="pad_customize">コントローラーをカスタマイズ</string>
     <string name="layouts_title">コントローラーのレイアウト</string>
     <string name="layouts_landscape">横向き</string>

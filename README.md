@@ -41,7 +41,8 @@
 - **Rumble and player index** forwarded from the game to the phone.
 - **Your own controller** – the default layouts never change, but *Settings → Controller on screen* adds:
   - *A B X Y in one round button*: the four buttons become the four slices of a circle;
-  - *Floating left stick*: the stick appears centred wherever the thumb lands on the left half;
+  - *Floating left stick* and *Floating right stick*: the stick appears centred wherever the thumb lands
+    on that half of the screen;
   - *Customize controller*: named layouts for landscape and for the Game Boy layout, where controls are
     dragged, hidden, or joined by round macro buttons that run a macro or a wheel slice (with its icon).
 - **Landscape or vertical** – fixed landscape, reversed, Android's auto-rotate, or a Game Boy-style

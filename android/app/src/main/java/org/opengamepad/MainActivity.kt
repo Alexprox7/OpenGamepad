@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     private var showJson by mutableStateOf(false)
     private var faceWheel by mutableStateOf(false)
     private var floatingStick by mutableStateOf(false)
+    private var floatingRight by mutableStateOf(false)
     private var padLayouts by mutableStateOf(emptyList<org.opengamepad.ui.PadLayout>())
     private var activeLandscape by mutableStateOf("")
     private var activePortrait by mutableStateOf("")
@@ -192,6 +193,7 @@ class MainActivity : ComponentActivity() {
         adbSaved = prefs.adbSaved
         faceWheel = prefs.faceWheel
         floatingStick = prefs.floatingStick
+        floatingRight = prefs.floatingRight
         padLayouts = prefs.padLayouts
         activeLandscape = prefs.activeLayout(false)
         activePortrait = prefs.activeLayout(true)
@@ -436,6 +438,7 @@ class MainActivity : ComponentActivity() {
                     } else null,
                     faceWheel = faceWheel,
                     floatingStick = floatingStick,
+                    floatingRight = floatingRight,
                     landscapePad = activePad(false),
                     portraitPad = activePad(true),
                     macroLook = { macroConfig.look(it) },
@@ -491,6 +494,8 @@ class MainActivity : ComponentActivity() {
                         onFaceWheel = { faceWheel = it; prefs.faceWheel = it },
                         floatingStick = floatingStick,
                         onFloatingStick = { floatingStick = it; prefs.floatingStick = it },
+                        floatingRight = floatingRight,
+                        onFloatingRight = { floatingRight = it; prefs.floatingRight = it },
                         onCustomize = { showLayouts = true },
                     ),
                     onShizukuPermission = {

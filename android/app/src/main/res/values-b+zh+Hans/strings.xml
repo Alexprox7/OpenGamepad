@@ -285,6 +285,8 @@
     <string name="pad_face_wheel_note">四个按钮成为一个圆的四个扇区:拇指可以在它们之间滑动。</string>
     <string name="pad_floating">浮动左摇杆</string>
     <string name="pad_floating_note">拇指在屏幕左半部分按下的位置会出现左摇杆,并以该处为中心。</string>
+    <string name="pad_floating_right">浮动右摇杆</string>
+    <string name="pad_floating_right_note">拇指在屏幕右半部分按下的位置会出现右摇杆,并以该处为中心。按键照常可用。</string>
     <string name="pad_customize">自定义手柄</string>
     <string name="layouts_title">手柄布局</string>
     <string name="layouts_landscape">横屏</string>

@@ -285,6 +285,8 @@
     <string name="pad_face_wheel_note">I quattro tasti diventano i quattro spicchi di un cerchio: puoi far scorrere il pollice da uno all\'altro.</string>
     <string name="pad_floating">Stick sinistro mobile</string>
     <string name="pad_floating_note">Lo stick sinistro compare dove appoggi il pollice nella metà sinistra dello schermo, centrato lì.</string>
+    <string name="pad_floating_right">Stick destro mobile</string>
+    <string name="pad_floating_right_note">Lo stick destro compare dove appoggi il pollice nella metà destra dello schermo, centrato lì. I tasti restano premibili.</string>
     <string name="pad_customize">Personalizza controller</string>
     <string name="layouts_title">Layout del controller</string>
     <string name="layouts_landscape">Orizzontale</string>
