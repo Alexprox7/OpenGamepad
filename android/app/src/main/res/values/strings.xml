@@ -285,6 +285,8 @@
     <string name="pad_face_wheel_note">The four buttons become the four slices of a circle: slide your thumb from one to the next.</string>
     <string name="pad_floating">Floating left stick</string>
     <string name="pad_floating_note">The left stick appears wherever your thumb touches the left half of the screen, centred there.</string>
+    <string name="pad_floating_right">Floating right stick</string>
+    <string name="pad_floating_right_note">The right stick appears wherever your thumb touches the right half of the screen, centred there. Buttons keep working.</string>
     <string name="pad_customize">Customize controller</string>
     <string name="layouts_title">Controller layouts</string>
     <string name="layouts_landscape">Landscape</string>

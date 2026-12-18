@@ -97,6 +97,10 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(KEY_FLOATING_STICK, false)
         set(value) = prefs.edit().putBoolean(KEY_FLOATING_STICK, value).apply()
 
+    var floatingRight: Boolean
+        get() = prefs.getBoolean(KEY_FLOATING_RIGHT, false)
+        set(value) = prefs.edit().putBoolean(KEY_FLOATING_RIGHT, value).apply()
+
     var padLayouts: List<org.opengamepad.ui.PadLayout>
         get() = org.opengamepad.ui.PadLayout.listFromJson(prefs.getString(KEY_PAD_LAYOUTS, "[]") ?: "[]")
         set(value) = prefs.edit().putString(KEY_PAD_LAYOUTS, org.opengamepad.ui.PadLayout.listToJson(value)).apply()
@@ -127,6 +131,7 @@ class Prefs(context: Context) {
         const val KEY_ADB_SAVED = "adb_saved"
         const val KEY_FACE_WHEEL = "face_wheel"
         const val KEY_FLOATING_STICK = "floating_stick"
+        const val KEY_FLOATING_RIGHT = "floating_right"
         const val KEY_PAD_LAYOUTS = "pad_layouts"
         const val KEY_PAD_LANDSCAPE = "pad_landscape"
         const val KEY_PAD_PORTRAIT = "pad_portrait"

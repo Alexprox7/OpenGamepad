@@ -41,7 +41,8 @@
 - **Vibrazione e numero giocatore** inoltrati dal gioco al telefono.
 - **Il tuo controller** – i layout predefiniti non cambiano mai, ma *Impostazioni → Controller sullo schermo* aggiunge:
   - *A B X Y in un unico tasto tondo*: i quattro tasti diventano i quattro spicchi di un cerchio;
-  - *Stick sinistro mobile*: lo stick compare centrato dove appoggi il pollice nella metà sinistra;
+  - *Stick sinistro mobile* e *Stick destro mobile*: lo stick compare centrato dove appoggi il pollice
+    in quella metà dello schermo;
   - *Personalizza controller*: layout con un nome per l'orizzontale e per il layout Game Boy, dove i
     comandi si trascinano, si nascondono o si affiancano a tasti macro tondi che avviano una macro o uno
     spicchio di una ruota (con la sua icona).
