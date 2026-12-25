@@ -3,6 +3,7 @@ package org.opengamepad.macro
 import org.opengamepad.str
 import org.opengamepad.R
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 enum class Stick { LEFT, RIGHT }
@@ -174,15 +175,20 @@ data class MacroConfig(
         }
 
         const val DEFAULT_COMBO_WINDOW_MS = 50L
+        private const val MAX_MS = 600_000L
         val EMPTY = MacroConfig(emptyList(), emptyMap())
 
         /** Parses the JSON configuration; throws IllegalArgumentException with a readable message. */
-        fun parse(json: String): MacroConfig {
-            val root = try {
-                JSONObject(json)
-            } catch (e: Exception) {
-                throw IllegalArgumentException(str(R.string.json_invalid, e.message ?: ""))
-            }
+        fun parse(json: String): MacroConfig = try {
+            read(JSONObject(json))
+        } catch (e: JSONException) {
+            throw IllegalArgumentException(str(R.string.json_invalid, e.message ?: ""))
+        } catch (e: StackOverflowError) {
+            // Thousands of nested brackets: the parser goes down one call for each.
+            throw IllegalArgumentException(str(R.string.json_invalid, ""))
+        }
+
+        private fun read(root: JSONObject): MacroConfig {
             val radials = root.optJSONArray("radials").objects().associate { r ->
                 val id = r.getString("id")
                 id to RadialMenu(
@@ -221,6 +227,9 @@ data class MacroConfig(
             return MacroConfig(macros, radials, root.optLong("comboWindowMs", DEFAULT_COMBO_WINDOW_MS).coerceIn(0, 300))
         }
 
+        private fun time(ms: Long) = ms.coerceIn(0, MAX_MS)
+        private fun tilt(value: Double) = if (value.isNaN()) 0f else value.toFloat().coerceIn(-1f, 1f)
+
         private fun color(hex: String): Long {
             if (hex.isBlank()) return DEFAULT_SLICE_COLOR
             val digits = hex.removePrefix("#")
@@ -232,11 +241,11 @@ data class MacroConfig(
             val names = t.getJSONArray("buttons").strings()
             if (names.isEmpty()) throw IllegalArgumentException(str(R.string.no_trigger, context))
             val (mask, lt, rt) = buttons(names, context)
-            return Trigger(mask, lt, rt, t.optLong("holdMs", 0), t.optBoolean("consume", true))
+            return Trigger(mask, lt, rt, time(t.optLong("holdMs", 0)), t.optBoolean("consume", true))
         }
 
         private fun actions(array: JSONArray?, context: String): List<Action> = array.objects().map { a ->
-            val ms = a.optLong("ms", 60)
+            val ms = time(a.optLong("ms", 60))
             when {
                 a.has("press") -> buttons(a.getJSONArray("press").strings(), context)
                     .let { (mask, lt, rt) -> Action.Press(mask, lt, rt, ms) }
@@ -244,9 +253,9 @@ data class MacroConfig(
                     .let { (mods, keys) -> Action.Keys(mods, keys, ms) }
                 a.has("stick") -> Action.Move(
                     stick(a.getString("stick")),
-                    a.optDouble("x", 0.0).toFloat(), a.optDouble("y", 0.0).toFloat(), ms,
+                    tilt(a.optDouble("x", 0.0)), tilt(a.optDouble("y", 0.0)), ms,
                 )
-                a.has("wait") -> Action.Wait(a.getLong("wait"))
+                a.has("wait") -> Action.Wait(time(a.getLong("wait")))
                 else -> throw IllegalArgumentException(str(R.string.unknown_action, context, a.toString()))
             }
         }

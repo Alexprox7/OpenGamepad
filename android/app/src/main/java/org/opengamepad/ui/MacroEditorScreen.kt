@@ -2,35 +2,32 @@ package org.opengamepad.ui
 
 import org.opengamepad.str
 import org.opengamepad.R
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.opengamepad.macro.MacroConfig
+import org.opengamepad.ui.home.BigButton
+import org.opengamepad.ui.home.FullPage
+import org.opengamepad.ui.home.LineButton
+import org.opengamepad.ui.home.Note
+import org.opengamepad.ui.home.Problem
+import org.opengamepad.ui.home.Txt
+import org.opengamepad.ui.look.color
+import org.opengamepad.ui.look.look
+import org.opengamepad.ui.look.tokens
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
 
 /**
  * Text editor for the macro configuration (JSON). [onSave] returns an error message,
@@ -45,36 +42,18 @@ fun MacroEditorScreen(
     BackHandler(onBack = onClose)
     var text by remember { mutableStateOf(initial) }
     var message by remember { mutableStateOf<String?>(null) }
-    val p = LocalPalette.current
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(p.background)
-            .windowInsetsPadding(WindowInsets.displayCutout)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    val t = tokens
+    FullPage(
+        str(R.string.advanced_title), onClose,
+        bottom = { BigButton(str(R.string.save), Modifier.weight(1f)) { message = onSave(text) ?: str(R.string.saved) } },
     ) {
-        ScreenHeader(str(R.string.advanced_title), onBack = onClose) {
-            Button(onClick = { message = onSave(text) ?: str(R.string.saved) }) { Text(str(R.string.save)) }
-            OutlinedButton(onClick = { text = MacroConfig.EXAMPLE }) { Text(str(R.string.restore_example)) }
-            message?.let { Text(it, color = if (it == str(R.string.saved)) Success else Danger) }
-        }
-        Text(
-            str(R.string.json_help),
-            color = p.muted,
-            fontSize = 12.sp,
+        message?.let { if (it == str(R.string.saved)) Txt(it, 16f, Modifier.padding(bottom = 8.dp)) else Problem(it) }
+        BasicTextField(
+            text, { text = it; message = null }, cursorBrush = SolidColor(t.ink.color),
+            textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = t.ink.color),
+            modifier = Modifier.fillMaxWidth().padding(end = t.shadowRoom.dp).look(t.cardLook).padding(14.dp),
         )
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
-            textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = p.text),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = p.surface,
-                unfocusedContainerColor = p.surface,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        )
+        LineButton(str(R.string.restore_example), Modifier.padding(top = 14.dp)) { text = MacroConfig.EXAMPLE; message = null }
+        Note(str(R.string.json_help))
     }
 }

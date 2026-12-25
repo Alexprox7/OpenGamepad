@@ -15,8 +15,8 @@ android {
         applicationId = "org.opengamepad"
         minSdk = 28
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.4.0"
+        versionCode = 12
+        versionName = "1.5.0"
     }
 
     // Release signing: keystore.properties (local, never committed) or environment variables (CI).
@@ -43,6 +43,28 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without a release key the APK is signed with the debug key: fine locally, not for publishing.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    // "github": the open app, everything free. "play": the one for Google Play. The paid themes live outside
+    // this repository and only go into play *debug* builds: nothing published can contain them yet.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") { dimension = "store"; isDefault = true }
+        create("play") { dimension = "store" }
+    }
+    val premium = rootProject.file("../_private/premium")
+    sourceSets {
+        getByName("github") { java.srcDir("src/open/java") }
+        create("playRelease") { java.srcDir("src/open/java") }
+        create("playDebug") {
+            if (premium.isDirectory) {
+                java.srcDir(premium.resolve("src"))
+                res.srcDir(premium.resolve("res"))
+                manifest.srcFile(premium.resolve("AndroidManifest.xml"))
+            } else {
+                java.srcDir("src/open/java")
+            }
         }
     }
 
@@ -82,7 +104,6 @@ dependencies {
     // Screen-off with elevated permissions (ADB/Shizuku)
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
-    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 
     // ADB client for the Fire TV mode (Apache-2.0)
     implementation("dev.mobile:dadb:2.0.0")

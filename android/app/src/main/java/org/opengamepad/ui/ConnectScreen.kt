@@ -85,8 +85,8 @@ fun ConnectScreen(
     onTryLayout: () -> Unit,
     onMacros: () -> Unit,
     onSaverMode: (SaverMode) -> Unit,
-    theme: AppTheme = AppTheme.DARK,
-    onTheme: (AppTheme) -> Unit = {},
+    /** Back to the new menus. */
+    onNewHome: () -> Unit,
     language: String = "",
     onLanguage: (String) -> Unit = {},
     sectionIndex: Int = 0,
@@ -130,6 +130,8 @@ fun ConnectScreen(
                         modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     Box(Modifier.align(Alignment.CenterVertically)) { StatusPill(status, statusKind) }
+                    // On every page: this is the way out of the classic menus.
+                    OutlinedButton(onClick = onNewHome, modifier = Modifier.align(Alignment.CenterVertically)) { Text(str(R.string.new_home)) }
                 }
                 AnimatedContent(
                     targetState = section,
@@ -144,7 +146,7 @@ fun ConnectScreen(
                             Section.MOTION -> motion?.invoke()
                             Section.AMIIBO -> amiibo?.invoke()
                             Section.SETTINGS -> SettingsSection(
-                                narrow, theme, onTheme, language, onLanguage, orientation, onOrientation, saverMode, onSaverMode, shizuku, onShizukuPermission, pad,
+                                narrow, language, onLanguage, orientation, onOrientation, saverMode, onSaverMode, shizuku, onShizukuPermission, pad,
                             )
                         }
                     }
@@ -353,8 +355,6 @@ private fun AdbCard(adb: AdbPanel) {
 @Composable
 private fun SettingsSection(
     narrow: Boolean,
-    theme: AppTheme,
-    onTheme: (AppTheme) -> Unit,
     language: String,
     onLanguage: (String) -> Unit,
     orientation: ScreenOrientation,
@@ -374,14 +374,8 @@ private fun SettingsSection(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         maxItemsInEachRow = if (narrow) 1 else 2,
     ) {
-    val card = Modifier.weight(1f)
-    Card("🎨", str(R.string.appearance), str(R.string.appearance_sub), card) {
-        FlowRow(horizontalArrangement = chips, verticalArrangement = chips) {
-            FilterChip(selected = theme == AppTheme.DARK, onClick = { onTheme(AppTheme.DARK) }, label = { Text(str(R.string.theme_dark)) })
-            FilterChip(selected = theme == AppTheme.OLED, onClick = { onTheme(AppTheme.OLED) }, label = { Text(str(R.string.theme_oled)) })
-        }
-        Text(str(R.string.theme_oled_note), color = Faint, fontSize = 12.sp)
-    }
+    // A share of the width, not a weight: cards measured by weight lose the chips on their last row.
+    val card = Modifier.fillMaxWidth(if (narrow) 1f else .48f)
     Card("🌐", str(R.string.language), str(R.string.language_sub), card) {
         FlowRow(horizontalArrangement = chips, verticalArrangement = chips) {
             FilterChip(selected = language.isEmpty(), onClick = { onLanguage("") }, label = { Text(str(R.string.language_system)) })
@@ -392,6 +386,7 @@ private fun SettingsSection(
     }
     if (pad != null) Card("🕹️", str(R.string.pad_title), str(R.string.pad_sub), card) {
         for ((checked, label, note, onChange) in listOf(
+            PadToggle(pad.shapes, R.string.ps_buttons, R.string.ps_buttons_note, pad.onShapes),
             PadToggle(pad.faceWheel, R.string.pad_face_wheel, R.string.pad_face_wheel_note, pad.onFaceWheel),
             PadToggle(pad.floatingStick, R.string.pad_floating, R.string.pad_floating_note, pad.onFloatingStick),
             PadToggle(pad.floatingRight, R.string.pad_floating_right, R.string.pad_floating_right_note, pad.onFloatingRight),
@@ -466,6 +461,8 @@ private data class PadToggle(val checked: Boolean, val label: Int, val note: Int
 
 /** Settings → Controller on screen. */
 class PadOptions(
+    val shapes: Boolean,
+    val onShapes: (Boolean) -> Unit,
     val faceWheel: Boolean,
     val onFaceWheel: (Boolean) -> Unit,
     val floatingStick: Boolean,

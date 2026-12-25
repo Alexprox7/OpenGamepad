@@ -37,7 +37,7 @@ import org.opengamepad.motion.MotionSettings
 import org.opengamepad.protocol.Buttons
 import kotlin.math.roundToInt
 
-private val ShakeButtons get() = listOf(
+internal val ShakeButtons get() = listOf(
     "A" to Buttons.A, "B" to Buttons.B, "X" to Buttons.X, "Y" to Buttons.Y,
     "LB" to Buttons.LEFT_SHOULDER, "RB" to Buttons.RIGHT_SHOULDER,
     "L3" to Buttons.LEFT_THUMB, "R3" to Buttons.RIGHT_THUMB,
@@ -101,7 +101,7 @@ fun MotionCard(motion: MotionController) {
                         FilterChip(
                             selected = s.axes == AxisPreset.CAPPY,
                             onClick = { set { it.copy(axes = AxisPreset.CAPPY) } },
-                            label = { Text(str(R.string.axes_cappy)) },
+                            label = { Text(str(R.string.axes_throw)) },
                         )
                     }
                     if (s.axes == AxisPreset.KART) {

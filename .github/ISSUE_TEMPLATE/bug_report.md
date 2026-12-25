@@ -17,7 +17,7 @@ labels: bug
 **Setup**
 - Phone model and Android version:
 - Connection: Wi‑Fi / USB / Bluetooth
-- PC side: OpenGamepad Companion version / Remote Gamepad PC app / Bluetooth host (Windows, TV…)
+- PC side: OpenGamepad Companion version / Bluetooth host (Windows, TV…)
 - Physical controller (if any):
 
 **Logs (optional)**

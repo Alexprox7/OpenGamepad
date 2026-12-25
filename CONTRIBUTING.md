@@ -7,8 +7,8 @@ Thanks for helping! Issues and pull requests are welcome, in English or Italian.
 ### Android app (`android/`)
 
 - JDK 17 or newer and the Android SDK with platform 36 (Android Studio works out of the box).
-- `./gradlew testDebugUnitTest` runs the unit tests (macro engine, configuration).
-- `./gradlew installDebug` installs a debug build on a connected phone.
+- `./gradlew testGithubDebugUnitTest` runs the unit tests (macro engine, configuration).
+- `./gradlew installGithubDebug` installs a debug build on a connected phone.
 
 Debug builds accept a few extras that make testing over ADB easier:
 
@@ -55,7 +55,7 @@ to install it over the existing app: keep a backup of the keystore and its passw
 
 Publishing a release: *Actions → Release → Run workflow* with the new tag (e.g. `v1.1.0`); the
 workflow builds the APK and the companion and attaches them to a draft release. Releases can also
-be built locally (`./gradlew assembleRelease` with `keystore.properties`) and uploaded by hand.
+be built locally (`./gradlew assembleGithubRelease` with `keystore.properties`) and uploaded by hand.
 
 ## Guidelines
 

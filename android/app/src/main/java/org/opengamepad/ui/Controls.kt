@@ -1,196 +1,187 @@
 package org.opengamepad.ui
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.opengamepad.protocol.Buttons
+import org.opengamepad.ui.look.Kind
+import org.opengamepad.ui.look.Pen
+import org.opengamepad.ui.look.Skin
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
 
-// Controls are drawn with the theme's surfaces: a soft fill in the dark theme, near-black on OLED,
-// and lit only while pressed.
+// The on-screen controls: touch handling here, looks from the skin (PadDraw).
+
+/** Paints with [units] design units across the width. */
+private fun DrawScope.pad(faces: Faces, units: Float, block: Pen.() -> Unit) = drawIntoCanvas {
+    val c = it.nativeCanvas
+    val k = size.width / units
+    val save = c.save()
+    c.scale(k, k)
+    Pen(c, k, faces).block()
+    c.restoreToCount(save)
+}
 
 /** Momentary button: [onChange] receives true on press and false on release. */
 @Composable
-fun PadButton(
-    label: String,
-    onChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    shape: Shape = CircleShape,
-    color: Color = Color.Unspecified,
-    fontSize: Int = 18,
-    /** On/off buttons: blue border and fill while on (emoji labels cannot change colour). */
-    selected: Boolean = false,
-    /** Layout id ([PadLayout]): the control can be moved or hidden. */
-    id: String? = null,
-    /** Background instead of the theme surface (macro buttons). */
-    fill: Color = Color.Unspecified,
-) {
-    if (hiddenInPlay(id)) {
-        androidx.compose.foundation.layout.Spacer(modifier)
-        return
-    }
+fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Boolean) -> Unit) {
     val view = LocalView.current
-    val p = LocalPalette.current
-    val enabled by rememberUpdatedState(padInputEnabled())
+    val faces = Faces.of(LocalContext.current)
     val callback by rememberUpdatedState(onChange)
     var pressed by remember { mutableStateOf(false) }
-    Box(
+    Canvas(
         modifier
-            .placed(id)
-            .clip(shape)
-            .background(
-                if (pressed) p.pressed else if (selected) Accent.copy(alpha = 0.22f)
-                else if (fill != Color.Unspecified) fill else p.surface,
-            )
-            .border(if (selected) 2.dp else 1.dp, if (selected) Accent else if (pressed) p.knob else p.outline, shape)
-            .pointerInput(Unit) {
+            .semantics {
+                contentDescription = label
+                role = Role.Button
+                if (enabled) onClick { callback(true); callback(false); true }
+            }
+            .then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
-                    if (!enabled) return@awaitEachGesture
                     pressed = true
                     callback(true)
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    waitForUpOrCancellation()
-                    pressed = false
-                    callback(false)
+                    try {
+                        waitForUpOrCancellation()
+                    } finally {
+                        pressed = false
+                        callback(false)
+                    }
                 }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        val ink = if (color == Color.Unspecified) p.text else color
-        Text(label, color = ink.copy(alpha = if (pressed) 1f else 0.75f), fontSize = fontSize.sp, fontWeight = FontWeight.Bold)
+            }),
+    ) { pad(faces, c.w) { key(skin, c.id, c.kind, label, pressed, c.w, c.h, nintendo) } }
+}
+
+/** Base and knob of a stick; only the knob's layer moves, the drawings are not repeated. */
+@Composable
+private fun StickArt(skin: Skin, id: String, units: Float, push: () -> Offset) {
+    val faces = Faces.of(LocalContext.current)
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) { pad(faces, units) { stickBase(skin, id, units) } }
+        if (skin.dial) {
+            // The dial follows the push and goes the short way round to upright when released.
+            val turn = remember { Animatable(0f) }
+            val p = push()
+            val length = hypot(p.x, p.y).coerceAtMost(1f)
+            val target = if (length > .12f) Math.toDegrees(atan2(p.x, -p.y).toDouble()).toFloat() else if (length == 0f) 0f else null
+            LaunchedEffect(target) {
+                if (target == null) return@LaunchedEffect
+                val now = turn.value
+                val to = now + ((target - now) % 360 + 540) % 360 - 180
+                // Straight to the finger: an animation restarted at every move would never get going.
+                if (length > 0) turn.snapTo(to) else turn.animateTo(to, spring(dampingRatio = .55f, stiffness = 500f))
+            }
+            Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = turn.value }) { pad(faces, units) { stickKnob(skin, id, units, length) } }
+        } else {
+            Canvas(Modifier.fillMaxSize().graphicsLayer {
+                val p = push()
+                translationX = p.x * size.width * .3f
+                translationY = p.y * size.height * .3f
+            }) { pad(faces, units) { stickKnob(skin, id, units, 0f) } }
+        }
     }
 }
 
-/** Analog stick: [onMove] receives x/y in -1..1 with up positive. */
+/** Analog stick: [onMove] receives x/y in -1..1 with up positive. The whole radius is used. */
 @Composable
-fun Stick(
-    onMove: (Float, Float) -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 150.dp,
-    id: String? = null,
-) {
-    if (hiddenInPlay(id)) {
-        androidx.compose.foundation.layout.Spacer(modifier.size(size))
-        return
-    }
-    val enabled by rememberUpdatedState(padInputEnabled())
+fun StickControl(skin: Skin, c: Control, label: String, enabled: Boolean, modifier: Modifier, onMove: (Float, Float) -> Unit) {
     val callback by rememberUpdatedState(onMove)
-    val p = LocalPalette.current
-    var knob by remember { mutableStateOf(Offset.Zero) }
-    Canvas(
-        modifier
-            .size(size)
-            .placed(id)
-            .pointerInput(Unit) {
-                val radius = min(this.size.width, this.size.height) / 2f
-                val center = Offset(this.size.width / 2f, this.size.height / 2f)
-                fun update(position: Offset) {
-                    var d = position - center
-                    val length = d.getDistance()
-                    if (length > radius) d = d * (radius / length)
-                    knob = d
-                    callback(d.x / radius, -d.y / radius)
-                }
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    if (!enabled) return@awaitEachGesture
-                    update(down.position)
+    var push by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier.semantics { contentDescription = label }.then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
+            val radius = min(size.width, size.height) / 2f
+            val center = Offset(size.width / 2f, size.height / 2f)
+            fun update(position: Offset) {
+                var d = position - center
+                val length = d.getDistance()
+                if (length > radius) d = d * (radius / length)
+                push = d / radius
+                callback(push.x, -push.y)
+            }
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                update(down.position)
+                try {
                     drag(down.id) { change -> update(change.position) }
-                    knob = Offset.Zero
+                } finally {
+                    push = Offset.Zero
                     callback(0f, 0f)
                 }
-            },
-    ) {
-        drawStick(center, min(this.size.width, this.size.height) / 2f, knob, p)
-    }
+            }
+        }),
+    ) { StickArt(skin, c.id, c.w) { push } }
 }
 
 /** 8-way D-pad: [onChange] receives the mask of pressed directions. */
 @Composable
-fun DPad(
-    onChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 140.dp,
-    id: String? = null,
-) {
-    if (hiddenInPlay(id)) {
-        androidx.compose.foundation.layout.Spacer(modifier.size(size))
-        return
-    }
+fun DPadControl(skin: Skin, c: Control, label: String, enabled: Boolean, modifier: Modifier, onChange: (Int) -> Unit) {
     val view = LocalView.current
-    val p = LocalPalette.current
-    val enabled by rememberUpdatedState(padInputEnabled())
+    val faces = Faces.of(LocalContext.current)
     val callback by rememberUpdatedState(onChange)
     var current by remember { mutableStateOf(0) }
     Canvas(
-        modifier
-            .size(size)
-            .placed(id)
-            .pointerInput(Unit) {
-                val center = Offset(this.size.width / 2f, this.size.height / 2f)
-                val deadZone = min(this.size.width, this.size.height) * 0.12f
-                fun update(position: Offset) {
-                    val d = position - center
-                    val mask = if (hypot(d.x, d.y) < deadZone) 0 else directionMask(atan2(-d.y, d.x))
-                    if (mask != current) {
-                        current = mask
-                        callback(mask)
-                        if (mask != 0) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                    }
+        modifier.semantics { contentDescription = label }.then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val deadZone = min(size.width, size.height) * 0.12f
+            fun update(position: Offset) {
+                val d = position - center
+                val mask = if (hypot(d.x, d.y) < deadZone) 0 else directionMask(atan2(-d.y, d.x))
+                if (mask != current) {
+                    current = mask
+                    callback(mask)
+                    if (mask != 0) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                 }
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    if (!enabled) return@awaitEachGesture
-                    update(down.position)
+            }
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                update(down.position)
+                try {
                     drag(down.id) { change -> update(change.position) }
+                } finally {
                     current = 0
                     callback(0)
                 }
-            },
+            }
+        }),
     ) {
-        val arm = this.size.width / 3f
-        fun arm(x: Float, y: Float, on: Boolean) {
-            val size = androidx.compose.ui.geometry.Size(arm, arm)
-            val corner = androidx.compose.ui.geometry.CornerRadius(10f)
-            drawRoundRect(if (on) p.pressed else p.surface, Offset(x, y), size, corner)
-            drawRoundRect(if (on) Accent.copy(alpha = 0.85f) else p.outline, Offset(x, y), size, corner, style = Stroke(2f))
-        }
-        arm(arm, 0f, current and Buttons.DPAD_UP != 0)
-        arm(arm, arm * 2, current and Buttons.DPAD_DOWN != 0)
-        arm(0f, arm, current and Buttons.DPAD_LEFT != 0)
-        arm(arm * 2, arm, current and Buttons.DPAD_RIGHT != 0)
+        val shown = listOf(Buttons.DPAD_UP, Buttons.DPAD_DOWN, Buttons.DPAD_LEFT, Buttons.DPAD_RIGHT)
+            .foldIndexed(0) { i, acc, bit -> if (current and bit != 0) acc or (1 shl i) else acc }
+        pad(faces, c.w) { dpad(skin, shown, c.w) }
     }
 }
 
@@ -209,5 +200,99 @@ private fun directionMask(angle: Float): Int {
     }
 }
 
-val PillShape = RoundedCornerShape(50)
-val TriggerShape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+private val FACE_MASK = Buttons.A or Buttons.B or Buttons.X or Buttons.Y
+
+/** Clockwise from the top. */
+private val faceSlices = listOf(Buttons.Y, Buttons.B, Buttons.A, Buttons.X)
+
+/** Mask helper for [WheelControl]: replaces A, B, X and Y, keeps the other buttons. */
+fun withFace(buttons: Int, mask: Int) = (buttons and FACE_MASK.inv()) or mask
+
+/**
+ * A B X Y as the four slices of one circle (Y up, B right, A down, X left). Every finger on it
+ * counts, so two slices can be held and a thumb can slide from one to the next.
+ */
+@Composable
+fun WheelControl(skin: Skin, c: Control, nintendo: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Int) -> Unit) {
+    val view = LocalView.current
+    val faces = Faces.of(LocalContext.current)
+    val callback by rememberUpdatedState(onChange)
+    var current by remember { mutableStateOf(0) }
+    Canvas(
+        modifier.semantics { contentDescription = "A B X Y" }.then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val hub = min(size.width, size.height) * 0.09f
+            fun sliceAt(position: Offset): Int {
+                val d = position - center
+                if (hypot(d.x, d.y) < hub) return 0
+                // 0 = up, clockwise; each slice spans 90° around its direction.
+                val angle = (atan2(d.x, -d.y) + 2 * PI) % (2 * PI)
+                return faceSlices[((angle + PI / 4) / (PI / 2)).toInt() % 4]
+            }
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val mask = event.changes.filter { it.pressed }.fold(0) { acc, p -> acc or sliceAt(p.position) }
+                    if (mask != current) {
+                        if (mask and current.inv() != 0) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        current = mask
+                        callback(mask)
+                    }
+                }
+            }
+        }),
+    ) {
+        val pressed = current
+        pad(faces, c.w) {
+            wheel(skin, { id -> pressed and (when (id) { "A" -> Buttons.A; "B" -> Buttons.B; "X" -> Buttons.X; else -> Buttons.Y }) != 0 }, c.w, nintendo)
+        }
+    }
+}
+
+/**
+ * Area where a stick follows the thumb: it appears centred where the finger lands. Draw it under
+ * the other controls, which keep their touches. [onActive] reports when it shows.
+ */
+@Composable
+fun FloatingStickZone(skin: Skin, c: Control, size: Dp, onMove: (Float, Float) -> Unit, onActive: (Boolean) -> Unit, modifier: Modifier) {
+    val callback by rememberUpdatedState(onMove)
+    val active by rememberUpdatedState(onActive)
+    var center by remember { mutableStateOf<Offset?>(null) }
+    var push by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier.pointerInput(size) {
+            val radius = size.toPx() / 2f
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val origin = down.position
+                center = origin
+                active(true)
+                try {
+                    drag(down.id) { change ->
+                        var d = change.position - origin
+                        val length = d.getDistance()
+                        if (length > radius) d = d * (radius / length)
+                        push = d / radius
+                        callback(push.x, -push.y)
+                    }
+                } finally {
+                    center = null
+                    push = Offset.Zero
+                    active(false)
+                    callback(0f, 0f)
+                }
+            }
+        },
+    ) {
+        center?.let { at ->
+            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((at.x - size.toPx() / 2).toInt(), (at.y - size.toPx() / 2).toInt()) }.requiredSize(size)) {
+                StickArt(skin, c.id, c.w) { push }
+            }
+        }
+    }
+}
+
+/** Vibrates as a game does. Without a label Android takes it for touch feedback, and drops it on phones that have that off. */
+@Suppress("DEPRECATION") // The newer call needs Android 13.
+fun android.os.Vibrator.play(effect: android.os.VibrationEffect) =
+    vibrate(effect, android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_GAME).build())

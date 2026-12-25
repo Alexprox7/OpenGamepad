@@ -1,9 +1,7 @@
 package org.opengamepad.screen
 
-import android.os.Build
 import android.os.SystemClock
 import android.util.Log
-import org.lsposed.hiddenapibypass.HiddenApiBypass
 import org.opengamepad.IScreenControl
 import kotlin.system.exitProcess
 
@@ -24,7 +22,6 @@ class ScreenControlService : IScreenControl.Stub() {
     private var keyWatcher: Process? = null
 
     init {
-        if (Build.VERSION.SDK_INT >= 28) HiddenApiBypass.addHiddenApiExemptions("")
         Thread(::watchdog, "panel-watchdog").apply { isDaemon = true }.start()
     }
 

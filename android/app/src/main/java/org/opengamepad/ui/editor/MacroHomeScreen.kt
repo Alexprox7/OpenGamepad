@@ -2,40 +2,15 @@ package org.opengamepad.ui.editor
 
 import org.opengamepad.str
 import org.opengamepad.R
-import org.opengamepad.ui.Faint
-import org.opengamepad.ui.Ink
-import org.opengamepad.ui.KeyCaps
-import org.opengamepad.ui.ListRow
-import org.opengamepad.ui.LocalPalette
-import org.opengamepad.ui.Muted
-import org.opengamepad.ui.ScreenHeader
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.ui.text.font.FontWeight
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,9 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.StateFlow
 import org.opengamepad.macro.Action
 import org.opengamepad.macro.Macro
@@ -56,6 +29,18 @@ import org.opengamepad.macro.RadialMenu
 import org.opengamepad.macro.RadialMode
 import org.opengamepad.protocol.ControllerState
 import org.opengamepad.ui.RadialWheel
+import org.opengamepad.ui.home.FullPage
+import org.opengamepad.ui.home.GoRow
+import org.opengamepad.ui.home.Heading
+import org.opengamepad.ui.home.Icon
+import org.opengamepad.ui.home.LineButton
+import org.opengamepad.ui.home.Note
+import org.opengamepad.ui.home.Rows
+import org.opengamepad.ui.home.Txt
+import org.opengamepad.ui.look.Glyphs
+import org.opengamepad.ui.look.tokens
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.semantics.Role
 
 private sealed interface Editing {
     data class MacroAt(val index: Int) : Editing // -1 = new
@@ -66,7 +51,6 @@ private sealed interface Editing {
  * Entry point of the visual editor: lists macros and radial menus.
  * [dynamicRadials]: menus built at runtime, offered as wheels to open and as folder targets.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MacroHomeScreen(
     config: MacroConfig,
@@ -131,97 +115,60 @@ fun MacroHomeScreen(
         null -> Unit
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(LocalPalette.current.background)
-            .windowInsetsPadding(WindowInsets.displayCutout)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        ScreenHeader(str(R.string.nav_macros), onBack = onClose) {
-            OutlinedButton(onClick = onAdvanced) { Text(str(R.string.advanced)) }
-        }
-
-        // Macros
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.align(Alignment.CenterVertically)) {
-                Text(str(R.string.nav_macros_short), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Text(str(R.string.macros_sub), color = Muted, fontSize = 12.sp)
-            }
-            Button(onClick = { stack = listOf(Editing.MacroAt(-1)) }) { Text(str(R.string.new_macro)) }
-        }
-        if (config.macros.isEmpty()) EmptyHint(str(R.string.no_macros))
-        config.macros.forEachIndexed { index, macro ->
-            ListRow(onClick = { stack = listOf(Editing.MacroAt(index)) }) {
+    val t = tokens
+    FullPage(str(R.string.nav_macros), onClose) {
+        Section(str(R.string.nav_macros_short), str(R.string.macros_sub))
+        if (config.macros.isEmpty()) Note(str(R.string.no_macros))
+        else Rows(Modifier, *config.macros.mapIndexed { index, macro -> @Composable {
+            Entry({ stack = listOf(Editing.MacroAt(index)) }) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(macro.name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    KeyCaps(describeButtons(macro.trigger.buttons, macro.trigger.leftTrigger, macro.trigger.rightTrigger))
-                    Text("→ " + describeOutput(macro), color = Muted, fontSize = 13.sp)
+                    Txt(macro.name, 17f)
+                    KeyCaps(macro.trigger.run { describeButtons(buttons, leftTrigger, rightTrigger) })
+                    Txt(describeOutput(macro), 14f, weight = 500, font = t.noteFont, lines = 2)
                 }
-                Text("›", color = Faint, fontSize = 24.sp)
             }
-        }
+        } }.toTypedArray())
+        LineButton(str(R.string.new_macro), Modifier.padding(top = 10.dp).fillMaxWidth()) { stack = listOf(Editing.MacroAt(-1)) }
 
-        // Radial menus
-        Spacer(Modifier.height(4.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.align(Alignment.CenterVertically)) {
-                Text(str(R.string.wheels), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Text(str(R.string.wheels_sub), color = Muted, fontSize = 12.sp)
-            }
-            Button(onClick = { stack = listOf(Editing.Radial(null)) }) { Text(str(R.string.new_wheel)) }
-        }
-        if (config.radials.isEmpty()) EmptyHint(str(R.string.no_wheels))
-        config.radials.values.forEach { menu ->
+        Section(str(R.string.wheels), str(R.string.wheels_sub))
+        if (config.radials.isEmpty()) Note(str(R.string.no_wheels))
+        else Rows(Modifier, *config.radials.values.map { menu -> @Composable {
             val opener = config.macros.firstOrNull { it.radial == menu.id }
             val parent = config.radials.values.firstOrNull { r -> r.slices.any { it.submenu == menu.id } }
-            ListRow(onClick = { stack = listOf(Editing.Radial(menu.id)) }) {
-                RadialWheel(menu, null, Modifier.size(96.dp), scale = 0.35f)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(menu.id, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        str(R.string.wheel_info, menu.slices.size, str(if (menu.mode == RadialMode.STICKY) R.string.mode_sticky else R.string.mode_hold)),
-                        color = Muted,
-                        fontSize = 13.sp,
-                    )
-                    when {
-                        opener != null -> KeyCaps(
-                            describeButtons(opener.trigger.buttons, opener.trigger.leftTrigger, opener.trigger.rightTrigger),
-                        )
-                        parent != null -> Text(str(R.string.sub_wheel_of, parent.id), color = Muted, fontSize = 13.sp)
-                        else -> Text(str(R.string.no_combo), color = Faint, fontSize = 13.sp)
-                    }
+            Entry({ stack = listOf(Editing.Radial(menu.id)) }) {
+                RadialWheel(menu, null, Modifier.size(88.dp), scale = 0.33f)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Txt(menu.id, 17f)
+                    Txt(str(R.string.wheel_info, menu.slices.size, str(if (menu.mode == RadialMode.STICKY) R.string.mode_sticky else R.string.mode_hold)), 14f, weight = 500, font = t.noteFont)
+                    if (opener != null) KeyCaps(opener.trigger.run { describeButtons(buttons, leftTrigger, rightTrigger) })
+                    else Txt(if (parent != null) str(R.string.sub_wheel_of, parent.id) else str(R.string.no_combo), 14f, weight = 500, font = t.noteFont)
                 }
-                Text("›", color = Faint, fontSize = 24.sp)
             }
-        }
+        } }.toTypedArray())
+        LineButton(str(R.string.new_wheel), Modifier.padding(top = 10.dp).fillMaxWidth()) { stack = listOf(Editing.Radial(null)) }
 
-        // Combo window
-        Spacer(Modifier.height(4.dp))
-        org.opengamepad.ui.Card("⏱", str(R.string.combo_window), str(R.string.combo_window_sub), Modifier.fillMaxWidth()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0L, 30L, 50L, 80L, 120L).forEach { ms ->
-                    FilterChip(
-                        selected = config.comboWindowMs == ms,
-                        onClick = { onConfig(config.copy(comboWindowMs = ms)) },
-                        label = { Text(if (ms == 0L) str(R.string.off) else "$ms ms") },
-                    )
-                }
-            }
-            Text(
-                str(R.string.combo_window_note),
-                color = Faint,
-                fontSize = 12.sp,
-            )
-        }
+        Section(str(R.string.combo_window), str(R.string.combo_window_sub))
+        val times = listOf(0L, 30L, 50L, 80L, 120L)
+        Picks(times.map { (if (it == 0L) str(R.string.off) else "$it ms") to (config.comboWindowMs == it) }) { onConfig(config.copy(comboWindowMs = times[it])) }
+        Note(str(R.string.combo_window_note))
+        Rows(Modifier.padding(top = 12.dp), { GoRow(str(R.string.advanced), onClick = onAdvanced) })
     }
 }
 
 @Composable
-private fun EmptyHint(text: String) {
-    Text(text, color = Faint, fontSize = 13.sp, modifier = Modifier.padding(vertical = 4.dp))
+private fun Section(title: String, note: String) {
+    Heading(title)
+    Txt(note, 14.5f, Modifier.padding(bottom = 10.dp), weight = 500, font = tokens.noteFont)
+}
+
+/** A macro or a wheel in the list. */
+@Composable
+private fun Entry(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    content()
+    Icon(Glyphs.next, size = 20f)
 }
 
 private fun describeOutput(macro: Macro): String {

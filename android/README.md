@@ -4,9 +4,9 @@ Kotlin + Jetpack Compose, minSdk 28, targetSdk 36. User documentation is in the
 [main README](../README.md); the wire protocol in [docs/PROTOCOL.md](../docs/PROTOCOL.md).
 
 ```bash
-./gradlew testDebugUnitTest   # unit tests
-./gradlew installDebug        # debug build on a connected phone
-./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
+./gradlew testGithubDebugUnitTest   # unit tests
+./gradlew installGithubDebug        # debug build on a connected phone
+./gradlew assembleGithubRelease     # app/build/outputs/apk/github/release/app-github-release.apk
 ```
 
 ## Code map

@@ -261,7 +261,7 @@ class MacroEngine(
             }
             macro.repeat -> while (scope.isActive && macro in held) {
                 run(macro.actions)
-                if (macro.actions.none { it is Action.Wait }) delay(MIN_REPEAT_MS)
+                if (macro.actions.none { it is Action.Wait && it.ms > 0 }) delay(MIN_REPEAT_MS)
             }
             // Detached: a short combo tap still completes the whole sequence.
             else -> scope.launch { run(macro.actions) }

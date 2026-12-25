@@ -48,8 +48,8 @@ import kotlin.math.min
 import kotlin.math.sin
 
 // Geometry shared by the drawing and the tap test: keep them together.
-private const val OUTER = 0.46f // of the shorter side
-private const val INNER = 0.30f // of the outer radius
+internal const val OUTER = 0.46f // of the shorter side
+internal const val INNER = 0.30f // of the outer radius
 
 /**
  * Radial menu shown while its combo is held, or until confirmed when sticky. The hub shows the
@@ -90,8 +90,8 @@ fun RadialMenuOverlay(
         }
         if (view.sticky) {
             // Face buttons by position: the south one is labelled B on a Nintendo layout.
-            val confirm = if (nintendoLayout) "B" else "A"
-            val cancel = if (nintendoLayout) "A" else "B"
+            val confirm = padLabel("A", nintendoLayout)
+            val cancel = padLabel("B", nintendoLayout)
             Text(
                 str(R.string.radial_hint, confirm, cancel, str(if (nested) R.string.radial_back else R.string.radial_close)),
                 color = p.muted,
@@ -139,6 +139,7 @@ fun RadialWheel(
 ) {
     val measurer = rememberTextMeasurer()
     val p = LocalPalette.current
+    val accent = Accent
     // Selection "pop": restarts on each new highlighted slice.
     val pop = remember { Animatable(1f) }
     LaunchedEffect(highlighted) {
@@ -182,7 +183,7 @@ fun RadialWheel(
             val mid = -90f + highlighted * sweep
             val ring = inner - 4.dp.toPx() * scale
             drawArc(
-                Accent,
+                accent,
                 startAngle = mid - min(22f, sweep / 2.5f),
                 sweepAngle = min(44f, sweep / 1.25f),
                 useCenter = false,

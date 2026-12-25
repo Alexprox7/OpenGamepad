@@ -23,8 +23,8 @@ cd Windows
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../publish/win-x64
 ```
 
-The Remote Gamepad PC app ships its own `adb`: if both are open, the two ADB servers may disturb each
-other. Close the one you are not using.
+If another program that ships its own `adb` is open, the two ADB servers may disturb each other. Close the
+one you are not using.
 
 ## Linux
 

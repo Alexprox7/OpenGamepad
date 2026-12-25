@@ -2,6 +2,9 @@ package org.opengamepad
 
 import androidx.annotation.StringRes
 
+/** The build for Google Play: no tips and no amiibo, which its rules make risky. Debug builds keep everything. */
+val STORE get() = BuildConfig.FLAVOR == "play" && !BuildConfig.DEBUG
+
 /**
  * Text in the system language (values/ is English, the fallback; also it, zh-Hans, zh-Hant, ja).
  * Works outside the UI too, through the application context.

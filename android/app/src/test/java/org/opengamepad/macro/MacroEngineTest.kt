@@ -364,4 +364,12 @@ class MacroEngineTest {
         engine.padButton("slice:w", true); runCurrent()
         assertEquals(0, engine.output.value.buttons)
     }
+
+    @Test(timeout = 20_000)
+    fun `turbo without any time does not hang`() = runTest {
+        val engine = engine(MacroConfig.parse("""{"macros": [{"name": "t", "trigger": {"buttons": ["A"]}, "repeat": true, "actions": [{"wait": 0}]}]}"""))
+        engine.onInput(pressed(Buttons.A)); runCurrent()
+        engine.onInput(ControllerState.NEUTRAL); runCurrent()
+        assertTrue(!engine.has(Buttons.A))
+    }
 }

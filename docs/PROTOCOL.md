@@ -1,7 +1,7 @@
 # OpenGamepad wire protocol
 
-The protocol between the phone and the PC. The base messages are compatible with the Remote Gamepad
-PC app (phone protocol 1.9, PC protocol 1.22); OpenGamepad adds a negotiated extension.
+The protocol between the phone and the PC: the base messages (phone protocol 1.9, PC protocol 1.22) and a
+negotiated extension.
 
 All integers are **little‑endian**, except the 64‑bit device id in the hello message (big‑endian).
 
@@ -17,7 +17,6 @@ The OpenGamepad Companion listens on TCP port **47800** (or a random port if bus
 ### QR code
 
 - OpenGamepad Companion: `opengamepad://connect?c=<host1>_<host2>_..._<port>`
-- Remote Gamepad PC app: `https://c.remotegamepad.com?c=<host>_<port>`
 
 Hosts are tried in order.
 

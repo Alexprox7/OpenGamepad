@@ -1,18 +1,22 @@
 package org.opengamepad.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import org.opengamepad.ui.look.LocalTokens
+import org.opengamepad.ui.look.Tokens
+import org.opengamepad.ui.look.color
 
-/** App theme, chosen in the settings. [DARK] is the default. */
-enum class AppTheme { DARK, OLED }
-
-/** Neutral colours that change with the theme; accents and states are shared. */
+/** Neutral colours for the editors and dialogs, taken from the current theme. */
 @Immutable
 class Palette(
     /** Screen background. */
@@ -26,14 +30,15 @@ class Palette(
     val text: Color,
     val muted: Color,
     val faint: Color,
-    /** Controller buttons while pressed, and the stick knob. */
-    val pressed: Color,
-    val knob: Color,
     /** Navigation rail and bottom bar. */
     val bar: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val success: Color,
+    val danger: Color,
 )
 
-/** Anthracite surfaces, slightly lighter for each level. */
+/** Anthracite surfaces, slightly lighter for each level: the wheel over the controller, whatever its theme. */
 val DarkPalette = Palette(
     background = Color(0xFF131519),
     surface = Color(0xFF1B1E24),
@@ -42,28 +47,34 @@ val DarkPalette = Palette(
     text = Color(0xFFECEEF2),
     muted = Color(0xFF9BA2AF),
     faint = Color(0xFF6E7582),
-    pressed = Color(0xFF353B47),
-    knob = Color(0xFF4A515E),
     bar = Color(0xFF1B1E24),
+    accent = Color(0xFF7C9CFF),
+    onAccent = Color(0xFF0B1230),
+    success = Color(0xFF4ADE80),
+    danger = Color(0xFFF87171),
 )
 
-/** Same hierarchy on pure black: OLED pixels stay off, cards are told apart by their outline. */
-val OledPalette = Palette(
-    background = Color.Black,
-    surface = Color(0xFF0A0B0D),
-    surfaceHigh = Color(0xFF15171B),
-    outline = Color(0xFF262A31),
-    text = Color(0xFFECEEF2),
-    muted = Color(0xFF9BA2AF),
-    faint = Color(0xFF6E7582),
-    pressed = Color(0xFF262A33),
-    knob = Color(0xFF3A3F4A),
-    bar = Color.Black,
-)
-
-val Accent = Color(0xFF7C9CFF)
-val Success = Color(0xFF4ADE80)
-val Danger = Color(0xFFF87171)
+private fun Tokens.palette(): Palette {
+    val ink = ink.color
+    val card = card.color
+    // The accent is also written on cards: a pale one, like Poster's yellow, gives way to the ink.
+    val (low, high) = listOf(on.color.luminance(), card.luminance()).sorted()
+    val readable = (high + .05f) / (low + .05f) >= 3f
+    return Palette(
+        background = plain.color,
+        surface = card,
+        surfaceHigh = lerp(card, ink, 0.09f),
+        outline = lerp(card, ink, 0.24f),
+        text = ink,
+        muted = lerp(ink, card, 0.18f),
+        faint = lerp(ink, card, 0.28f),
+        bar = card,
+        accent = if (readable) on.color else ink,
+        onAccent = if (readable) onInk.color else card,
+        success = if (light) Color(0xFF0B6B37) else Color(0xFF6EE7A0),
+        danger = if (light) Color(0xFFB3141E) else Color(0xFFFF9B94),
+    )
+}
 
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
@@ -71,18 +82,24 @@ val LocalPalette = staticCompositionLocalOf { DarkPalette }
 val Ink: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.text
 val Muted: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.muted
 val Faint: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.faint
+val Accent: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.accent
+val Success: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.success
+val Danger: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.danger
 
 @Composable
-fun OpenGamepadTheme(theme: AppTheme, content: @Composable () -> Unit) {
-    val p = if (theme == AppTheme.OLED) OledPalette else DarkPalette
-    CompositionLocalProvider(LocalPalette provides p) {
+fun OpenGamepadTheme(tokens: Tokens, content: @Composable () -> Unit) {
+    val p = tokens.palette()
+    val base = if (tokens.light) lightColorScheme() else darkColorScheme()
+    val soft = lerp(p.surface, p.accent, 0.3f)
+    val font = tokens.noteFont
+    CompositionLocalProvider(LocalPalette provides p, LocalTokens provides tokens) {
         MaterialTheme(
-            colorScheme = darkColorScheme(
-                primary = Accent,
-                onPrimary = Color(0xFF0B1230),
-                primaryContainer = Accent.copy(alpha = 0.22f),
+            colorScheme = base.copy(
+                primary = p.accent,
+                onPrimary = p.onAccent,
+                primaryContainer = soft,
                 onPrimaryContainer = p.text,
-                secondaryContainer = Accent.copy(alpha = 0.22f),
+                secondaryContainer = soft,
                 onSecondaryContainer = p.text,
                 background = p.background,
                 onBackground = p.text,
@@ -92,12 +109,19 @@ fun OpenGamepadTheme(theme: AppTheme, content: @Composable () -> Unit) {
                 surfaceContainerLowest = p.background,
                 surfaceContainerLow = p.surface,
                 surfaceContainer = p.surface,
-                surfaceContainerHigh = p.surfaceHigh,
+                surfaceContainerHigh = p.surface,
                 surfaceContainerHighest = p.surfaceHigh,
                 outline = p.outline,
                 outlineVariant = p.outline,
-                error = Danger,
+                error = p.danger,
             ),
+            typography = Typography().run {
+                copy(
+                    bodyLarge = bodyLarge.copy(fontFamily = font), bodyMedium = bodyMedium.copy(fontFamily = font), bodySmall = bodySmall.copy(fontFamily = font),
+                    labelLarge = labelLarge.copy(fontFamily = font), labelMedium = labelMedium.copy(fontFamily = font), labelSmall = labelSmall.copy(fontFamily = font),
+                    headlineSmall = headlineSmall.copy(fontFamily = tokens.titleFont), titleLarge = titleLarge.copy(fontFamily = tokens.titleFont),
+                )
+            },
             content = content,
         )
     }

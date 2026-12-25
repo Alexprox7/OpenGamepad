@@ -14,7 +14,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import org.opengamepad.MainActivity
+import org.opengamepad.GamepadActivity
 
 /**
  * Keeps the app at foreground-service importance while Bluetooth mode is on.
@@ -31,7 +31,7 @@ class BluetoothKeepAliveService : Service() {
             NotificationChannel(CHANNEL, str(R.string.bt_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+            this, 0, Intent(this, GamepadActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)

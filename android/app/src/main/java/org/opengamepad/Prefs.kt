@@ -45,6 +45,9 @@ class Prefs(context: Context) {
         get() = prefs.getString(KEY_MACROS, null) ?: org.opengamepad.macro.MacroConfig.EXAMPLE
         set(value) = prefs.edit().putString(KEY_MACROS, value).apply()
 
+    /** False while the macros are still the examples of the first start. */
+    val hasMacros get() = prefs.contains(KEY_MACROS)
+
     /** Bluetooth gamepad mode stays on across launches once enabled. */
     var bluetoothEnabled: Boolean
         get() = prefs.getBoolean(KEY_BLUETOOTH, false)
@@ -75,18 +78,21 @@ class Prefs(context: Context) {
             .getOrDefault(ScreenOrientation.LANDSCAPE)
         set(value) = prefs.edit().putString(KEY_ORIENTATION, value.name).apply()
 
-    /** Colour theme: dark (default) or OLED black. */
-    var theme: org.opengamepad.ui.AppTheme
-        get() = runCatching { org.opengamepad.ui.AppTheme.valueOf(prefs.getString(KEY_THEME, null)!!) }
-            .getOrDefault(org.opengamepad.ui.AppTheme.DARK)
-        set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
+    /** Used before this version: no guide at the first start. */
+    val returning = prefs.contains(KEY_DEVICE_ID)
+    /** Colour theme of the versions up to 1.4: DARK or OLED. */
+    val wasOled: Boolean get() = prefs.getString("theme", null) == "OLED"
+
+    fun text(key: String, default: String = ""): String = prefs.getString(key, null) ?: default
+    fun setText(key: String, value: String) = prefs.edit().putString(key, value).apply()
+    fun flag(key: String, default: Boolean = false) = prefs.getBoolean(key, default)
+    fun setFlag(key: String, value: Boolean) = prefs.edit().putBoolean(key, value).apply()
 
     /** App language: "" follows the system, otherwise a tag from OpenGamepadApp.LANGUAGES. */
     var language: String
         get() = prefs.getString(KEY_LANGUAGE, null) ?: ""
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
-    /** The sensor's centring hint was shown once. */
     /** A B X Y drawn as one round button in four slices. */
     var faceWheel: Boolean
         get() = prefs.getBoolean(KEY_FACE_WHEEL, false)
@@ -110,13 +116,13 @@ class Prefs(context: Context) {
     fun setActiveLayout(portrait: Boolean, name: String) =
         prefs.edit().putString(if (portrait) KEY_PAD_PORTRAIT else KEY_PAD_LANDSCAPE, name).apply()
 
+    /** The sensor's centring hint was shown once. */
     var motionHintShown: Boolean
         get() = prefs.getBoolean(KEY_MOTION_HINT, false)
         set(value) = prefs.edit().putBoolean(KEY_MOTION_HINT, value).apply()
 
     private companion object {
         const val KEY_ORIENTATION = "orientation"
-        const val KEY_THEME = "theme"
         const val KEY_LANGUAGE = "language"
         const val KEY_MOTION_HINT = "motion_hint"
         const val KEY_RUMBLE = "rumble"
@@ -139,12 +145,12 @@ class Prefs(context: Context) {
     }
 }
 
-/** Screen orientation of the app. [LANDSCAPE]: cameras on the left, USB-C on the right. */
+/** Screen orientation of the controller; the menus are always upright. [LANDSCAPE]: cameras on the left, USB-C on the right. */
 enum class ScreenOrientation(val android: Int) {
     LANDSCAPE(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE),
     REVERSE(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
     /** Turns with the phone only when Android's auto-rotate is on. */
-    SYSTEM(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE),
+    SYSTEM(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER),
     /** Game Boy-style vertical layout. */
     PORTRAIT(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT),
 }

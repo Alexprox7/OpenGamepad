@@ -40,13 +40,13 @@ jobs:
       - if: steps.key.outputs.skip != '1'
         run: chmod +x gradlew
       - if: steps.key.outputs.skip != '1'
-        run: ./gradlew testDebugUnitTest assembleRelease
+        run: ./gradlew testGithubDebugUnitTest assembleGithubRelease
         env:
           OPENGAMEPAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           OPENGAMEPAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           OPENGAMEPAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - if: steps.key.outputs.skip != '1'
-        run: cp app/build/outputs/apk/release/app-release.apk "OpenGamepad-${{ inputs.tag }}.apk"
+        run: cp app/build/outputs/apk/github/release/app-github-release.apk "OpenGamepad-${{ inputs.tag }}.apk"
       - if: steps.key.outputs.skip != '1'
         uses: actions/upload-artifact@v4
         with:

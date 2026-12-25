@@ -1,85 +1,94 @@
 <p align="center">
-  <img src="docs/images/icon.png" width="96" alt="OpenGamepad icon">
+  <img src="docs/images/promo-hero.jpg" width="100%" alt="A phone lying on a yellow table, with the OpenGamepad controller on the screen. Your phone is already a controller.">
 </p>
 
 <h1 align="center">OpenGamepad</h1>
 
 <p align="center">
-  Turn your Android phone into a low-latency game controller for Windows, Linux, macOS,
-  Android phones, tablets and TVs, and Nintendo Switch.<br>
-  Wi‑Fi · USB · Bluetooth · physical controller passthrough · macros and radial menus · dark and OLED themes
+  Your Android phone becomes a game controller for Windows, Linux, macOS, Android phones, tablets and TVs,
+  Fire TV and Nintendo Switch.<br>
+  Bluetooth, Wi‑Fi or USB. Free, open source, no ads, no account.
 </p>
 
 <p align="center">
+  <a href="#download"><b>Download</b></a> ·
+  <a href="#help-test-it-on-google-play"><b>Test it on Google Play</b></a> ·
+  <a href="#support-the-project">Support</a> ·
   <a href="README.it.md">Italiano</a> ·
-  <a href="#download">Download</a> ·
   <a href="docs/PROTOCOL.md">Protocol</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/controller.png" width="720" alt="Controller screen">
+  <img src="docs/images/promo-where.jpg" width="32%" alt="Pick where you play, then press Play">
+  <img src="docs/images/promo-layouts.jpg" width="32%" alt="The controller sideways and upright; move, resize or hide any button">
+  <img src="docs/images/promo-knobs.jpg" width="32%" alt="The Pocket theme, with knobs, keys and a display">
 </p>
+<p align="center">
+  <img src="docs/images/promo-wheel.jpg" width="32%" alt="Editor of a radial wheel with six slices">
+  <img src="docs/images/promo-dark.jpg" width="32%" alt="A dark theme for playing at night">
+  <img src="docs/images/promo-macros.jpg" width="32%" alt="List of macros and wheels">
+</p>
+
+## Help test it on Google Play
+
+OpenGamepad is on its way to Google Play. Before it can be published, Google wants at least 12 people to keep
+the test version for 14 days in a row. If you have an Android phone, you can be one of them:
+
+1. Write to [alex.dimauro.work@gmail.com](mailto:alex.dimauro.work@gmail.com?subject=OpenGamepad%20test) from the
+   Google account you use in the Play Store on that phone. The address is only used to add you to the test:
+   please do not post it in an issue.
+2. You get a link once Google has approved the first version. Open it, tap *Become a tester* and install the app.
+3. Play with it, stay in the test for at least 14 days, and tell me what does not work.
+
+Already using the version from GitHub? The two cannot be installed one over the other. Save your macros and
+layouts first (*Options → Layouts and macros → Save to a file*), uninstall, install the Play version and open the file there.
+
+## What works with what
+
+| Device | Wi‑Fi / USB | Bluetooth (nothing to install on the other side) |
+|---|---|---|
+| Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard |
+| Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
+| macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
+| Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
+| Fire TV / Fire TV Stick | Wi‑Fi through ADB debugging → virtual gamepad, nothing installed on the TV | Gamepad + keyboard |
+| Nintendo Switch with Atmosphère (CFW) | Sysmodule → Pro Controller | – |
+
+Bluetooth depends on the phone: a few makers turn this feature off.
 
 ## Features
 
-- **Works with many hosts**
-  | Host | Wi‑Fi / USB | Bluetooth (no software on the host) |
-  |---|---|---|
-  | Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard |
-  | Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
-  | macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
-  | Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
-  | Fire TV / Fire TV Stick | Wi‑Fi through ADB debugging → virtual gamepad, nothing installed on the TV | Gamepad + keyboard |
-  | Nintendo Switch with Atmosphère (CFW) | Sysmodule → Pro Controller | – |
-- **Fire TV ready** – connects to a Fire TV Stick over Wi‑Fi with ADB debugging, no root and no app on the
-  TV; saved TVs with a name connect with one tap ([how](#fire-tv--fire-tv-stick-wi-fi-easy-setup)).
-- **Finds hosts by itself** – *Search* lists companions and consoles on the local network;
-  QR code and `IP:port` still work.
-- **Physical controller passthrough** – plug a controller into the phone (e.g. GameSir G8 Galileo):
-  its input is merged with the touch controls and sent to the PC.
-- **Rumble and player index** forwarded from the game to the phone.
-- **Your own controller** – the default layouts never change, but *Settings → Controller on screen* adds:
-  - *A B X Y in one round button*: the four buttons become the four slices of a circle;
-  - *Floating left stick* and *Floating right stick*: the stick appears centred wherever the thumb lands
-    on that half of the screen;
-  - *Customize controller*: named layouts for landscape and for the Game Boy layout, where controls are
-    dragged, hidden, or joined by round macro buttons that run a macro or a wheel slice (with its icon).
-- **Landscape or vertical** – fixed landscape, reversed, Android's auto-rotate, or a Game Boy-style
-  vertical layout (*Settings → Orientation*).
-- **Dark and OLED black themes** – a dark anthracite theme by default; *OLED black* uses pure black,
-  so OLED pixels stay off. Layouts adapt to phones, tablets and Android handhelds, in landscape and portrait.
-- **Five languages** – English, Italian, Chinese (simplified and traditional) and Japanese, in the app
-  and in the companions; the system language is used, English otherwise.
-- **Screen power saving while you play**
-  - *Black layer (OLED)*: black layer + minimum brightness, touch controls stay active.
-  - *Panel off* (works on LCD too): turns the display panel off through
-    [Shizuku](https://shizuku.rikka.app/) while the physical controller keeps working.
-  - Safety: Volume up, holding Back+Start on the controller or leaving the app turns the screen
-    back on; if the app stops responding a watchdog does it by itself within 2.5 s.
-- **Macros and radial menus**, reWASD style, with a visual editor:
-  - trigger combos recorded straight from the controller (e.g. **L3 + R3**);
-  - output sequences of controller buttons, **PC keys** (Ctrl, Alt, Win, F1–F24…), stick moves
-    and waits, with optional turbo;
-  - radial menus with **icons and coloured slices**, chosen with a stick;
-  - a combo window keeps the first button of a combo from leaking to the game.
+**New in 1.5.0**
 
-<p align="center">
-  <img src="docs/images/wheel.png" width="420" alt="Radial menu">
-  <img src="docs/images/wheel-editor.png" width="420" alt="Radial menu editor">
-</p>
+- **A home that starts from where you play.** Pick PC, Switch, TV or another device, choose the connection and
+  press *Play*. A three-step guide helps the first time.
+- **Themes.** *Poster*, *Pocket* and *Made to measure* change the menus, the buttons and the app icon; *Forms* and
+  *Living room ’85* are two more sets of buttons. *Classic* keeps the look of the earlier versions, OLED black
+  included. The app and the controller can wear different themes, some come in more than one colour, and your favourites
+  can take turns at every start.
+- **Buttons where you want them.** Move, resize or hide every control, start from a ready layout (*Full*,
+  *Fighting*, *Two buttons*) and save as many as you like, sideways and upright.
+- **Macros, wheels and layouts in a file.** *Options → Layouts and macros* saves them all and opens them again
+  on another phone, or after switching between the GitHub and the Google Play version. Opening a file adds to what
+  you have and can be undone. A damaged file is refused.
+- **PlayStation symbols** on the buttons, with every theme, if you prefer them to A B X Y.
 
-## Screenshots
+**On the controller**
 
-<p align="center">
-  <img src="docs/images/connect.png" width="420" alt="Connection screen">
-  <img src="docs/images/settings.png" width="420" alt="Settings: theme, orientation, screen saver">
-  <img src="docs/images/macros.png" width="420" alt="Macros and radial menus">
-  <img src="docs/images/motion.png" width="420" alt="Motion settings">
-</p>
-<p align="center">
-  <img src="docs/images/portrait.png" width="260" alt="Vertical Game Boy-style layout">
-</p>
+- **Macros and radial wheels**, with a visual editor. A combination such as **L3 + R3** runs a sequence of
+  controller buttons, **PC keys** (Ctrl, Alt, Win, F1–F24…), stick moves and waits, with turbo if you need it,
+  or opens a wheel with icons and coloured slices that you choose with the stick.
+- **Floating sticks** that appear where your thumb lands, and A B X Y in one round button.
+- **Tilt steering and motion sensors.**
+- **A physical controller too**: plug one into the phone (e.g. GameSir G8 Galileo) and its input is merged with the
+  touch controls.
+- **Vibration and player number** passed on from the game.
+- **A screen that can stay off while you play**: a black layer for OLED, or the panel really off, LCD too, through
+  [Shizuku](https://shizuku.rikka.app/). Volume up brings it back; if the app stops responding, a watchdog does
+  it within 2.5 s.
+- **Finds PCs and consoles on the network by itself**; saved Fire TVs connect with one tap.
+- **Five languages**: English, Italian, Chinese (simplified and traditional) and Japanese, in the app and in the companions.
 
 ## Download
 
@@ -102,9 +111,10 @@ Get the latest builds from the [Releases](../../releases) page:
 1. Install the [ViGEmBus driver](https://github.com/nefarius/ViGEmBus/releases) and the
    [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
 2. Run `OpenGamepadCompanion.exe`. Allow it on private networks when Windows Firewall asks.
-3. **Wi‑Fi:** in the app tap *Scan QR* and frame the code shown by the companion
+3. In the app choose *PC*.
+   **Wi‑Fi:** tap *Play*, then *Search the network*, or *QR code* to frame the one shown by the companion
    (or type `IP:47800`).
-   **USB:** enable USB debugging on the phone, plug it in and tap *Connect via USB*.
+   **USB:** enable USB debugging on the phone, plug it in and tap *Play*.
    The companion needs `adb` ([Android platform-tools](https://developer.android.com/tools/releases/platform-tools))
    in `PATH` or in `C:\platform-tools`.
 
@@ -118,7 +128,7 @@ Get the latest builds from the [Releases](../../releases) page:
    sudo usermod -aG input $USER   # then log out and back in
    ```
 2. Run `./opengamepad-companion`: it prints a QR code in the terminal. Connect as on Windows
-   (QR, *Search* or `IP:47800`; USB needs `adb` in `PATH`). Open TCP 47800 and UDP 47800–47801
+   (QR code, *Search the network* or `IP:47800`; USB needs `adb` in `PATH`). Open TCP 47800 and UDP 47800–47801
    if a firewall is active.
 
 Games see a wired Xbox 360 controller (same identity as the kernel `xpad` driver), with rumble.
@@ -128,26 +138,25 @@ Games see a wired Xbox 360 controller (same identity as the kernel `xpad` driver
 1. Copy the `atmosphere` folder from `OpenGamepad-Switch-<version>.zip` to the root of the SD card,
    then start *OpenGamepad* from ovl-sysmodules in the Tesla menu (it does not start at boot until
    you enable that there).
-2. Connect the Switch to the same Wi‑Fi as the phone. In the app tap *Search* and pick
-   *Nintendo Switch* (or type `<Switch IP>:47800`; the IP is in *System Settings → Internet*).
+2. Connect the Switch to the same Wi‑Fi as the phone. In the app choose *Switch* and *Wi‑Fi*,
+   then *Search the network* (or type `<Switch IP>:47800`; the IP is in *System Settings → Internet*).
 3. A black and blue Pro Controller appears; up to four phones can connect. The buttons follow the
    Nintendo layout, by position (the bottom button is B).
 
 #### Motion
 
-Tap **⟲** on the controller screen: the virtual controller gets a motion sensor like a Joy-Con, fed by
-the phone's accelerometer and gyroscope, so games read shakes and rotation natively (tilt steering in
-Mario Kart 8 Deluxe, cap throws in Super Mario Odyssey). **⎈** is a different thing: it turns tilting the
-phone into left-stick input, for games without motion controls; the two exclude each other. While the
-sensor is on, two buttons pick the axis convention per game: 🏎 for Mario Kart (tilt steering) and
-🎩 for Super Mario Odyssey (Cappy throws). 📳 turns the phone's vibration for the game's rumble on
-or off (companions and Bluetooth; the Switch does not report rumble for virtual controllers).
+Open the menu at the top of the controller and tap *Sensor*: the virtual controller gets a motion sensor like a
+Joy-Con, fed by the phone's accelerometer and gyroscope, so games read shakes and rotation natively. *Steering* is a
+different thing: it turns tilting the phone into left-stick input, for games without motion controls; the two
+exclude each other. *Centre* sets the neutral position. *Controller → Motion* has the rest: sensitivity, dead zone
+and the axis convention, *Kart* for tilt steering or *Throw*. *Vibration* turns the phone's vibration on or off
+(companions and Bluetooth; the Switch does not report rumble for virtual controllers).
 
 #### Amiibo
 
 With [emuiibo](https://github.com/XorTroll/emuiibo) also installed on the Switch, the app can put an
-amiibo on a virtual NFC reader: tap **NFC** on the controller screen (or map the **⚡ amiibo** wheel
-to any combo in the macro editor) and pick one.
+amiibo on a virtual NFC reader: use the *Amiibo* function of the controller (or map its wheel to any combo
+in the macro editor) and pick one.
 
 - *Phone*: `.bin` dumps imported in the app's *Amiibo* section (single files, or a folder
   whose sub-folders become groups). The first time one is used, the sysmodule creates a virtual amiibo
@@ -168,12 +177,12 @@ which needs a phone that can change its Bluetooth device class (most cannot with
 
 ### Fire TV / Fire TV Stick (Wi‑Fi, easy setup)
 
-Fire OS may not list a phone among Bluetooth game controllers. The **Fire TV (ADB)** card on the
-*Connect* screen connects over Wi‑Fi instead: no root, no cable and nothing installed on the TV.
+Fire OS may not list a phone among Bluetooth game controllers. Choosing *TV* and *Wi‑Fi* in
+the app connects through ADB debugging instead: no root, no cable and nothing installed on the TV.
 
 1. On the TV, once: *Settings → My Fire TV → About*, select the device name 7 times to show
    *Developer options*, then *Developer options → ADB debugging* on.
-2. Read the TV's IP in *About → Network*, type it in the card and tap *Connect*.
+2. Read the TV's IP in *About → Network*, tap *Play* in the app, type it and tap *Connect*.
 3. The first time the TV asks to allow USB debugging: choose *Always allow from this computer*.
 
 The phone copies its own APK to the TV and starts a small receiver there through ADB, which creates a
@@ -184,12 +193,11 @@ ones take a few seconds. The receiver stops when the phone disconnects or the TV
 again. Bluetooth pairing from *Settings → Controllers & Bluetooth Devices → Game Controllers* is worth a
 try first.
 
-The last address stays in the field. *Remember* adds it to a list under the card, where each TV can get
-a name (*Living room*, *Kitchen*…): tap it to connect. A Fire TV with a fixed IP is then one tap away.
+*Remember this TV* keeps the address with a name (*Living room*, *Kitchen*…): tap it to connect. A Fire TV with a fixed IP is then one tap away.
 
 ### Bluetooth (no software on the host)
 
-1. In the app tap *Turn on Bluetooth*, then *Make visible*.
+1. In the app choose the device and *Bluetooth*, tap *Play* and make the phone visible.
 2. On the PC, Mac, phone or TV add a Bluetooth device and pick the phone.
 3. Next time the phone reconnects by itself when the app starts.
 
@@ -200,14 +208,14 @@ Xbox, PlayStation and Switch controllers, and macOS has no virtual Xbox driver f
 Keep OpenGamepad open on the phone while you play on the TV: the touch controls are the controller.
 If you switch app on the phone, the Bluetooth link stays up (notification), but the controls are not on screen.
 
-While Bluetooth mode is on the app shows a "Gamepad Bluetooth attivo" notification: Android
+While Bluetooth mode is on the app shows a "Bluetooth gamepad on" notification: Android
 drops Bluetooth gamepads of apps that go to the background. If the phone was paired before with
 another gamepad app, remove it from the PC and pair again: hosts cache the HID descriptor at pairing.
 
 ### Panel off on LCD phones
 
 Install and start [Shizuku](https://shizuku.rikka.app/) (wireless debugging or ADB), then tap
-*Grant* in *Settings → Screen saver*.
+*Grant* in *Options → Screen saver*.
 
 ### Emergency: turning the screen back on
 
@@ -223,19 +231,22 @@ From the safest to the last resort:
    `adb shell am force-stop org.opengamepad` (the watchdog does the rest).
 6. Holding Power for ~10 s restarts the phone, which always restores the display.
 
-## Compatibility with Remote Gamepad
+## Support the project
 
-Over Wi‑Fi the app also works with the PC app of *Remote Gamepad* by SmartFusionLabs: scan its QR
-code. PC keys from macros are only delivered by the OpenGamepad Companion or over Bluetooth.
-OpenGamepad is an independent project, not affiliated with SmartFusionLabs; compatibility comes from
-an independent analysis of the network protocol, documented in [docs/PROTOCOL.md](docs/PROTOCOL.md).
+OpenGamepad is free and stays free here. If it is useful to you, you can leave a tip:
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-alexprox7-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/alexprox7)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-alex__prox7-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/alex_prox7)
+
+It is a thank you: it unlocks nothing. Joining the [Google Play test](#help-test-it-on-google-play) helps just as much, and so does a
+[bug report](../../issues).
 
 ## Building from source
 
 | Part | Requirements | Command |
 |---|---|---|
-| Android app | JDK 17+, Android SDK (platform 36) | `cd android && ./gradlew assembleRelease` |
-| Unit tests | same | `cd android && ./gradlew testDebugUnitTest` |
+| Android app | JDK 17+, Android SDK (platform 36) | `cd android && ./gradlew assembleGithubRelease` |
+| Unit tests | same | `cd android && ./gradlew testGithubDebugUnitTest` |
 | Windows companion | .NET 8 SDK | `cd pc-companion/Windows && dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../publish/win-x64` |
 | Linux companion | .NET 8 SDK | `cd pc-companion/Linux && dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o ../publish/linux-x64` |
 | iOS app | macOS, Xcode 15+, XcodeGen | `cd ios && xcodegen generate` (see [ios/README.md](ios/README.md)) |
@@ -262,11 +273,12 @@ tools/            Helper scripts
 ## Credits
 
 - [ViGEmBus / ViGEm.Client](https://github.com/nefarius/ViGEmBus) (MIT/BSD‑3) – virtual Xbox controller.
-- [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) and
-  [HiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache‑2.0) – panel off.
+- [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) – panel off.
 - The panel-off technique follows [scrcpy](https://github.com/Genymobile/scrcpy) (Apache‑2.0).
 - [dadb](https://github.com/mobile-dev-inc/dadb) (Apache‑2.0) – ADB client for the Fire TV mode; the
   `/dev/uhid` virtual controller follows scrcpy.
+- Fonts: Archivo, DSEG, M PLUS Rounded 1c, Roboto Flex and Saira Semi Condensed (SIL OFL), with their licenses in
+  [android/licenses/fonts](android/licenses/fonts).
 - [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) (Apache‑2.0) – QR scanner.
 - [QRCoder](https://github.com/codebude/QRCoder) (MIT) – QR code in the companion.
 - [emuiibo](https://github.com/XorTroll/emuiibo) (used through its IPC service, not bundled) –

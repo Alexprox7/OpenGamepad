@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0 – 2026-12-25
+
+### Android app
+- **New home**: it starts from what you want to play on (PC, Switch, TV or another device), with a short guide for
+  the first time.
+- **Themes**: *Poster*, *Pocket* and *Made to measure* for menus, buttons and app icon, *Forms* and *Living room ’85*
+  for the buttons, with a choice of colours and favourites that can change at every start. The classic look, OLED
+  black included, stays in *Options*.
+- **Layouts**: controls can be resized as well as moved and hidden, and there are ready layouts to start from.
+  PlayStation symbols are available with every theme.
+- **Save and open macros, wheels and layouts** (*Options → Layouts and macros*): one file to move them to another
+  phone, or between the GitHub and the Google Play edition. Opening adds to yours, with undo; a file that is
+  damaged or not from OpenGamepad is refused whole, and nothing but macros, wheels and layouts is ever read.
+- Fixed: a turbo macro with a 0 ms wait froze the app; a JSON with a missing field closed it.
+- Bluetooth screen: a phone paired before with another keyboard or gamepad app must be paired again, or its
+  buttons type letters on the PC.
+- Removed the HiddenApiBypass library: turning the panel off through Shizuku works without it.
+
 ## 1.4.0 – 2026-12-18
 
 ### Android app
@@ -107,7 +125,6 @@ First public release.
 - Screen saver: OLED black mode and panel off through Shizuku, with watchdog and several ways back;
   the hardware Volume Up key is read at kernel level, so it always turns the panel back on.
 - Macros and radial menus with a visual editor, combo recording, PC keys, turbo and combo window.
-- Compatible with the Remote Gamepad PC app over Wi‑Fi.
 
 ### Windows companion
 - Virtual Xbox 360 controller per phone through ViGEmBus, with rumble and player LED.

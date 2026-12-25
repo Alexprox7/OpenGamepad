@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon, drawn on 48 units inside the safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<group android:translateX="21.6" android:translateY="21.6" android:scaleX="1.35" android:scaleY="1.35">
+    <path android:pathData="M14 13h20c4 0 6 3 7 7l3 12c1 6-5 8-8 5l-4-4H16l-4 4c-3 3-9 1-8-5l3-12c1-4 3-7 7-7z" android:fillColor="#00656b" />
+    <path android:pathData="M14 16.500c2.400 0 2.200 2.300 3.200 3.300s3.300.8 3.300 3.200-2.300 2.200-3.300 3.200-.8 3.300-3.200 3.300-2.200-2.300-3.200-3.300-3.300-.8-3.300-3.200 2.300-2.200 3.300-3.200.8-3.300 3.200-3.300z" android:fillColor="#b4eaec" />
+    <path android:pathData="M31.5,17.5h5a2.5,2.5 0 0 1 2.5,2.5v0a2.5,2.5 0 0 1 -2.5,2.5h-5a2.5,2.5 0 0 1 -2.5,-2.5v0a2.5,2.5 0 0 1 2.5,-2.5z" android:fillColor="#b4eaec" />
+    <path android:pathData="M31.2,27a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" android:fillColor="#e4b572" />
+</group>
+</vector>

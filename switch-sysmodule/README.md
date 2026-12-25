@@ -11,11 +11,11 @@ start *OpenGamepad* from [ovl-sysmodules](https://github.com/WerWolv/ovl-sysmodu
 The package does not start at boot: once it works on your console, ovl-sysmodules can turn that on
 (it creates `flags/boot2.flag`). If the console ever misbehaves, a normal restart stops it.
 
-Then in the app tap *Cerca* and pick *Nintendo Switch*, or type `<Switch IP>:47800`.
+Then in the app choose *Switch* and *Wi‑Fi*, tap *Search the network*, or type `<Switch IP>:47800`.
 
 ## What it does
 
-- TCP and UDP 47800: the OpenGamepad / Remote Gamepad protocol ([docs/PROTOCOL.md](../docs/PROTOCOL.md)), host code 4.
+- TCP and UDP 47800: the OpenGamepad protocol ([docs/PROTOCOL.md](../docs/PROTOCOL.md)), host code 4.
 - UDP 47801: answers `OGP-DISCOVER` with `OGP-HERE 47800 Nintendo Switch`.
 - Buttons by position (Xbox A, the bottom button, is Switch B), Guide → Home, analog triggers past
   half press ZL/ZR. Keyboard messages from macros are ignored.

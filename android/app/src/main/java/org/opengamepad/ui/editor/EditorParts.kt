@@ -1,15 +1,5 @@
 package org.opengamepad.ui.editor
 
-import org.opengamepad.str
-import org.opengamepad.R
-import org.opengamepad.ui.Accent
-import org.opengamepad.ui.Danger
-import org.opengamepad.ui.Ink
-import org.opengamepad.ui.LocalPalette
-import org.opengamepad.ui.Muted
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,23 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,14 +22,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import org.opengamepad.R
 import org.opengamepad.macro.Action
 import org.opengamepad.macro.Names
 import org.opengamepad.macro.Stick
+import org.opengamepad.str
+import org.opengamepad.ui.home.Chip
+import org.opengamepad.ui.home.Field
+import org.opengamepad.ui.home.IconButton
+import org.opengamepad.ui.home.LineButton
+import org.opengamepad.ui.home.Note
+import org.opengamepad.ui.home.Panel
+import org.opengamepad.ui.home.Txt
+import org.opengamepad.ui.look.Disc
+import org.opengamepad.ui.look.Glyphs
+import org.opengamepad.ui.look.Look
+import org.opengamepad.ui.look.box
+import org.opengamepad.ui.look.color
+import org.opengamepad.ui.look.look
+import org.opengamepad.ui.look.round
+import org.opengamepad.ui.look.tokens
+import org.opengamepad.ui.padLabel
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -61,6 +56,9 @@ private val BUTTON_ORDER = listOf(
 )
 private val BUTTON_LABELS = mapOf("UP" to "↑", "DOWN" to "↓", "LEFT" to "←", "RIGHT" to "→")
 
+/** Name of a button as it is written on the controller. */
+private fun buttonLabel(name: String) = BUTTON_LABELS[name] ?: padLabel(name, false)
+
 fun describeButtons(mask: Int, lt: Boolean, rt: Boolean): String {
     val names = BUTTON_ORDER.filter { name ->
         when (name) {
@@ -69,32 +67,47 @@ fun describeButtons(mask: Int, lt: Boolean, rt: Boolean): String {
             else -> mask and Names.BUTTONS.getValue(name) != 0
         }
     }
-    return if (names.isEmpty()) str(R.string.no_buttons) else names.joinToString(" + ") { BUTTON_LABELS[it] ?: it }
+    return if (names.isEmpty()) str(R.string.no_buttons) else names.joinToString(" + ") { buttonLabel(it) }
 }
 
-/** Controller buttons as toggle chips (LT/RT included). */
+/** A combination as key caps. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ButtonChips(mask: Int, lt: Boolean, rt: Boolean, onChange: (Int, Boolean, Boolean) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        BUTTON_ORDER.forEach { name ->
-            val selected = when (name) {
-                Names.LT -> lt
-                Names.RT -> rt
-                else -> mask and Names.BUTTONS.getValue(name) != 0
+fun KeyCaps(text: String, modifier: Modifier = Modifier) {
+    val t = tokens
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        text.split(" + ").forEach { key ->
+            Box(Modifier.heightIn(min = 28.dp).widthIn(min = 32.dp).look(Look(bg = t.ink, form = round(minOf(t.radius, 8f)))).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+                Txt(key, 14f, weight = 800, color = t.plain.color, lines = 1)
             }
-            FilterChip(
-                selected = selected,
-                onClick = {
-                    when (name) {
-                        Names.LT -> onChange(mask, !lt, rt)
-                        Names.RT -> onChange(mask, lt, !rt)
-                        else -> onChange(mask xor Names.BUTTONS.getValue(name), lt, rt)
-                    }
-                },
-                label = { Text(BUTTON_LABELS[name] ?: name) },
-            )
         }
+    }
+}
+
+/** Small choices that wrap. [many]: each one is on or off by itself. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Picks(options: List<Pair<String, Boolean>>, modifier: Modifier = Modifier, many: Boolean = false, end: @Composable () -> Unit = {}, onPick: (Int) -> Unit) =
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        options.forEachIndexed { i, (label, on) -> Chip(label, on, Modifier.widthIn(min = 48.dp), height = 44f, role = if (many) Role.Checkbox else Role.RadioButton) { onPick(i) } }
+        end()
+    }
+
+/** Controller buttons to switch on and off (LT/RT included). */
+@Composable
+fun ButtonChips(mask: Int, lt: Boolean, rt: Boolean, onChange: (Int, Boolean, Boolean) -> Unit) = Picks(
+    BUTTON_ORDER.map { name ->
+        buttonLabel(name) to when (name) {
+            Names.LT -> lt
+            Names.RT -> rt
+            else -> mask and Names.BUTTONS.getValue(name) != 0
+        }
+    }, many = true,
+) {
+    when (val name = BUTTON_ORDER[it]) {
+        Names.LT -> onChange(mask, !lt, rt)
+        Names.RT -> onChange(mask, lt, !rt)
+        else -> onChange(mask xor Names.BUTTONS.getValue(name), lt, rt)
     }
 }
 
@@ -123,82 +136,41 @@ fun describeKeys(modifiers: Int, keys: List<Int>): String {
     return if (names.isEmpty()) str(R.string.no_keys) else names.joinToString(" + ")
 }
 
-/** PC key combination: modifier chips, chosen keys (tap to remove), str(R.string.add_key) picker. */
-@OptIn(ExperimentalLayoutApi::class)
+/** PC key combination: modifiers, chosen keys (a tap removes them), and the keys to add. */
 @Composable
 fun KeyChips(modifiers: Int, keys: List<Int>, onChange: (Int, List<Int>) -> Unit) {
     var picking by remember { mutableStateOf(false) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MODIFIERS.forEach { (name, bit) ->
-            FilterChip(
-                selected = modifiers and bit != 0,
-                onClick = { onChange(modifiers xor bit, keys) },
-                label = { Text(name) },
-            )
-        }
-        keys.forEach { key ->
-            val name = Names.KEYS.entries.firstOrNull { it.value == key }?.key ?: "?"
-            InputChip(
-                selected = true,
-                onClick = { onChange(modifiers, keys - key) },
-                label = { Text("${keyLabel(name)}  ✕") },
-            )
-        }
-        if (keys.size < 6) AssistChip(onClick = { picking = true }, label = { Text(str(R.string.add_key)) })
-    }
+    val names = keys.map { key -> Names.KEYS.entries.firstOrNull { it.value == key }?.key ?: "?" }
+    Picks(
+        MODIFIERS.map { (name, bit) -> name to (modifiers and bit != 0) } + names.map { "${keyLabel(it)}  ✕" to true }, many = true,
+        end = { if (keys.size < 6 && !picking) LineButton(str(R.string.add_key)) { picking = true } },
+    ) { if (it < MODIFIERS.size) onChange(modifiers xor MODIFIERS[it].second, keys) else onChange(modifiers, keys - keys[it - MODIFIERS.size]) }
     if (picking) {
-        KeyPickerDialog(
-            onPick = { picked ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt(str(R.string.pick_key), 16f, Modifier.weight(1f))
+            IconButton(Glyphs.close, str(R.string.close)) { picking = false }
+        }
+        KEY_GROUPS.forEach { (group, list) ->
+            Txt(str(group), 14f, weight = 500, font = tokens.noteFont)
+            Picks(list.map { keyLabel(it) to false }) {
+                val picked = Names.KEYS.getValue(list[it])
                 if (picked !in keys) onChange(modifiers, keys + picked)
                 picking = false
-            },
-            onDismiss = { picking = false },
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun KeyPickerDialog(onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.close)) } },
-        title = { Text(str(R.string.pick_key)) },
-        text = {
-            Column(
-                Modifier
-                    .heightIn(max = 420.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                KEY_GROUPS.forEach { (group, names) ->
-                    Text(str(group), color = Muted, fontSize = 12.sp)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        names.forEach { name ->
-                            AssistChip(onClick = { onPick(Names.KEYS.getValue(name)) }, label = { Text(keyLabel(name)) })
-                        }
-                    }
-                }
             }
-        },
-    )
+        }
+    }
 }
 
 /** Numeric field for durations in milliseconds. */
 @Composable
 fun MsField(value: Long, onChange: (Long) -> Unit, label: String = "ms") {
     var text by remember(value) { mutableStateOf(value.toString()) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = { input ->
-            text = input.filter(Char::isDigit).take(5)
+    Column(Modifier.width(140.dp)) {
+        Field(label, text, { input ->
+            text = input.filter(Char::isDigit)
             text.toLongOrNull()?.let(onChange)
-        },
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.width(110.dp),
-    )
+        }, number = true, max = 5)
+    }
 }
 
 private val DIRECTIONS = listOf("↑", "↗", "→", "↘", "↓", "↙", "←", "↖")
@@ -207,42 +179,46 @@ private val DIRECTIONS = listOf("↑", "↗", "→", "↘", "↓", "↙", "←",
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActionListEditor(actions: List<Action>, onChange: (List<Action>) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (actions.isEmpty()) Text(str(R.string.no_actions), color = Muted)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (actions.isEmpty()) Note(str(R.string.no_actions))
         actions.forEachIndexed { index, action ->
             fun replace(new: Action) = onChange(actions.toMutableList().also { it[index] = new })
-            fun move(delta: Int) {
-                val target = index + delta
-                if (target !in actions.indices) return
-                onChange(actions.toMutableList().also { java.util.Collections.swap(it, index, target) })
-            }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(LocalPalette.current.surfaceHigh)
-                    .border(BorderStroke(1.dp, LocalPalette.current.outline), RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
+            fun move(delta: Int) = onChange(actions.toMutableList().also { java.util.Collections.swap(it, index, index + delta) })
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Txt(
                         "${index + 1}. " + when (action) {
                             is Action.Press -> str(R.string.act_press)
                             is Action.Keys -> str(R.string.act_keys)
                             is Action.Move -> str(R.string.act_stick)
                             is Action.Wait -> str(R.string.act_wait)
                         },
-                        color = Ink,
-                        fontWeight = FontWeight.Bold,
+                        17f, Modifier.weight(1f), weight = 750,
                     )
-                    val ms = when (action) {
+                    if (index > 0) IconButton(Glyphs.up, str(R.string.move_up)) { move(-1) }
+                    if (index < actions.lastIndex) IconButton(Glyphs.down, str(R.string.move_down)) { move(1) }
+                    IconButton(Glyphs.bin, str(R.string.delete)) { onChange(actions.filterIndexed { i, _ -> i != index }) }
+                }
+                when (action) {
+                    is Action.Press -> ButtonChips(action.buttons, action.leftTrigger, action.rightTrigger) { m, lt, rt ->
+                        replace(action.copy(buttons = m, leftTrigger = lt, rightTrigger = rt))
+                    }
+                    is Action.Keys -> KeyChips(action.modifiers, action.keys) { mods, keys -> replace(action.copy(modifiers = mods, keys = keys)) }
+                    is Action.Move -> {
+                        Picks(Stick.entries.map { str(if (it == Stick.LEFT) R.string.stick_left else R.string.stick_right) to (action.stick == it) }) { replace(action.copy(stick = Stick.entries[it])) }
+                        val ways = DIRECTIONS.indices.map { i -> Math.toRadians(i * 45.0).let { sin(it).toFloat().round2() to cos(it).toFloat().round2() } }
+                        Picks(DIRECTIONS.mapIndexed { i, arrow -> arrow to (ways[i] == action.x to action.y) }) { replace(action.copy(x = ways[it].first, y = ways[it].second)) }
+                    }
+                    is Action.Wait -> Unit
+                }
+                MsField(
+                    when (action) {
                         is Action.Press -> action.ms
                         is Action.Keys -> action.ms
                         is Action.Move -> action.ms
                         is Action.Wait -> action.ms
-                    }
-                    MsField(ms, { v ->
+                    },
+                    { v ->
                         replace(
                             when (action) {
                                 is Action.Press -> action.copy(ms = v)
@@ -251,46 +227,15 @@ fun ActionListEditor(actions: List<Action>, onChange: (List<Action>) -> Unit) {
                                 is Action.Wait -> action.copy(ms = v)
                             },
                         )
-                    }, label = if (action is Action.Wait) str(R.string.wait_ms) else str(R.string.duration_ms))
-                    TextButton(onClick = { move(-1) }, enabled = index > 0) { Text("↑") }
-                    TextButton(onClick = { move(1) }, enabled = index < actions.lastIndex) { Text("↓") }
-                    TextButton(onClick = { onChange(actions.filterIndexed { i, _ -> i != index }) }) { Text(str(R.string.delete), color = Danger) }
-                }
-                when (action) {
-                    is Action.Press -> ButtonChips(action.buttons, action.leftTrigger, action.rightTrigger) { m, lt, rt ->
-                        replace(action.copy(buttons = m, leftTrigger = lt, rightTrigger = rt))
-                    }
-                    is Action.Keys -> KeyChips(action.modifiers, action.keys) { mods, keys ->
-                        replace(action.copy(modifiers = mods, keys = keys))
-                    }
-                    is Action.Move -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Stick.entries.forEach { stick ->
-                            FilterChip(
-                                selected = action.stick == stick,
-                                onClick = { replace(action.copy(stick = stick)) },
-                                label = { Text(if (stick == Stick.LEFT) str(R.string.stick_left) else str(R.string.stick_right)) },
-                            )
-                        }
-                        DIRECTIONS.forEachIndexed { i, arrow ->
-                            val angle = Math.toRadians(i * 45.0)
-                            val x = sin(angle).toFloat().round2()
-                            val y = cos(angle).toFloat().round2()
-                            FilterChip(
-                                selected = action.x == x && action.y == y,
-                                onClick = { replace(action.copy(x = x, y = y)) },
-                                label = { Text(arrow) },
-                            )
-                        }
-                    }
-                    is Action.Wait -> Unit
-                }
+                    }, label = str(if (action is Action.Wait) R.string.wait_ms else R.string.duration_ms),
+                )
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AssistChip(onClick = { onChange(actions + Action.Press(0, false, false, 80)) }, label = { Text("+ " + str(R.string.act_press)) })
-            AssistChip(onClick = { onChange(actions + Action.Keys(0, emptyList(), 80)) }, label = { Text("+ " + str(R.string.act_keys)) })
-            AssistChip(onClick = { onChange(actions + Action.Move(Stick.LEFT, 0f, 1f, 300)) }, label = { Text("+ " + str(R.string.act_stick)) })
-            AssistChip(onClick = { onChange(actions + Action.Wait(100)) }, label = { Text("+ " + str(R.string.act_wait)) })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(
+                R.string.act_press to Action.Press(0, false, false, 80), R.string.act_keys to Action.Keys(0, emptyList(), 80),
+                R.string.act_stick to Action.Move(Stick.LEFT, 0f, 1f, 300), R.string.act_wait to Action.Wait(100),
+            ).forEach { (name, new) -> LineButton("+ " + str(name)) { onChange(actions + new) } }
         }
     }
 }
@@ -307,27 +252,16 @@ val EMOJI = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EmojiPicker(selected: String, onPick: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            EMOJI.forEach { emoji ->
-                Box(
-                    Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (emoji == selected) Accent.copy(alpha = 0.25f) else Color.Transparent)
-                        .clickable { onPick(emoji) },
-                    contentAlignment = Alignment.Center,
-                ) { Text(emoji, fontSize = 22.sp) }
-            }
+    val t = tokens
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        EMOJI.forEach { emoji ->
+            Box(
+                Modifier.size(44.dp).box(Look(bg = if (emoji == selected) t.on else "", form = round(minOf(t.radius, 12f)))).selectable(emoji == selected, role = Role.RadioButton) { onPick(emoji) },
+                contentAlignment = Alignment.Center,
+            ) { Txt(emoji, 23f) }
         }
-        OutlinedTextField(
-            value = selected,
-            onValueChange = { onPick(it.take(4)) },
-            label = { Text(str(R.string.icon_or_text)) },
-            singleLine = true,
-            modifier = Modifier.width(260.dp),
-        )
     }
+    Field(str(R.string.icon_or_text), selected, onPick, max = 4)
 }
 
 val PALETTE = listOf(
@@ -338,16 +272,12 @@ val PALETTE = listOf(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorPalette(selected: Long, onPick: (Long) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val t = tokens
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         PALETTE.forEach { color ->
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(Color(color))
-                    .border(if (color == selected) 3.dp else 1.dp, if (color == selected) Color.White else LocalPalette.current.outline, CircleShape)
-                    .clickable { onPick(color) },
-            )
+            Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.RadioButton) { onPick(color) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(32.dp).look(Look(bg = "#%06x".format(color and 0xFFFFFF), form = Disc, sh = if (color == selected) "0 0 0 3px ${t.card},0 0 0 6px ${t.on}" else "0 0 0 2px ${t.off}")))
+            }
         }
     }
 }
