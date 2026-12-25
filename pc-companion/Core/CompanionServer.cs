@@ -89,7 +89,7 @@ public sealed class CompanionServer : IDisposable
             session.Closed += s =>
             {
                 _sessions.TryRemove(s, out _);
-                Log.Write($"Disconnesso: {s.Describe()}");
+                Log.Write(L.T("Disconnesso: ", "Disconnected: ", "已断开：", "已中斷連線：", "切断：") + s.Describe());
                 SessionsChanged?.Invoke();
             };
             Log.Write(L.T($"Connessione da {session.Remote}", $"Connection from {session.Remote}", $"来自 {session.Remote} 的连接", $"來自 {session.Remote} 的連線", $"{session.Remote} から接続"));

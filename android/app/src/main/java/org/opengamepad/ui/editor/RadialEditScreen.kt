@@ -36,6 +36,7 @@ import org.opengamepad.ui.home.Note
 import org.opengamepad.ui.home.Problem
 import org.opengamepad.ui.home.Txt
 import org.opengamepad.ui.look.Glyphs
+import org.opengamepad.ui.look.SLICE_COLOURS
 import org.opengamepad.ui.look.tokens
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.rememberUpdatedState
@@ -98,14 +99,14 @@ fun RadialEditScreen(
                     if (count > 0 && hypot(x, y) in outer * INNER..outer) selected = radialSliceAt(x, y, count)
                 }
             },
-            scale = 0.8f,
         )
         Note(str(R.string.tap_slice))
         Picks(
-            menu.slices.mapIndexed { i, slice -> "${slice.icon} ${slice.label}".trim().ifEmpty { "${i + 1}" } to (i == selected) },
+            menu.slices.mapIndexed { i, slice -> slice.label.ifBlank { if (slice.icon.isEmpty()) "${i + 1}" else "" } to (i == selected) },
+            icons = menu.slices.map { it.icon },
             end = {
                 if (menu.slices.size < MAX_SLICES) LineButton(str(R.string.add_slice)) {
-                    menu = menu.copy(slices = menu.slices + RadialSlice(str(R.string.new_slice_label), "⭐", PALETTE[menu.slices.size % PALETTE.size]))
+                    menu = menu.copy(slices = menu.slices + RadialSlice(str(R.string.new_slice_label), "⭐", SLICE_COLOURS[menu.slices.size % SLICE_COLOURS.size]))
                     selected = menu.slices.lastIndex
                 }
             },
@@ -126,18 +127,19 @@ fun RadialEditScreen(
             }
             Field(str(R.string.label), slice.label, { v -> updateSlice { it.copy(label = v) } })
             Heading(str(R.string.icon))
-            EmojiPicker(slice.icon) { v -> updateSlice { it.copy(icon = v) } }
+            SymbolPicker(slice.icon) { v -> updateSlice { it.copy(icon = v) } }
             Heading(str(R.string.bg_color))
             ColorPalette(slice.color) { v -> updateSlice { it.copy(color = v) } }
             Heading(str(R.string.when_chosen))
-            Picks(listOf(str(R.string.runs_actions) to !slice.isFolder, str(R.string.opens_sub) to slice.isFolder), Modifier.padding(bottom = 10.dp)) {
+            Picks(listOf(str(R.string.runs_actions) to !slice.isFolder, str(R.string.opens_sub) to slice.isFolder), Modifier.padding(bottom = 10.dp), icons = listOf("", "📁")) {
                 if (it == 0) updateSlice { s -> s.copy(submenu = null) } else if (!slice.isFolder) updateSlice { s -> s.copy(submenu = "") }
             }
             if (slice.isFolder) {
                 val targets = folderTargets.filter { it != menu.id && it != initial.id }
                 if (targets.isNotEmpty()) Txt(str(R.string.wheel_to_open), 15f, Modifier.padding(bottom = 8.dp))
                 Picks(
-                    targets.map { (if (it.startsWith(DYNAMIC_RADIAL_PREFIX)) "⚡ ${it.removePrefix(DYNAMIC_RADIAL_PREFIX)}" else it) to (slice.submenu == it) },
+                    targets.map { it.removePrefix(DYNAMIC_RADIAL_PREFIX) to (slice.submenu == it) },
+                    icons = targets.map { if (it.startsWith(DYNAMIC_RADIAL_PREFIX)) "⚡" else "" },
                     end = { LineButton(str(R.string.new_sub), enabled = idError == null && (unchosen - selected).isEmpty()) { onOpenSubmenu(cleaned(), selected, null) } },
                 ) { updateSlice { s -> s.copy(submenu = targets[it]) } }
                 val target = slice.submenu
@@ -164,9 +166,9 @@ fun newRadial(id: String) = RadialMenu(
     id = id,
     stick = Stick.RIGHT,
     slices = listOf(
-        RadialSlice(str(R.string.one), "1️⃣", PALETTE[0]),
-        RadialSlice(str(R.string.two), "2️⃣", PALETTE[3]),
-        RadialSlice(str(R.string.three), "3️⃣", PALETTE[5]),
-        RadialSlice(str(R.string.four), "4️⃣", PALETTE[6]),
+        RadialSlice(str(R.string.one), "1️⃣", SLICE_COLOURS[0]),
+        RadialSlice(str(R.string.two), "2️⃣", SLICE_COLOURS[3]),
+        RadialSlice(str(R.string.three), "3️⃣", SLICE_COLOURS[5]),
+        RadialSlice(str(R.string.four), "4️⃣", SLICE_COLOURS[6]),
     ),
 )

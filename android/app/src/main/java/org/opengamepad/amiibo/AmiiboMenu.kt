@@ -19,10 +19,10 @@ object AmiiboMenu {
     const val CONSOLE_PREFIX = "console:"
     const val MAX_SLICES = 8
 
-    private const val PHONE_COLOR = 0xFF2F4C7AL
-    private const val CONSOLE_COLOR = 0xFF8A2B2BL
-    private const val FOLDER_COLOR = 0xFF3A3F4AL
-    private const val CLEAR_COLOR = 0xFF2A2D33L
+    private const val PHONE_COLOR = 0xFF8FB8FFL
+    private const val CONSOLE_COLOR = 0xFFFF7A5CL
+    private const val FOLDER_COLOR = 0xFFFFE45CL
+    private const val CLEAR_COLOR = 0xFFD9D9D9L
 
     /** An amiibo stored on the phone; [key] identifies it in the library. */
     data class PhoneItem(val name: String, val group: String, val key: String)

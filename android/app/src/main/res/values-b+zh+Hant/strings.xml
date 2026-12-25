@@ -94,7 +94,7 @@
     <string name="duration_ms">持續 ms</string>
     <string name="stick_left">左搖桿</string>
     <string name="stick_right">右搖桿</string>
-    <string name="icon_or_text">或輸入圖示/文字</string>
+    <string name="icon_or_text">或輸入簡短文字</string>
     <string name="hold_now">立即</string>
     <string name="edit_macro">編輯巨集</string>
     <string name="save">儲存</string>
@@ -158,7 +158,7 @@
     <string name="bg_color">背景顏色</string>
     <string name="when_chosen">選中時</string>
     <string name="runs_actions">執行動作</string>
-    <string name="opens_sub">📁 開啟子輪盤</string>
+    <string name="opens_sub">開啟子輪盤</string>
     <string name="wheel_to_open">要開啟的輪盤</string>
     <string name="new_sub">+ 新增子輪盤</string>
     <string name="edit_target">編輯「%1$s」 ›</string>
@@ -320,11 +320,17 @@
     <string name="bad_address">位址不完整。例如：192.168.1.50</string>
     <string name="need_shizuku">請先啟動 Shizuku：否則 Switch 會拒絕手機。</string>
     <string name="pc_wifi_note">電腦（Windows 或 Linux）上需要開啟 OpenGamepad 伴侶程式。</string>
+    <string name="get_companion">電腦上還沒有伴侶程式？</string>
+    <string name="get_companion_note">免費。在電腦上開啟這個網址：</string>
+    <string name="send_link">傳送連結</string>
+    <string name="open_here">在此開啟</string>
     <string name="switch_wifi_note">需要安裝 Atmosphère 並執行 OpenGamepad sysmodule 的主機。</string>
     <string name="usb_page">在手機上開啟 USB 偵錯，在電腦上開啟伴侶程式，然後插上傳輸線。其餘由伴侶程式完成。這是最快的連線方式。</string>
     <string name="pair_new">配對新裝置</string>
     <string name="bt_nothing">對方裝置無需安裝任何軟體。</string>
     <string name="bt_repair">如果手機以前用其他手把或鍵盤應用程式配對過，請先在該裝置上移除手機再重新配對，否則按鍵可能會輸入字母。</string>
+    <string name="linux_pc">電腦使用 Linux</string>
+    <string name="linux_pc_note">Windows 和 Mac 請保持關閉。每個系統的按鍵編號方式不同。</string>
     <string name="tv_bt_note">電視上無需安裝任何軟體。Fire TV 往往看不到手機：請使用 Wi‑Fi。</string>
     <string name="switch_bt_note">適用於未改裝的 Switch：手機會顯示為 Pro 控制器。此功能為實驗性，僅少數手機可用。</string>
     <string name="switch_bt_help">在 Switch 上開啟「控制器」→「變更握法/順序」，然後點「連線」。如果手機不適用，會在此顯示。裝有 Atmosphère 時請使用更可靠的 Wi‑Fi。</string>
@@ -358,11 +364,11 @@
     <string name="guide_again">再看一次指南</string>
     <string name="guide_again_note">三步完成連線</string>
     <string name="how_pc_wifi">無線，需要伴侶程式</string>
-    <string name="how_pc_wifi_1">在電腦（Windows 或 Linux）上從 OpenGamepad 的 GitHub 頁面下載伴侶程式並開啟。</string>
+    <string name="how_pc_wifi_1">在電腦（Windows 或 Linux）上下載伴侶程式並開啟。</string>
     <string name="how_pc_wifi_2">手機和電腦連接同一網路。</string>
     <string name="how_pc_wifi_3">點「連線」並搜尋網路，或掃描伴侶程式的 QR 碼。</string>
     <string name="how_pc_usb">使用傳輸線和伴侶程式</string>
-    <string name="how_pc_usb_1">在電腦上開啟伴侶程式。</string>
+    <string name="how_pc_usb_1">在電腦上下載伴侶程式並開啟。</string>
     <string name="how_pc_usb_2">在手機上開啟 USB 偵錯並插上傳輸線。</string>
     <string name="how_pc_usb_3">點「連線」。</string>
     <string name="how_pc_bt">電腦上無需安裝</string>
@@ -559,4 +565,14 @@
     <string name="picker_next">下一個主題</string>
     <string name="move_up">上移</string>
     <string name="move_down">下移</string>
+    <string name="icon_style">圖示風格</string>
+    <string name="icon_style_sub">用於輪盤和巨集按鍵，適用於所有主題</string>
+    <string name="icons_fill">實心</string>
+    <string name="icons_pixel">像素</string>
+    <string name="sym_fight">戰鬥</string>
+    <string name="sym_items">物品</string>
+    <string name="sym_move">移動</string>
+    <string name="sym_world">世界</string>
+    <string name="sym_controls">控制</string>
+    <string name="sym_numbers">數字</string>
 </resources>

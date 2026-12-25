@@ -21,8 +21,8 @@ public sealed class AdbBridge : IDisposable
         _port = port;
         if (AdbPath is null)
         {
-            Status = L.T("ADB non trovato: USB non disponibile (installa Android platform-tools)",
-                "ADB not found: USB unavailable (install Android platform-tools)", "未找到 ADB：USB 不可用（请安装 Android platform-tools）", "找不到 ADB：無法使用 USB（請安裝 Android platform-tools）", "ADB が見つかりません：USB は使えません（Android platform-tools をインストールしてください）");
+            Status = L.T("Per usare il cavo installa Android platform-tools (adb)",
+                "To use the cable install Android platform-tools (adb)", "要使用数据线，请安装 Android platform-tools (adb)", "要使用傳輸線，請安裝 Android platform-tools (adb)", "ケーブルを使うには Android platform-tools (adb) をインストールしてください");
             return;
         }
         _ = PollAsync();
@@ -62,10 +62,10 @@ public sealed class AdbBridge : IDisposable
         var unauthorized = devices.Count(p => p[1] == "unauthorized");
         SetStatus(ready.Count switch
         {
-            0 when unauthorized > 0 => L.T("USB: autorizza il debug USB sul telefono", "USB: allow USB debugging on the phone", "USB：请在手机上允许 USB 调试", "USB：請在手機上允許 USB 偵錯", "USB：スマホで USB デバッグを許可してください"),
-            0 => L.T("USB: nessun telefono collegato", "USB: no phone connected", "USB：未连接手机", "USB：未連接手機", "USB：スマホが接続されていません"),
-            _ => L.T($"USB pronto: {string.Join(", ", ready)} → nell'app tocca \"USB\"",
-                $"USB ready: {string.Join(", ", ready)} → tap \"USB\" in the app", $"USB 已就绪：{string.Join(", ", ready)} → 在应用中点按“USB”", $"USB 已就緒：{string.Join(", ", ready)} → 在 App 中點按「USB」", $"USB 準備完了：{string.Join(", ", ready)} → アプリで「USB」をタップ"),
+            0 when unauthorized > 0 => L.T("Autorizza il debug USB sul telefono", "Allow USB debugging on the phone", "请在手机上允许 USB 调试", "請在手機上允許 USB 偵錯", "スマホで USB デバッグを許可してください"),
+            0 => L.T("Nessun telefono collegato", "No phone connected", "未连接手机", "未連接手機", "スマホが接続されていません"),
+            _ => L.T("Telefono pronto: nell'app scegli PC e USB, poi Gioca", "Phone ready: in the app choose PC and USB, then Play",
+                "手机已就绪：在应用中选择 PC 和 USB，然后开始", "手機已就緒：在 App 中選擇 PC 和 USB，然後開始", "準備完了：アプリで PC と USB を選んで開始"),
         });
     }
 

@@ -33,8 +33,12 @@ object HidDescriptor {
         0x75, 0x04, 0x95, 0x01,
         0x81, 0x42,             //   Input (Data, Var, Abs, Null state)
         0x65, 0x00, 0x45, 0x00, //   Unit none, physical max reset
-        0x75, 0x04, 0x95, 0x01,
-        0x81, 0x03,             //   Input (Const) padding
+        0x05, 0x09,             //   Usage Page (Button)
+        0x19, 0x11, 0x29, 0x14, //   Buttons 17..20: padding for hosts paired before 1.6.0
+        0x15, 0x00, 0x25, 0x01,
+        0x75, 0x01, 0x95, 0x04,
+        0x81, 0x02,
+        0x05, 0x01,             //   Usage Page (Generic Desktop)
         0x09, 0x30, 0x09, 0x31, //   X, Y (left stick)
         0x09, 0x32, 0x09, 0x35, //   Z, Rz (right stick)
         0x16, 0x00, 0x80, 0x26, 0xFF, 0x7F, // -32768..32767
@@ -69,29 +73,39 @@ object HidDescriptor {
     /**
      * HID button n becomes BTN_GAMEPAD + n-1 on Linux and Android (A, B, C, X, Y, Z, L1, R1,
      * L2, R2, Select, Start, Mode, ThumbL, ThumbR), so buttons use those slots: phones,
-     * tablets, Android/Google TV and Linux see the right buttons. Windows numbers them
-     * 1, 2, 4, 5, 7… (the companion is the better choice there anyway).
+     * tablets, Android/Google TV and Linux see the right buttons.
      */
-    private val BUTTON_SLOTS = mapOf(
+    private val ANDROID_SLOTS = mapOf(
         Buttons.A to 0, Buttons.B to 1, Buttons.X to 3, Buttons.Y to 4,
         Buttons.LEFT_SHOULDER to 6, Buttons.RIGHT_SHOULDER to 7,
         Buttons.BACK to 10, Buttons.START to 11, Buttons.GUIDE to 12,
         Buttons.LEFT_THUMB to 13, Buttons.RIGHT_THUMB to 14,
     )
-    private const val SLOT_L2 = 8
-    private const val SLOT_R2 = 9
+
+    /**
+     * Windows, macOS and their browsers count the buttons in a row, with no names: this is the W3C
+     * "standard gamepad" order (https://w3c.github.io/gamepad/#remapping), d-pad included.
+     */
+    private val STANDARD_SLOTS = mapOf(
+        Buttons.A to 0, Buttons.B to 1, Buttons.X to 2, Buttons.Y to 3,
+        Buttons.LEFT_SHOULDER to 4, Buttons.RIGHT_SHOULDER to 5,
+        Buttons.BACK to 8, Buttons.START to 9, Buttons.LEFT_THUMB to 10, Buttons.RIGHT_THUMB to 11,
+        Buttons.DPAD_UP to 12, Buttons.DPAD_DOWN to 13, Buttons.DPAD_LEFT to 14, Buttons.DPAD_RIGHT to 15,
+        Buttons.GUIDE to 16,
+    )
     private const val DIGITAL_TRIGGER_THRESHOLD = 128
 
     /** 13-byte gamepad report (without the report id, which sendReport adds). */
-    fun gamepadReport(state: ControllerState): ByteArray {
+    fun gamepadReport(state: ControllerState, standardOrder: Boolean = false): ByteArray {
         var hidButtons = 0
-        for ((mask, slot) in BUTTON_SLOTS) if (state.isPressed(mask)) hidButtons = hidButtons or (1 shl slot)
-        // Some Android games read L2/R2 as buttons instead of the analog triggers.
-        if (state.leftTrigger > DIGITAL_TRIGGER_THRESHOLD) hidButtons = hidButtons or (1 shl SLOT_L2)
-        if (state.rightTrigger > DIGITAL_TRIGGER_THRESHOLD) hidButtons = hidButtons or (1 shl SLOT_R2)
+        for ((mask, slot) in if (standardOrder) STANDARD_SLOTS else ANDROID_SLOTS) if (state.isPressed(mask)) hidButtons = hidButtons or (1 shl slot)
+        // Some games read L2/R2 as buttons instead of the analog triggers.
+        val l2 = if (standardOrder) 6 else 8
+        if (state.leftTrigger > DIGITAL_TRIGGER_THRESHOLD) hidButtons = hidButtons or (1 shl l2)
+        if (state.rightTrigger > DIGITAL_TRIGGER_THRESHOLD) hidButtons = hidButtons or (1 shl (l2 + 1))
         return ByteBuffer.allocate(13).order(ByteOrder.LITTLE_ENDIAN)
             .putShort(hidButtons.toShort())
-            .put(hat(state).toByte())
+            .put((hat(state) or (hidButtons shr 16 shl 4)).toByte())
             // HID Y axes grow downwards, XInput's grow upwards.
             .putShort(state.leftX)
             .putShort(invert(state.leftY))

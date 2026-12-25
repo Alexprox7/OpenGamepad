@@ -94,7 +94,7 @@
     <string name="duration_ms">durata ms</string>
     <string name="stick_left">Stick sinistro</string>
     <string name="stick_right">Stick destro</string>
-    <string name="icon_or_text">Oppure scrivi un\'icona/testo</string>
+    <string name="icon_or_text">Oppure scrivi un testo breve</string>
     <string name="hold_now">Subito</string>
     <string name="edit_macro">Modifica macro</string>
     <string name="save">Salva</string>
@@ -158,7 +158,7 @@
     <string name="bg_color">Colore di sfondo</string>
     <string name="when_chosen">Quando lo scegli</string>
     <string name="runs_actions">Esegue azioni</string>
-    <string name="opens_sub">📁 Apre una sotto-ruota</string>
+    <string name="opens_sub">Apre una sotto-ruota</string>
     <string name="wheel_to_open">Ruota da aprire</string>
     <string name="new_sub">+ Nuova sotto-ruota</string>
     <string name="edit_target">Modifica \"%1$s\" ›</string>
@@ -320,11 +320,17 @@
     <string name="bad_address">Questo indirizzo non è completo. Esempio: 192.168.1.50</string>
     <string name="need_shizuku">Prima attiva Shizuku: senza, la Switch rifiuta il telefono.</string>
     <string name="pc_wifi_note">Sul PC, Windows o Linux, deve essere aperto il companion di OpenGamepad.</string>
+    <string name="get_companion">Non hai il companion sul PC?</string>
+    <string name="get_companion_note">È gratis. Sul PC apri questo indirizzo:</string>
+    <string name="send_link">Invia il link</string>
+    <string name="open_here">Apri qui</string>
     <string name="switch_wifi_note">Serve una console con Atmosphère e il sysmodule OpenGamepad avviato.</string>
     <string name="usb_page">Collega il cavo, con il debug USB attivo sul telefono e il companion aperto sul PC. Al resto pensa il companion. È il collegamento più rapido.</string>
     <string name="pair_new">Abbina un dispositivo nuovo</string>
     <string name="bt_nothing">Non serve installare niente dall’altra parte.</string>
     <string name="bt_repair">Se il telefono era già abbinato con un’altra app gamepad o tastiera, rimuovilo dal dispositivo e abbinalo di nuovo: altrimenti i pulsanti possono scrivere lettere.</string>
+    <string name="linux_pc">Il PC usa Linux</string>
+    <string name="linux_pc_note">Lascialo spento con Windows e Mac. Ogni sistema numera i pulsanti a modo suo.</string>
     <string name="tv_bt_note">Sulla TV non serve installare niente. Le Fire TV spesso non vedono il telefono: usa il Wi‑Fi.</string>
     <string name="switch_bt_note">Per una Switch senza modifiche: il telefono si presenta come un controller Pro. È sperimentale e riesce su pochi telefoni.</string>
     <string name="switch_bt_help">Sulla Switch apri Controller, Cambia impugnatura/ordine, poi tocca Collega. Se il telefono non è adatto lo leggi qui. Con Atmosphère usa il Wi‑Fi, che è più affidabile.</string>
@@ -358,11 +364,11 @@
     <string name="guide_again">Rivedi la guida</string>
     <string name="guide_again_note">Tre passi per collegarti</string>
     <string name="how_pc_wifi">Senza fili, con il companion</string>
-    <string name="how_pc_wifi_1">Scarica il companion sul PC, Windows o Linux, dalla pagina GitHub di OpenGamepad, e aprilo.</string>
+    <string name="how_pc_wifi_1">Scarica il companion sul PC, Windows o Linux, e aprilo.</string>
     <string name="how_pc_wifi_2">Telefono e PC sulla stessa rete.</string>
     <string name="how_pc_wifi_3">Tocca Collega e cerca in rete, oppure inquadra il codice QR del companion.</string>
     <string name="how_pc_usb">Con il cavo e il companion</string>
-    <string name="how_pc_usb_1">Apri il companion sul PC.</string>
+    <string name="how_pc_usb_1">Scarica il companion sul PC e aprilo.</string>
     <string name="how_pc_usb_2">Attiva il debug USB sul telefono e collega il cavo.</string>
     <string name="how_pc_usb_3">Tocca Collega.</string>
     <string name="how_pc_bt">Non installi niente sul PC</string>
@@ -559,4 +565,14 @@
     <string name="picker_next">Tema successivo</string>
     <string name="move_up">Sposta su</string>
     <string name="move_down">Sposta giù</string>
+    <string name="icon_style">Stile delle icone</string>
+    <string name="icon_style_sub">Per le ruote e i pulsanti macro, con ogni tema</string>
+    <string name="icons_fill">Piene</string>
+    <string name="icons_pixel">Pixel</string>
+    <string name="sym_fight">Combattimento</string>
+    <string name="sym_items">Oggetti</string>
+    <string name="sym_move">Movimento</string>
+    <string name="sym_world">Mondo</string>
+    <string name="sym_controls">Comandi</string>
+    <string name="sym_numbers">Numeri</string>
 </resources>

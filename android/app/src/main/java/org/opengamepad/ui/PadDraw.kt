@@ -30,7 +30,9 @@ import org.opengamepad.ui.look.Kind
 import org.opengamepad.ui.look.Pen
 import org.opengamepad.ui.look.Skin
 import org.opengamepad.ui.look.Svg
+import org.opengamepad.ui.look.Symbols
 import org.opengamepad.ui.look.argb
+import org.opengamepad.ui.look.iconStyle
 import org.opengamepad.ui.look.round
 
 /** Android typefaces of the bundled fonts, for text drawn on a canvas. */
@@ -73,13 +75,13 @@ fun Pen.key(skin: Skin, id: String, kind: Kind, label: String, on: Boolean, w: F
     val look = skin.keyLook(id, kind, on)
     look.draw(this, w, h) {
         val symbol = skin.sign(id)
-        val glyph = symbol ?: glyph(id, nintendo)
+        val glyph = symbol ?: glyph(id, nintendo) ?: if (kind == Kind.MACRO) Symbols.art(label, iconStyle, look.ink) else null
         if (glyph != null) {
             val s = minOf(w, h) * if (symbol != null) .46f else .52f
             art(glyph.tinted(look.ink), (w - s) / 2, (h - s) / 2, s, s)
         } else {
-            val size = if (look.size > 0) look.size else when (kind) { Kind.FACE -> 23f; Kind.THUMB -> 14f; Kind.MACRO -> 13f; else -> 17f }
-            text(label, w / 2, h / 2, size, skin.font, if (look.weight > 0) look.weight else skin.weight, argb(look.ink), max = w - 10, shadow = look.glow)
+            val size = if (look.size > 0) look.size else when (kind) { Kind.FACE -> 23f; Kind.THUMB -> 14f; Kind.MACRO -> if (Symbols.known(label)) 26f else 13f; else -> 17f }
+            text(Symbols.text(label), w / 2, h / 2, size, skin.font, if (look.weight > 0) look.weight else skin.weight, argb(look.ink), max = w - 10, shadow = look.glow)
         }
     }
 }

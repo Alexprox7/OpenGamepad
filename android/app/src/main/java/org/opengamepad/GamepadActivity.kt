@@ -297,6 +297,7 @@ class GamepadActivity : ComponentActivity() {
         amiiboLibrary = AmiiboLibrary(filesDir)
         amiibo = AmiiboController(amiiboLibrary, connection::sendControl)
         if (!STORE) macros.registerDynamicRadial(AmiiboMenu.ID, amiibo::menu, amiibo::onPick)
+        lifecycleScope.launch { snapshotFlow { model.linuxPc }.collect { bluetooth.linuxPc = it } }
         lifecycleScope.launch { amiiboLibrary.load() }
         lifecycleScope.launch { connection.hostMessages.collect(amiibo::onHostMessage) }
         lifecycleScope.launch { amiibo.messages.collect(::toast) }
@@ -521,6 +522,7 @@ class GamepadActivity : ComponentActivity() {
                 onConfig = { applyMacros(it, save = true) },
                 onAdvanced = { showJson = true },
                 dynamicRadials = macros.dynamicRadialIds,
+                onIconStyle = model::setIcons,
                 onClose = { showMacros = false },
             )
             showPad -> PadScreen()

@@ -14,6 +14,8 @@ import org.opengamepad.str
 import org.opengamepad.ui.PadCanvas
 import org.opengamepad.ui.PadLayout
 import org.opengamepad.ui.playStation
+import org.opengamepad.ui.look.IconStyle
+import org.opengamepad.ui.look.iconStyle
 import org.opengamepad.ui.look.Catalog
 import org.opengamepad.ui.look.FreeSkins
 import org.opengamepad.ui.look.HomeTheme
@@ -116,12 +118,16 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
     var iconId by text("app_icon", "M")
         private set
     var lockPad by flag("lock_pad", true)
+    /** The PC reached over Bluetooth runs Linux, which numbers the buttons its own way. */
+    var linuxPc by flag("linux_pc", false)
     var showNub by flag("nub", true)
     var oldHome by flag("old_home", false)
     private var shapesKept by flag("ps_buttons", false)
     var shapes: Boolean
         get() = shapesKept
         set(on) { shapesKept = on; playStation = on }
+    /** Icons of the wheels and of the macro buttons. */
+    fun setIcons(style: IconStyle) { iconStyle = style; prefs.setText("icon_style", style.name) }
     private val colours = mutableStateMapOf<String, Int>()
     private var bought by Kept(prefs.text("bought").split(' ').filter { it.isNotEmpty() }.toSet()) { prefs.setText("bought", it.joinToString(" ")) }
     val owned get() = Catalog.gifts + bought
@@ -139,6 +145,7 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
 
     init {
         playStation = shapesKept
+        iconStyle = IconStyle.entries.firstOrNull { it.name == prefs.text("icon_style") } ?: IconStyle.FILL
         // What is in use must be the user's: Shapes was the first theme before it joined the paid ones.
         if (Piece(Part.THEME, themeId).key !in owned) themeId = "M"
         if (Piece(Part.SKIN, skinId).key !in owned) skinId = "M"

@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.opengamepad.R
 import org.opengamepad.macro.Action
@@ -39,10 +42,14 @@ import org.opengamepad.ui.home.Txt
 import org.opengamepad.ui.look.Disc
 import org.opengamepad.ui.look.Glyphs
 import org.opengamepad.ui.look.Look
+import org.opengamepad.ui.look.SLICE_COLOURS
+import org.opengamepad.ui.look.SymbolIcon
+import org.opengamepad.ui.look.Symbols
 import org.opengamepad.ui.look.box
 import org.opengamepad.ui.look.color
 import org.opengamepad.ui.look.look
 import org.opengamepad.ui.look.round
+import org.opengamepad.ui.look.sliceColour
 import org.opengamepad.ui.look.tokens
 import org.opengamepad.ui.padLabel
 import kotlin.math.cos
@@ -87,9 +94,9 @@ fun KeyCaps(text: String, modifier: Modifier = Modifier) {
 /** Small choices that wrap. [many]: each one is on or off by itself. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Picks(options: List<Pair<String, Boolean>>, modifier: Modifier = Modifier, many: Boolean = false, end: @Composable () -> Unit = {}, onPick: (Int) -> Unit) =
+fun Picks(options: List<Pair<String, Boolean>>, modifier: Modifier = Modifier, many: Boolean = false, icons: List<String> = emptyList(), end: @Composable () -> Unit = {}, onPick: (Int) -> Unit) =
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        options.forEachIndexed { i, (label, on) -> Chip(label, on, Modifier.widthIn(min = 48.dp), height = 44f, role = if (many) Role.Checkbox else Role.RadioButton) { onPick(i) } }
+        options.forEachIndexed { i, (label, on) -> Chip(label, on, Modifier.widthIn(min = 48.dp), height = 44f, role = if (many) Role.Checkbox else Role.RadioButton, icon = icons.getOrElse(i) { "" }) { onPick(i) } }
         end()
     }
 
@@ -242,41 +249,36 @@ fun ActionListEditor(actions: List<Action>, onChange: (List<Action>) -> Unit) {
 
 private fun Float.round2() = (this * 100).roundToInt() / 100f
 
-val EMOJI = listOf(
-    "❤️", "🩹", "🧪", "💣", "🔫", "🗡️", "🏹", "🛡️", "🔄", "🎒", "🗺️", "🧭",
-    "💾", "📷", "⏸️", "▶️", "🔦", "🔥", "❄️", "⚡", "💀", "🎯", "🏃", "🦘",
-    "👊", "✋", "🚗", "🐎", "🔊", "🔇", "⚙️", "🏠", "💬", "👍", "⭐", "🔑",
-    "🚪", "⛏️", "🪓", "🍖", "💰", "🎵", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣",
-)
-
+/** Picks an icon, one group of [Symbols] at a time, or writes a short text instead. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EmojiPicker(selected: String, onPick: (String) -> Unit) {
+fun SymbolPicker(selected: String, onPick: (String) -> Unit) {
     val t = tokens
+    var group by remember { mutableIntStateOf(Symbols.groups.indexOfFirst { selected in it.symbols }.coerceAtLeast(0)) }
+    Picks(Symbols.groups.mapIndexed { i, g -> str(g.title) to (i == group) }, Modifier.padding(bottom = 8.dp)) { group = it }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        EMOJI.forEach { emoji ->
+        Symbols.groups[group].symbols.forEach { icon ->
+            val on = icon == selected
             Box(
-                Modifier.size(44.dp).box(Look(bg = if (emoji == selected) t.on else "", form = round(minOf(t.radius, 12f)))).selectable(emoji == selected, role = Role.RadioButton) { onPick(emoji) },
+                Modifier.size(48.dp).box(Look(bg = if (on) t.on else "", form = round(minOf(t.radius, 12f)))).selectable(on, role = Role.RadioButton) { onPick(icon) }
+                    // Screen readers name an emoji in the user's language.
+                    .semantics { contentDescription = icon },
                 contentAlignment = Alignment.Center,
-            ) { Txt(emoji, 23f) }
+            ) { SymbolIcon(icon, 30f, if (on) t.onInk else t.ink) }
         }
     }
-    Field(str(R.string.icon_or_text), selected, onPick, max = 4)
+    Field(str(R.string.icon_or_text), if (Symbols.known(selected)) "" else selected, onPick, max = 4)
 }
-
-val PALETTE = listOf(
-    0xFFC2373DL, 0xFFB7652AL, 0xFFB89B2AL, 0xFF2E7D4FL, 0xFF1F7A7AL, 0xFF2F5FA8L,
-    0xFF6B4BB8L, 0xFFA8407FL, 0xFF55595FL, 0xFF3A3F4AL, 0xFF1A1C20L,
-)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorPalette(selected: Long, onPick: (Long) -> Unit) {
     val t = tokens
+    val now = sliceColour(selected)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        PALETTE.forEach { color ->
+        SLICE_COLOURS.forEach { color ->
             Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.RadioButton) { onPick(color) }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(32.dp).look(Look(bg = "#%06x".format(color and 0xFFFFFF), form = Disc, sh = if (color == selected) "0 0 0 3px ${t.card},0 0 0 6px ${t.on}" else "0 0 0 2px ${t.off}")))
+                Box(Modifier.size(32.dp).look(Look(bg = "#%06x".format(color and 0xFFFFFF), form = Disc, sh = if (color == now) "0 0 0 3px ${t.card},0 0 0 6px ${t.on}" else "0 0 0 2px ${t.off}")))
             }
         }
     }

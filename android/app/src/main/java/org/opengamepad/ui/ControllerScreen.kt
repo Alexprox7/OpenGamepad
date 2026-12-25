@@ -183,7 +183,7 @@ fun ControllerScreen(
                             val macro = pad?.layout?.macros?.firstOrNull { it.id == c.id }
                             val look = macro?.let { macroLook(it.target) }
                             val label = if (macro != null) look?.let { it.icon.ifEmpty { it.label.take(6) } } ?: "?" else padLabel(c.id, nintendoLayout)
-                            KeyControl(skin, c, label, nintendoLayout, live, m) { down ->
+                            KeyControl(skin, c, label, nintendoLayout, live, m, name = look?.label ?: label) { down ->
                                 when {
                                     macro != null -> onMacroPad(macro.target, down)
                                     c.id == "LT" -> input.touch { it.copy(leftTrigger = if (down) 255 else 0) }

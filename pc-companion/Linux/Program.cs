@@ -32,7 +32,7 @@ internal static class Program
         Console.WriteLine();
         using (var qr = QRCodeGenerator.GenerateQrCode(url, QRCodeGenerator.ECCLevel.M))
             Console.WriteLine(new AsciiQRCode(qr).GetGraphicSmall());
-        Console.WriteLine(Paint(Accent, "Wi‑Fi ") + L.T("Nell'app: \"Scansiona QR\", \"Cerca\" oppure inserisci ", "In the app: \"Scan QR\", \"Search\" or enter ", "在应用中：“扫描二维码”、“搜索”或输入 ", "在 App 中：「掃描 QR 碼」、「搜尋」或輸入 ", "アプリで「QR を読み取る」「検索」、または入力 ") +
+        Console.WriteLine(Paint(Accent, "Wi‑Fi ") + L.T("Nell'app scegli PC e Wi‑Fi, poi \"Codice QR\", \"Cerca in rete\" oppure ", "In the app choose PC and Wi‑Fi, then \"QR code\", \"Search the network\" or ", "在应用中选择 PC 和 Wi‑Fi，然后点“二维码”、“搜索网络”或输入 ", "在 App 中選擇 PC 和 Wi‑Fi，然後點「QR 碼」、「搜尋網路」或輸入 ", "アプリで PC と Wi‑Fi を選び、「QRコード」「ネットワークを検索」、または入力 ") +
                           string.Join(" / ", addresses.Select(a => Paint(Bold, $"{a}:{server.Port}"))));
         Console.WriteLine(Paint(Accent, "USB   ") + adb.Status);
         Console.WriteLine(Paint(Dim, L.T("Ctrl+C per uscire.", "Ctrl+C to quit.", "按 Ctrl+C 退出。", "按 Ctrl+C 結束。", "Ctrl+C で終了。")));

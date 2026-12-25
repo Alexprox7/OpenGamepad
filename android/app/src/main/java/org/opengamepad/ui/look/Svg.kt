@@ -42,10 +42,9 @@ fun parseTransform(s: String): List<Pair<String, List<Float>>> =
  * SVG artwork scaled to its box. "currentColor" is [tint]. Two extra attributes replace the
  * filters of the drafts: rough="3" shakes the outline, soft="16" blurs it.
  */
-class Svg private constructor(private val tree: Lazy<SvgNode>, private val vw: Float, private val vh: Float, private val tint: String, private val line: Float?) : Art {
+class Svg private constructor(private val tree: Lazy<SvgNode>, private val vw: Float, private val vh: Float, private val tint: String, private val line: Float?,
+    private val paths: HashMap<SvgNode, Path> = HashMap()) : Art {
     constructor(source: String, vw: Float, vh: Float) : this(lazy { parseSvg(source) }, vw, vh, "#000", null)
-
-    private val paths = HashMap<SvgNode, Path>()
 
     override fun draw(pen: Pen, w: Float, h: Float) {
         val c = pen.canvas
@@ -56,7 +55,7 @@ class Svg private constructor(private val tree: Lazy<SvgNode>, private val vw: F
     }
 
     /** The same drawing with another current colour and, for line symbols, stroke width. */
-    fun tinted(color: String, width: Float? = null) = Svg(tree, vw, vh, color, width)
+    fun tinted(color: String, width: Float? = null) = Svg(tree, vw, vh, color, width, paths)
 
     private fun node(pen: Pen, n: SvgNode, inherited: Map<String, String>, alpha: Float) {
         val c = pen.canvas

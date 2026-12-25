@@ -15,6 +15,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.abs
@@ -43,24 +45,25 @@ class Pen(val canvas: Canvas, val k: Float, private val faces: (FontFamily, Int)
         canvas.restoreToCount(save)
     }
 
-    /** One line of text centred on ([x], [y]), shrunk to fit [max]. */
-    fun text(s: String, x: Float, y: Float, size: Float, family: FontFamily, weight: Int, color: Int, max: Float = Float.MAX_VALUE, shadow: Shadow? = null) {
+    /** One line of text centred on ([x], [y]), shrunk to fit [max] but not below [least]: then it is cut. */
+    fun text(s: String, x: Float, y: Float, size: Float, family: FontFamily, weight: Int, color: Int, max: Float = Float.MAX_VALUE, shadow: Shadow? = null, least: Float = 0f) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
         p.typeface = faces(family, weight)
         p.textSize = size
         p.textAlign = Paint.Align.CENTER
         val width = p.measureText(s)
-        if (width > max) p.textSize = size * max / width
+        if (width > max) p.textSize = (size * max / width).coerceAtLeast(minOf(least, size))
+        val line = if (least > 0) TextUtils.ellipsize(s, TextPaint(p), max, TextUtils.TruncateAt.END).toString() else s
         val m = p.fontMetrics
         val base = y - (m.ascent + m.descent) / 2
         if (shadow != null) {
             p.color = shadow.color
             if (shadow.blur > 0) p.maskFilter = blur(shadow.blur)
-            canvas.drawText(s, x + shadow.dx, base + shadow.dy, p)
+            canvas.drawText(line, x + shadow.dx, base + shadow.dy, p)
             p.maskFilter = null
         }
         p.color = color
-        canvas.drawText(s, x, base, p)
+        canvas.drawText(line, x, base, p)
     }
 }
 

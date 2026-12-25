@@ -94,7 +94,7 @@
     <string name="duration_ms">duration ms</string>
     <string name="stick_left">Left stick</string>
     <string name="stick_right">Right stick</string>
-    <string name="icon_or_text">Or type an icon/text</string>
+    <string name="icon_or_text">Or write a short text</string>
     <string name="hold_now">At once</string>
     <string name="edit_macro">Edit macro</string>
     <string name="save">Save</string>
@@ -158,7 +158,7 @@
     <string name="bg_color">Background colour</string>
     <string name="when_chosen">When chosen</string>
     <string name="runs_actions">Runs actions</string>
-    <string name="opens_sub">📁 Opens a sub-wheel</string>
+    <string name="opens_sub">Opens a sub-wheel</string>
     <string name="wheel_to_open">Wheel to open</string>
     <string name="new_sub">+ New sub-wheel</string>
     <string name="edit_target">Edit \"%1$s\" ›</string>
@@ -320,11 +320,17 @@
     <string name="bad_address">This address is not complete. Example: 192.168.1.50</string>
     <string name="need_shizuku">Turn on Shizuku first: without it the Switch refuses the phone.</string>
     <string name="pc_wifi_note">The OpenGamepad companion must be open on the PC, Windows or Linux.</string>
+    <string name="get_companion">No companion on the PC yet?</string>
+    <string name="get_companion_note">It is free. On the PC open this address:</string>
+    <string name="send_link">Send the link</string>
+    <string name="open_here">Open here</string>
     <string name="switch_wifi_note">You need a console with Atmosphère and the OpenGamepad sysmodule running.</string>
     <string name="usb_page">Plug in the cable, with USB debugging on the phone and the companion open on the PC. The companion does the rest. It is the fastest connection.</string>
     <string name="pair_new">Pair a new device</string>
     <string name="bt_nothing">Nothing to install on the other side.</string>
     <string name="bt_repair">If the phone was paired before with another gamepad or keyboard app, remove it from the device and pair it again: otherwise the buttons can type letters.</string>
+    <string name="linux_pc">The PC runs Linux</string>
+    <string name="linux_pc_note">Leave it off for Windows and Mac. Each system numbers the buttons in its own way.</string>
     <string name="tv_bt_note">Nothing to install on the TV. Fire TVs often do not see the phone: use Wi‑Fi.</string>
     <string name="switch_bt_note">For an unmodified Switch: the phone shows up as a Pro Controller. It is experimental and works on few phones.</string>
     <string name="switch_bt_help">On the Switch open Controllers, Change Grip/Order, then tap Connect. If the phone is not suitable you will read it here. With Atmosphère use Wi‑Fi, which is more reliable.</string>
@@ -358,11 +364,11 @@
     <string name="guide_again">See the guide again</string>
     <string name="guide_again_note">Three steps to connect</string>
     <string name="how_pc_wifi">Wireless, with the companion</string>
-    <string name="how_pc_wifi_1">Download the companion on the PC, Windows or Linux, from the OpenGamepad page on GitHub, and open it.</string>
+    <string name="how_pc_wifi_1">Download the companion on the PC, Windows or Linux, and open it.</string>
     <string name="how_pc_wifi_2">Phone and PC on the same network.</string>
     <string name="how_pc_wifi_3">Tap Connect and search the network, or scan the QR code of the companion.</string>
     <string name="how_pc_usb">With the cable and the companion</string>
-    <string name="how_pc_usb_1">Open the companion on the PC.</string>
+    <string name="how_pc_usb_1">Download the companion on the PC and open it.</string>
     <string name="how_pc_usb_2">Turn on USB debugging on the phone and plug in the cable.</string>
     <string name="how_pc_usb_3">Tap Connect.</string>
     <string name="how_pc_bt">You install nothing on the PC</string>
@@ -559,4 +565,14 @@
     <string name="picker_next">Next theme</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+    <string name="icon_style">Icon style</string>
+    <string name="icon_style_sub">For wheels and macro buttons, with every theme</string>
+    <string name="icons_fill">Solid</string>
+    <string name="icons_pixel">Pixel</string>
+    <string name="sym_fight">Combat</string>
+    <string name="sym_items">Items</string>
+    <string name="sym_move">Movement</string>
+    <string name="sym_world">World</string>
+    <string name="sym_controls">Controls</string>
+    <string name="sym_numbers">Numbers</string>
 </resources>

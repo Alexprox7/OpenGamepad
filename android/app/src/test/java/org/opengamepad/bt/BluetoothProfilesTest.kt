@@ -28,6 +28,56 @@ class BluetoothProfilesTest {
         assertEquals(1 shl 8, buttons(l2))  // BTN_TL2
     }
 
+    /** Windows, macOS and browsers count the buttons in a row (W3C "standard" order), issue 6. */
+    @Test
+    fun `computers get the buttons in the standard order`() {
+        val order = listOf(
+            Buttons.A, Buttons.B, Buttons.X, Buttons.Y, Buttons.LEFT_SHOULDER, Buttons.RIGHT_SHOULDER, null, null,
+            Buttons.BACK, Buttons.START, Buttons.LEFT_THUMB, Buttons.RIGHT_THUMB,
+            Buttons.DPAD_UP, Buttons.DPAD_DOWN, Buttons.DPAD_LEFT, Buttons.DPAD_RIGHT, Buttons.GUIDE,
+        )
+        fun pressed(state: ControllerState): Int {
+            val r = HidDescriptor.gamepadReport(state, standardOrder = true)
+            assertEquals(13, r.size)
+            return buttons(r) or ((r[2].toInt() and 0xF0) shl 12)
+        }
+        order.forEachIndexed { i, b -> if (b != null) assertEquals("button $i", 1 shl i, pressed(ControllerState(buttons = b))) }
+        assertEquals(1 shl 6, pressed(ControllerState(leftTrigger = 255)))
+        assertEquals(1 shl 7, pressed(ControllerState(rightTrigger = 255)))
+        // The d-pad stays on the hat too.
+        assertEquals(0, HidDescriptor.gamepadReport(ControllerState(buttons = Buttons.DPAD_UP), standardOrder = true)[2].toInt() and 0x0F)
+    }
+
+    @Test
+    fun `the profile changes order with the host it is linked to`() {
+        val out = CopyOnWriteArrayList<ByteArray>()
+        val pad = GenericGamepadProfile().also { it.attach { _, data -> out += data; true } }
+        pad.onState(ControllerState(buttons = Buttons.X))
+        pad.standardOrder = true
+        pad.onState(ControllerState(buttons = Buttons.X))
+        assertEquals(listOf(1 shl 3, 1 shl 2), out.map(::buttons))
+    }
+
+    /** Hosts paired before keep the old descriptor: the report must stay as long as it was. */
+    @Test
+    fun `the descriptor describes a report of 13 bytes`() {
+        var size = 0; var count = 0; var bits = 0; var i = 0; var id = 0
+        val d = HidDescriptor.DESCRIPTOR
+        while (i < d.size) {
+            val item = d[i].toInt() and 0xFF
+            val n = listOf(0, 1, 2, 4)[item and 3]
+            val value = (0 until n).sumOf { (d[i + 1 + it].toInt() and 0xFF) shl (8 * it) }
+            when (item and 0xFC) {
+                0x74 -> size = value
+                0x94 -> count = value
+                0x84 -> id = value
+                0x80 -> if (id == HidDescriptor.GAMEPAD_REPORT_ID) bits += size * count
+            }
+            i += 1 + n
+        }
+        assertEquals(13 * 8, bits)
+    }
+
     private val address = byteArrayOf(0x98.toByte(), 0xB6.toByte(), 0xE9.toByte(), 1, 2, 3)
     private val sent = CopyOnWriteArrayList<Pair<Int, ByteArray>>()
     private val profile = SwitchProProfile(address).also { p -> p.attach { id, data -> sent += id to data; true } }

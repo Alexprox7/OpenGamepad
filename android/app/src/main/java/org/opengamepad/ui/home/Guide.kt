@@ -2,6 +2,7 @@ package org.opengamepad.ui.home
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -86,6 +88,15 @@ fun Guide(m: HomeModel, step: Int) {
     LaunchedEffect(step) { if (step < 2) chosen = null else if (m.device.ways.size == 1) chosen = m.device.ways[0] }
     // Connected from the guide: on to the last step.
     LaunchedEffect(m.link.live, step) { if (step == 2 && m.link.live) { m.sheet = false; m.guide = 3 } }
+    // Every step forward has its notes, unless the phone is silenced.
+    val scope = rememberCoroutineScope()
+    val audio = LocalContext.current.getSystemService(AudioManager::class.java)
+    val stage = when { step == 3 -> 5; step < 2 -> step; m.sheet -> 4; chosen != null -> 3; else -> 2 }
+    var heard by remember { mutableIntStateOf(stage) }
+    LaunchedEffect(stage) {
+        if (stage > heard && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) play(scope, chime(stage))
+        heard = stage
+    }
     Box(Modifier.fillMaxSize().look(Look(bg = t.sheet)).pointerInput(Unit) { detectTapGestures { } }.windowInsetsPadding(WindowInsets.displayCutout), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.width(390.dp).fillMaxHeight().padding(horizontal = 24.dp, vertical = 14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +117,7 @@ fun Guide(m: HomeModel, step: Int) {
                         BigButton(str(R.string.guide_start), Modifier.padding(top = 8.dp)) { m.guide = 1 }
                     }
                     step == 1 -> {
-                        nub(Mood.OK, follows = true)
+                        nub(Mood.OK, follows = true, hits = stage)
                         title(str(R.string.guide_where))
                         Device.entries.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -123,7 +134,7 @@ fun Guide(m: HomeModel, step: Int) {
                         }
                     }
                     step == 2 && chosen == null -> {
-                        nub(Mood.OK, follows = true)
+                        nub(Mood.OK, follows = true, hits = stage)
                         title(str(R.string.guide_how))
                         m.device.ways.forEach { w ->
                             Column(Modifier.fillMaxWidth().heightIn(min = 72.dp).box(t.cardLook).clickable(role = Role.Button) { chosen = w; m.choose(m.device, w) }.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.Center) {
@@ -133,15 +144,16 @@ fun Guide(m: HomeModel, step: Int) {
                         }
                     }
                     step == 2 -> {
-                        nub(if (m.busy) Mood.OK else Mood.HAPPY)
+                        nub(if (m.busy) Mood.OK else Mood.HAPPY, hits = stage)
                         title(str(if (chosen == Way.USB) R.string.sheet_cable else R.string.sheet_title, str(m.device.title), chosen!!.label))
                         Steps(how(m.device, chosen!!).steps.toList(), 17f)
+                        if (m.device == Device.PC && chosen != Way.BLUETOOTH) GetCompanion()
                         if (m.device.ways.size > 1) Link(str(R.string.guide_other_way)) { chosen = null }
                         BigButton(str(if (m.busy) R.string.state_busy else R.string.connect), enabled = !m.busy) { m.problem = null; m.sheet = true }
                     }
                     else -> {
                         var hits by remember { mutableIntStateOf(0) }
-                        nub(if (hits == 0) Mood.HAPPY else Mood.OK, 220, hits = hits)
+                        nub(if (hits == 0) Mood.HAPPY else Mood.OK, 220, hits = hits + 1)
                         title(str(R.string.guide_done))
                         Txt(str(R.string.guide_try), 18f, weight = 500, font = t.noteFont, align = TextAlign.Center)
                         Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -167,26 +179,53 @@ fun Guide(m: HomeModel, step: Int) {
 private val notes = listOf(261.6, 293.7, 329.6, 392.0, 440.0)
 private val coats = listOf("#ff7a3d", "#ffc62b", "#5fd08a", "#6fa8ff", "#f58ac0")
 
-/** A short voice: the note with two soft overtones. The five notes sound well in any order. */
-internal fun sing(scope: CoroutineScope, note: Int) = scope.launch(Dispatchers.Default) {
-    val rate = 44100
-    val length = (rate * .62).toInt()
-    var phase = 0.0
-    val pcm = ShortArray(length) { i ->
-        val s = i / rate.toDouble()
-        phase += 2 * PI * notes[note] * (.96 + .04 * min(1.0, s / .05)) / rate
-        val level = if (s < .03) s / .03 else Math.exp(-(s - .03) * 7.5)
-        ((sin(phase) + .3 * sin(2 * phase) + .15 * sin(3 * phase)) * level * 5200).toInt().toShort()
+/** A note of [hz], starting [at] seconds in and dying away at the speed of [fade]. */
+internal class Voice(val hz: Double, val at: Double = 0.0, val fade: Double = 7.5)
+
+/**
+ * What the guide plays when a step is reached. The top notes climb E, G, A, B: the B, on the chord that
+ * asks to go home, waits until the phone is connected, and the high C answers it.
+ */
+internal fun chime(step: Int): List<Voice> = when (step) {
+    1 -> listOf(Voice(261.63), Voice(329.63, .12))
+    2 -> listOf(Voice(329.63), Voice(392.0, .12))
+    3 -> listOf(Voice(349.23), Voice(440.0, .12))
+    4 -> listOf(Voice(392.0), Voice(493.88, .12))
+    5 -> listOf(Voice(261.63), Voice(329.63, .11), Voice(392.0, .22), Voice(523.25, .36, 2.6))
+    else -> emptyList()
+}
+
+private const val RATE = 44100
+
+/** The notes with two soft overtones each. */
+internal fun samples(voices: List<Voice>): ShortArray {
+    val mix = DoubleArray(voices.maxOf { ((it.at + 4.65 / it.fade) * RATE).toInt() })
+    for (v in voices) {
+        var phase = 0.0
+        for (i in (v.at * RATE).toInt() until mix.size) {
+            val s = i / RATE.toDouble() - v.at
+            phase += 2 * PI * v.hz * (.96 + .04 * min(1.0, s / .05)) / RATE
+            val level = if (s < .03) s.coerceAtLeast(0.0) / .03 else Math.exp(-(s - .03) * v.fade)
+            mix[i] += (sin(phase) + .3 * sin(2 * phase) + .15 * sin(3 * phase)) * level * 5200
+        }
     }
+    return ShortArray(mix.size) { mix[it].toInt().toShort() }
+}
+
+/** The five notes of the choir sound well in any order. */
+internal fun sing(scope: CoroutineScope, note: Int) = play(scope, listOf(Voice(notes[note])))
+
+internal fun play(scope: CoroutineScope, voices: List<Voice>) = scope.launch(Dispatchers.Default) {
+    val pcm = samples(voices)
     runCatching {
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(length * 2).build()
+            .setAudioFormat(AudioFormat.Builder().setSampleRate(RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.size * 2).build()
         try {
-            track.write(pcm, 0, length)
+            track.write(pcm, 0, pcm.size)
             track.play()
-            delay(700)
+            delay(pcm.size * 1000L / RATE + 80)
         } finally { track.release() }
     }
 }

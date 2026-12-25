@@ -43,6 +43,9 @@ class Tokens(
     /** Chips for the connection and the choices: normal and selected. */
     val chip: Look = Look(sh = "inset 0 0 0 2px ${fade(ink, .32)}", ink = ink, form = round(radius)),
     val chipOn: Look = Look(bg = on, ink = onInk, form = round(radius)),
+    /** Edge of the slices of a wheel, and the shadow they cast together. */
+    val sliceEdge: String = "",
+    val sliceShadow: String = "",
     /** Extra room for hard shadows on the right and below the cards. */
     val shadowRoom: Float = 0f,
     /** Enlarges the small text of fonts that look smaller than the others. */

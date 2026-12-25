@@ -58,7 +58,7 @@ private fun DrawScope.pad(faces: Faces, units: Float, block: Pen.() -> Unit) = d
 
 /** Momentary button: [onChange] receives true on press and false on release. */
 @Composable
-fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled: Boolean, modifier: Modifier, onChange: (Boolean) -> Unit) {
+fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled: Boolean, modifier: Modifier, name: String = label, onChange: (Boolean) -> Unit) {
     val view = LocalView.current
     val faces = Faces.of(LocalContext.current)
     val callback by rememberUpdatedState(onChange)
@@ -66,7 +66,7 @@ fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled
     Canvas(
         modifier
             .semantics {
-                contentDescription = label
+                contentDescription = name
                 role = Role.Button
                 if (enabled) onClick { callback(true); callback(false); true }
             }

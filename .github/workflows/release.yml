@@ -12,6 +12,8 @@ on:
 permissions:
   contents: write
 
+# The file names carry no version, so releases/latest/download/<name> always gives the newest one:
+# the README and the download page link to them. Do not rename.
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -46,12 +48,12 @@ jobs:
           OPENGAMEPAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           OPENGAMEPAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - if: steps.key.outputs.skip != '1'
-        run: cp app/build/outputs/apk/github/release/app-github-release.apk "OpenGamepad-${{ inputs.tag }}.apk"
+        run: cp app/build/outputs/apk/github/release/app-github-release.apk OpenGamepad.apk
       - if: steps.key.outputs.skip != '1'
         uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: android/OpenGamepad-*.apk
+          path: android/OpenGamepad.apk
 
   companion-windows:
     runs-on: windows-latest
@@ -63,13 +65,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../publish/win-x64
-      - run: Copy-Item ../publish/win-x64/OpenGamepadCompanion.exe "../OpenGamepadCompanion-${{ inputs.tag }}.exe"
+      - run: dotnet publish -c Release -r win-x64 -o ../publish/win-x64
+      - run: Copy-Item ../publish/win-x64/OpenGamepadCompanion.exe ../OpenGamepadCompanion-windows.exe
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
           name: companion-windows
-          path: pc-companion/OpenGamepadCompanion-*.exe
+          path: pc-companion/OpenGamepadCompanion-windows.exe
 
   companion-linux:
     runs-on: ubuntu-latest
@@ -84,7 +86,7 @@ jobs:
       - run: |
           for rid in linux-x64 linux-arm64; do
             dotnet publish -c Release -r $rid --self-contained -p:PublishSingleFile=true -o ../publish/$rid
-            tar -czf "../OpenGamepadCompanion-${{ inputs.tag }}-$rid.tar.gz" -C ../publish/$rid opengamepad-companion 70-opengamepad-uinput.rules
+            tar -czf "../OpenGamepadCompanion-$rid.tar.gz" -C ../publish/$rid opengamepad-companion 70-opengamepad-uinput.rules
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -100,11 +102,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: apt-get update && apt-get install -y zip
-      - run: make dist && cd dist && zip -r "../OpenGamepad-Switch-${{ inputs.tag }}.zip" atmosphere
+      - run: make dist && cd dist && zip -r ../OpenGamepad-Switch.zip atmosphere
       - uses: actions/upload-artifact@v4
         with:
           name: switch-sysmodule
-          path: switch-sysmodule/OpenGamepad-Switch-*.zip
+          path: switch-sysmodule/OpenGamepad-Switch.zip
 
   ios:
     runs-on: macos-latest
@@ -122,11 +124,11 @@ jobs:
       - run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/OpenGamepad.app Payload/
-          zip -qr "../OpenGamepad-${{ inputs.tag }}.ipa" Payload
+          zip -qr ../OpenGamepad.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: ios
-          path: OpenGamepad-*.ipa
+          path: OpenGamepad.ipa
 
   release:
     needs: [android, companion-windows, companion-linux, switch-sysmodule, ios]

@@ -18,22 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
@@ -46,10 +33,25 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+import android.graphics.Paint
+import android.graphics.RectF
+import androidx.compose.ui.platform.LocalContext
+import org.opengamepad.macro.RadialSlice
+import org.opengamepad.ui.look.Form
+import org.opengamepad.ui.look.Look
+import org.opengamepad.ui.look.Pen
+import org.opengamepad.ui.look.Tokens
+import org.opengamepad.ui.look.argb
+import org.opengamepad.ui.look.isLight
+import org.opengamepad.ui.look.pen
+import org.opengamepad.ui.look.sliceColour
+import org.opengamepad.ui.look.symbol
+import org.opengamepad.ui.look.tokens
+import org.opengamepad.ui.look.twoLines
 
 // Geometry shared by the drawing and the tap test: keep them together.
-internal const val OUTER = 0.46f // of the shorter side
-internal const val INNER = 0.30f // of the outer radius
+internal const val OUTER = 0.436f // of the shorter side
+internal const val INNER = 0.387f // of the outer radius
 
 /**
  * Radial menu shown while its combo is held, or until confirmed when sticky. The hub shows the
@@ -79,6 +81,7 @@ fun RadialMenuOverlay(
                 scaleY = scaleX
             },
             hub = view.trail.lastOrNull()?.takeIf { nested },
+            dark = true,
         )
         if (nested) {
             Text(
@@ -123,23 +126,29 @@ fun RadialMenuOverlay(
     }
 }
 
+/** Side of the square the wheel is designed on; it is scaled to the room it gets. */
+private const val SIDE = 344f
+private const val RING = SIDE * OUTER
+private const val HUB = 52f
+/** Above this many slices the names no longer fit in the ring: only the hub writes them. */
+private const val NAMED = 8
+
 /**
- * Weapon-wheel style menu: ring slices with even gaps, each with its own colour and icon.
- * Unselected slices are tinted down towards the surface; the selected one is lit in its full
- * colour, grows slightly and is named in the hub. Folders get a badge; [hub] (the folder being
- * browsed) takes the centre when set.
+ * Weapon-wheel style menu: each slice is filled with its own colour and carries a drawn icon and
+ * its name; the selected one swaps the two and is pushed out. Edges, corners and shadow are those
+ * of the theme. The hub shows the selection, or [hub], the folder being browsed. [dark]: what is
+ * behind the wheel.
  */
 @Composable
 fun RadialWheel(
     menu: RadialMenu,
     highlighted: Int?,
     modifier: Modifier = Modifier,
-    scale: Float = 1f,
     hub: String? = null,
+    dark: Boolean = !tokens.light,
 ) {
-    val measurer = rememberTextMeasurer()
-    val p = LocalPalette.current
-    val accent = Accent
+    val t = tokens
+    val faces = Faces.of(LocalContext.current)
     // Selection "pop": restarts on each new highlighted slice.
     val pop = remember { Animatable(1f) }
     LaunchedEffect(highlighted) {
@@ -148,115 +157,109 @@ fun RadialWheel(
             pop.animateTo(1f, tween(140, easing = FastOutSlowInEasing))
         }
     }
+    val looks = remember(menu, highlighted, t, dark) { menu.slices.mapIndexed { i, s -> SliceLook(s, i, menu.slices.size, i == highlighted, t, dark) } }
     Canvas(modifier) {
-        val count = menu.slices.size
+        val count = looks.size
         if (count == 0) return@Canvas
-        val center = Offset(size.width / 2, size.height / 2)
-        val outer = min(size.width, size.height) * OUTER
-        val inner = outer * INNER
-        val sweep = 360f / count
-        val gap = if (count == 1) 0f else (3.dp.toPx() * scale).coerceAtLeast(1.5f)
-        val ringGap = 4.dp.toPx() * scale
-
-        // Faint track: the ring stays readable on any background.
-        drawCircle(p.background.copy(alpha = 0.55f), outer + 6.dp.toPx() * scale, center)
-
-        menu.slices.forEachIndexed { i, slice ->
-            val selected = i == highlighted
-            val r = if (selected) outer * (1f + 0.05f * pop.value) else outer
-            // Slice i is centred on its angle (0 = up, clockwise); Compose's 0° is "right".
-            val start = -90f + i * sweep - sweep / 2
-            val path = ringSlice(center, inner + ringGap, r, start, if (count == 1) 359.9f else sweep, gap)
-            val base = Color(slice.color)
-            drawPath(path, if (selected) base else lerp(p.surface, base, 0.42f))
-            drawPath(
-                path,
-                if (selected) Color.White.copy(alpha = 0.92f) else lerp(p.outline, base, 0.5f),
-                style = Stroke(if (selected) 2.5.dp.toPx() else 1.dp.toPx()),
-            )
-        }
-
-        // Hub: where the stick rests. A notch on its edge points at the selection.
-        drawCircle(p.surface, inner, center)
-        drawCircle(p.outline, inner, center, style = Stroke(1.5.dp.toPx()))
-        if (highlighted != null && highlighted in menu.slices.indices) {
-            val mid = -90f + highlighted * sweep
-            val ring = inner - 4.dp.toPx() * scale
-            drawArc(
-                accent,
-                startAngle = mid - min(22f, sweep / 2.5f),
-                sweepAngle = min(44f, sweep / 1.25f),
-                useCenter = false,
-                topLeft = center - Offset(ring, ring),
-                size = androidx.compose.ui.geometry.Size(ring * 2, ring * 2),
-                style = Stroke(3.dp.toPx() * scale.coerceAtLeast(0.6f), cap = StrokeCap.Round),
-            )
-        }
-        val hubText = hub?.let { "‹ $it" }
-            ?: highlighted?.let { menu.slices.getOrNull(it)?.label }?.takeIf { scale >= 0.6f && it.isNotBlank() }
-        if (hubText != null) {
-            val text = measurer.measure(
-                hubText,
-                TextStyle(
-                    color = p.text,
-                    fontSize = (14 * scale).sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                ),
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 2,
-                constraints = Constraints(maxWidth = (inner * 1.55f).toInt().coerceAtLeast(1)),
-            )
-            drawText(text, topLeft = center - Offset(text.size.width / 2f, text.size.height / 2f))
-        }
-
-        // Icons and labels, centred in the ring and kept inside their slice.
-        val mid = (outer + inner + ringGap) / 2
-        val labelWidth = (if (count == 1) outer else 2 * mid * sin(PI.toFloat() / count) * 0.86f).coerceAtLeast(1f)
-        menu.slices.forEachIndexed { i, slice ->
-            val selected = i == highlighted
-            val angle = (-90f + i * sweep) * PI.toFloat() / 180f
-            val direction = Offset(cos(angle), sin(angle))
-            val at = center + direction * (if (selected) mid * (1f + 0.04f * pop.value) else mid)
-            val icon = measurer.measure(slice.icon, TextStyle(fontSize = ((if (selected) 32 else 28) * scale).sp))
-            val label = measurer.measure(
-                slice.label,
-                TextStyle(
-                    color = if (selected) Color.White else p.text.copy(alpha = 0.82f),
-                    fontSize = (13 * scale).sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                ),
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-                constraints = Constraints(maxWidth = labelWidth.toInt()),
-            )
-            val hasIcon = slice.icon.isNotEmpty()
-            val spacing = if (hasIcon) 2.dp.toPx() * scale else 0f
-            val total = (if (hasIcon) icon.size.height else 0) + spacing + label.size.height
-            var y = at.y - total / 2f
-            if (hasIcon) {
-                drawText(icon, topLeft = Offset(at.x - icon.size.width / 2f, y))
-                y += icon.size.height + spacing
-            }
-            drawText(label, topLeft = Offset(at.x - label.size.width / 2f, y))
-            if (slice.isFolder) {
-                val badge = measurer.measure("📁", TextStyle(fontSize = (11 * scale).sp))
-                val spot = center + direction * (outer * 0.9f)
-                drawText(badge, topLeft = spot - Offset(badge.size.width / 2f, badge.size.height / 2f))
-            }
+        val scale = min(size.width, size.height) / density / SIDE
+        pen(faces) {
+            canvas.translate(size.width / density / 2, size.height / density / 2)
+            canvas.scale(scale, scale)
+            // Shadows first, so none falls on a neighbour; the selected slice covers everything.
+            looks.forEachIndexed { i, look -> if (i != highlighted) art(look.shadow, -SIDE / 2, -SIDE / 2, SIDE, SIDE) }
+            looks.forEachIndexed { i, look -> if (i != highlighted) slice(look, count, 0f, t) }
+            val chosen = highlighted?.let { looks.getOrNull(it) }
+            hub(menu, highlighted, chosen, hub, t, dark)
+            if (chosen != null) slice(chosen, count, pop.value, t)
         }
     }
 }
 
-/** Ring sector from [startDeg] spanning [sweepDeg], with straight [gap]-wide cuts on both sides. */
-private fun ringSlice(center: Offset, inner: Float, outer: Float, startDeg: Float, sweepDeg: Float, gap: Float): Path {
-    fun inset(radius: Float) = (asin((gap / 2 / radius).coerceIn(0f, 1f)) * 180f / PI.toFloat())
+/** A slice ready to be painted: [back] is its colour or, when selected, the ink. */
+private class SliceLook(val slice: RadialSlice, index: Int, count: Int, val on: Boolean, t: Tokens, dark: Boolean) {
+    val colour = "#%06x".format(sliceColour(slice.color) and 0xFFFFFF)
+    private val contrast = if (!isLight(argb(colour))) "#ffffff" else if (dark) "#111111" else t.ink
+    val ink = if (on) colour else contrast
+    val angle = (-90f + index * 360f / count) * PI.toFloat() / 180f
+    private val form = ring(index, count, min(t.radius, 18f))
+    // On a dark screen the inverted slice would be lost without an edge of its colour.
+    val back = Look(bg = if (on) contrast else colour, sh = if (on && dark) "0 0 0 3px $colour" else t.sliceEdge, form = form)
+    val shadow = Look(sh = t.sliceShadow, form = form)
+}
+
+/** Ring sector centred on its angle (slice 0 is at the top, clockwise) in a box of [SIDE], with straight cuts of even width. */
+private fun ring(index: Int, count: Int, r: Float) = Form(listOf("ring", index, count, r)) { w, _, grow ->
+    val centre = w / 2
+    val inner = RING * INNER + 8 - (if (r > 0) -r / 2 else grow)
+    val outer = RING - (if (r > 0) r / 2 else -grow)
+    fun oval(radius: Float) = RectF(centre - radius, centre - radius, centre + radius, centre + radius)
+    if (count == 1) return@Form android.graphics.Path().apply {
+        addOval(oval(RING + grow), android.graphics.Path.Direction.CW)
+        addOval(oval(RING * INNER + 8 - grow), android.graphics.Path.Direction.CCW)
+    }
+    val gap = if (r > 0) 6 + r else 5 - grow * 2
+    val sweep = 360f / count
+    val start = -90f + (index - .5f) * sweep
+    fun inset(radius: Float) = asin((gap / 2 / radius).coerceIn(-1f, 1f)) * 180f / PI.toFloat()
     val o = inset(outer)
-    val n = inset(inner)
-    return Path().apply {
-        arcTo(Rect(center, outer), startDeg + o, sweepDeg - 2 * o, forceMoveTo = true)
-        arcTo(Rect(center, inner), startDeg + sweepDeg - n, -(sweepDeg - 2 * n), forceMoveTo = false)
+    // Many thin slices with wide corners: the inner arc shrinks to a point, never past it.
+    val n = inset(inner).coerceAtMost(sweep / 2 - .05f)
+    val core = android.graphics.Path().apply {
+        arcTo(oval(outer), start + o, sweep - 2 * o, true)
+        arcTo(oval(inner), start + sweep - n, -(sweep - 2 * n), false)
         close()
     }
+    if (r == 0f) core else android.graphics.Path().also {
+        Paint().apply { style = Paint.Style.FILL_AND_STROKE; strokeWidth = r + grow * 2; strokeJoin = Paint.Join.ROUND }.getFillPath(core, it)
+        // One outline instead of fill plus stroke, or the edges drawn around it would show inside.
+        it.op(it, core, android.graphics.Path.Op.UNION)
+    }
+}
+
+/** [push] is how far the selected slice has moved out, 0..1. The origin is the centre of the wheel. */
+private fun Pen.slice(look: SliceLook, count: Int, push: Float, t: Tokens) {
+    val save = canvas.save()
+    canvas.translate(cos(look.angle) * 9 * push, sin(look.angle) * 9 * push)
+    if (look.on) art(look.shadow, -SIDE / 2, -SIDE / 2, SIDE, SIDE)
+    art(look.back, -SIDE / 2, -SIDE / 2, SIDE, SIDE)
+    val middle = (RING + RING * INNER + 8) / 2 + if (count > NAMED) 4 else 2
+    val x = cos(look.angle) * middle
+    val y = sin(look.angle) * middle
+    val icon = (if (count > 6) 31f else 38f) * (1 + .12f * push)
+    val name = look.slice.label.takeIf { count <= NAMED && it.isNotBlank() }
+    val text = (if (count > 6) 12f else 13f) * t.textScale
+    // Room for the name: the chord of the slice, or the ring itself at its sides.
+    val room = if (count <= 2) 100f else min(92f, 2 * middle * sin(PI.toFloat() / count) * .84f)
+    when {
+        name == null -> symbol(look.slice.icon, x, y, icon, look.ink, t.font)
+        look.slice.icon.isEmpty() -> text(name, x, y, text + 1, t.font, t.weight, argb(look.ink), max = room, least = 10f)
+        else -> {
+            symbol(look.slice.icon, x, y - text / 2 - 1, icon, look.ink, t.font)
+            text(name, x, y + icon / 2 + 2, text, t.font, t.weight, argb(look.ink), max = room, least = 10f)
+        }
+    }
+    canvas.restoreToCount(save)
+}
+
+/** The centre, where the stick rests, with a pointer to the selection. */
+private fun Pen.hub(menu: RadialMenu, highlighted: Int?, chosen: SliceLook?, folder: String?, t: Tokens, dark: Boolean) {
+    // The card or the ink of the theme, whichever stands out.
+    val (back, ink) = if (dark) t.card to t.ink else t.ink to t.card
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    if (chosen != null && highlighted != null) {
+        val save = canvas.save()
+        canvas.rotate(highlighted * 360f / menu.slices.size)
+        p.color = argb(if (dark) chosen.colour else back)
+        canvas.drawPath(android.graphics.Path().apply { moveTo(-13f, -HUB + 4); lineTo(0f, -HUB - 12); lineTo(13f, -HUB + 4); close() }, p)
+        canvas.restoreToCount(save)
+    }
+    p.color = argb(back)
+    canvas.drawCircle(0f, 0f, HUB, p)
+    val name = menu.slices.getOrNull(highlighted ?: -1)?.label?.takeIf { it.isNotBlank() }
+    // A name that is missing or cut in its slice comes before the folder, which the trail names too.
+    val written = name?.takeIf { menu.slices.size > NAMED || it.length > 10 } ?: folder?.let { "‹ $it" }
+    if (written != null) {
+        val lines = twoLines(written)
+        lines.forEachIndexed { i, line -> text(line, 0f, (i - (lines.size - 1) / 2f) * 19, if (lines.size == 1) 18f else 16f, t.font, t.titleWeight.coerceAtMost(900), argb(ink), max = 88f, least = 11f) }
+    } else if (chosen != null) symbol(chosen.slice.icon, 0f, 0f, 46f, ink, t.font)
 }

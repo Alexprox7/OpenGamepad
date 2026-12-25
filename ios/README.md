@@ -19,7 +19,7 @@ USB, macros.
 
 ## Install (sideload)
 
-Releases include an **unsigned** `OpenGamepad-<version>.ipa`. Install it with
+Releases include an **unsigned** `OpenGamepad.ipa`. Install it with
 [SideStore](https://sidestore.io) or [AltStore](https://altstore.io), which sign it with your Apple ID;
 with a free account the app has to be refreshed every 7 days.
 

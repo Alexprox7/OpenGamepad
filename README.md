@@ -11,6 +11,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.apk"><img src="docs/images/get-android.svg" height="54" alt="Download the Android app"></a>
+  <a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-windows.exe"><img src="docs/images/get-windows.svg" height="54" alt="Download the Windows companion"></a>
+  <a href="https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-x64.tar.gz"><img src="docs/images/get-linux.svg" height="54" alt="Download the Linux companion"></a>
+</p>
+
+<p align="center">
   <a href="#download"><b>Download</b></a> ·
   <a href="#help-test-it-on-google-play"><b>Test it on Google Play</b></a> ·
   <a href="#support-the-project">Support</a> ·
@@ -63,6 +69,15 @@ Bluetooth depends on the phone: a few makers turn this feature off.
 
 ## Features
 
+**New in 1.6.0**
+
+- **A new radial wheel**, in full colour and in the style of the theme, with 106 drawn symbols in two styles, *Solid* and
+  *Pixel*, both free.
+- **A new companion for Windows**, in the *Poster* look: a QR code to frame, the phones that are playing, and nothing to install
+  but the driver, which it helps you get.
+- **The companion is easier to find**: the app shows its address when you connect to a PC, and sends it where you need it.
+- **Nub plays a note at every step** of the first guide.
+
 **New in 1.5.0**
 
 - **A home that starts from where you play.** Pick PC, Switch, TV or another device, choose the connection and
@@ -99,22 +114,24 @@ Bluetooth depends on the phone: a few makers turn this feature off.
 > The app and the companions are available in English, Italian, Chinese and Japanese. Corrections
 > from native speakers and new languages are welcome – see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Get the latest builds from the [Releases](../../releases) page:
+These links always give the latest version. The companion also has a [page of its own](https://alexprox7.github.io/opengamepad/pc), easy to open on the PC;
+older versions are in the [Releases](../../releases):
 
-- `OpenGamepad-<version>.apk` – the Android app (Android 9 or later).
-- `OpenGamepadCompanion-<version>.exe` – the Windows companion (Windows 10/11).
-- `OpenGamepadCompanion-<version>-linux-x64.tar.gz` / `-linux-arm64.tar.gz` – the Linux companion.
-- `OpenGamepad-Switch-<version>.zip` – the sysmodule for a Switch running Atmosphère.
-- `OpenGamepad-<version>.ipa` – unsigned iOS/iPadOS app (16+) to sideload with SideStore or AltStore:
+- [`OpenGamepad.apk`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.apk) – the Android app (Android 9 or later).
+- [`OpenGamepadCompanion-windows.exe`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-windows.exe) – the Windows companion (Windows 10/11).
+- [`OpenGamepadCompanion-linux-x64.tar.gz`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-x64.tar.gz) / [`-linux-arm64.tar.gz`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-arm64.tar.gz) – the Linux companion.
+- [`OpenGamepad-Switch.zip`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad-Switch.zip) – the sysmodule for a Switch running Atmosphère.
+- [`OpenGamepad.ipa`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.ipa) – unsigned iOS/iPadOS app (16+) to sideload with SideStore or AltStore:
   Wi‑Fi to companions and the Switch, touch controls and physical controllers ([ios/README.md](ios/README.md)).
 
 ## Getting started
 
 ### Windows (Wi‑Fi and USB)
 
-1. Install the [ViGEmBus driver](https://github.com/nefarius/ViGEmBus/releases) and the
-   [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
-2. Run `OpenGamepadCompanion.exe`. Allow it on private networks when Windows Firewall asks.
+1. Run `OpenGamepadCompanion-windows.exe`. It is not signed, so Windows may show a warning: *More info → Run anyway*.
+   Allow it on private networks when Windows Firewall asks.
+2. If the [ViGEmBus driver](https://github.com/nefarius/ViGEmBus/releases/latest) is missing, the companion takes you to its
+   download and goes on by itself once it is installed. Nothing else is needed.
 3. In the app choose *PC*.
    **Wi‑Fi:** tap *Play*, then *Search the network*, or *QR code* to frame the one shown by the companion
    (or type `IP:47800`).
@@ -139,7 +156,7 @@ Games see a wired Xbox 360 controller (same identity as the kernel `xpad` driver
 
 ### Nintendo Switch (Atmosphère)
 
-1. Copy the `atmosphere` folder from `OpenGamepad-Switch-<version>.zip` to the root of the SD card,
+1. Copy the `atmosphere` folder from `OpenGamepad-Switch.zip` to the root of the SD card,
    then start *OpenGamepad* from ovl-sysmodules in the Tesla menu (it does not start at boot until
    you enable that there).
 2. Connect the Switch to the same Wi‑Fi as the phone. In the app choose *Switch* and *Wi‑Fi*,
@@ -204,6 +221,10 @@ try first.
 1. In the app choose the device and *Bluetooth*, tap *Play* and make the phone visible.
 2. On the PC, Mac, phone or TV add a Bluetooth device and pick the phone.
 3. Next time the phone reconnects by itself when the app starts.
+
+Each system numbers the buttons in its own way: with a computer the app uses the order of Windows, macOS and browsers.
+If the PC runs Linux turn on *The PC runs Linux* in the Bluetooth screen of the app. Over Bluetooth Windows sees a
+generic gamepad, not an Xbox one: games that only accept Xbox controllers need the companion, or Steam Input.
 
 On Android and Google TV the gamepad and keyboard work out of the box. On macOS the gamepad is
 seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts
@@ -283,6 +304,8 @@ tools/            Helper scripts
   `/dev/uhid` virtual controller follows scrcpy.
 - Fonts: Archivo, DSEG, M PLUS Rounded 1c, Roboto Flex and Saira Semi Condensed (SIL OFL), with their licenses in
   [android/licenses/fonts](android/licenses/fonts).
+- Icons of the wheels: [Phosphor Icons](https://phosphoricons.com) and [Pixelarticons](https://pixelarticons.com) (MIT), with
+  their licenses in [android/licenses/icons](android/licenses/icons); a few were drawn for OpenGamepad.
 - [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) (Apache‑2.0) – QR scanner.
 - [QRCoder](https://github.com/codebude/QRCoder) (MIT) – QR code in the companion.
 - [emuiibo](https://github.com/XorTroll/emuiibo) (used through its IPC service, not bundled) –

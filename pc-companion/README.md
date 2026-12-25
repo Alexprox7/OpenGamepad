@@ -15,12 +15,13 @@ A new OS needs an `IPlatform` that creates an `IVirtualPad` and an `IKeyboardOut
 
 ## Windows
 
-Requirements: Windows 10/11, .NET 8 Desktop Runtime, [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases);
+Requirements: Windows 10/11 and [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases/latest). Without the driver the companion
+opens a window that links to it and goes on once it is installed. .NET is inside the file;
 for USB, Android platform-tools (`adb.exe` in `PATH`, in `C:\platform-tools` or next to the exe).
 
 ```bash
 cd Windows
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../publish/win-x64
+dotnet publish -c Release -r win-x64 -o ../publish/win-x64
 ```
 
 If another program that ships its own `adb` is open, the two ADB servers may disturb each other. Close the
@@ -44,7 +45,7 @@ games are forwarded to the phone.
 
 ## Use
 
-- **Wi‑Fi**: phone and host on the same network; in the app use *Cerca*, scan the QR code or type
+- **Wi‑Fi**: phone and host on the same network; in the app choose *PC* and *Wi‑Fi*, then *Search the network*, *QR code* or type
   `IP:47800`. Firewall: TCP 47800, UDP 47800 (states) and 47801 (discovery).
 - **USB**: enable USB debugging and plug the phone in; the companion keeps
-  `adb reverse tcp:47800 tcp:47800` in place by itself. In the app tap *Connetti via USB*.
+  `adb reverse tcp:47800 tcp:47800` in place by itself. In the app choose *PC* and *USB*, then tap *Play*.

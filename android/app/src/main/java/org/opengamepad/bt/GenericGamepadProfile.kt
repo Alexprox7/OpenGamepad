@@ -22,6 +22,9 @@ class GenericGamepadProfile : HidProfile {
     @Volatile private var link: HidLink? = null
     @Volatile private var lastReport: ByteArray? = null
 
+    /** Order of the buttons: the one computers expect, or the Android and Linux one. */
+    @Volatile var standardOrder = false
+
     override fun attach(link: HidLink) {
         this.link = link
         lastReport = null
@@ -33,7 +36,7 @@ class GenericGamepadProfile : HidProfile {
 
     override fun onState(state: ControllerState) {
         val link = link ?: return
-        val report = HidDescriptor.gamepadReport(state)
+        val report = HidDescriptor.gamepadReport(state, standardOrder)
         if (report.contentEquals(lastReport)) return
         lastReport = report
         link.send(HidDescriptor.GAMEPAD_REPORT_ID, report)
@@ -45,7 +48,7 @@ class GenericGamepadProfile : HidProfile {
 
     override fun onGetReport(reportId: Int): ByteArray = when (reportId) {
         HidDescriptor.KEYBOARD_REPORT_ID -> HidDescriptor.keyboardReport(0, emptyList())
-        else -> lastReport ?: HidDescriptor.gamepadReport(ControllerState.NEUTRAL)
+        else -> lastReport ?: HidDescriptor.gamepadReport(ControllerState.NEUTRAL, standardOrder)
     }
 
     companion object {

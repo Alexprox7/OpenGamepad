@@ -9,15 +9,22 @@
     <AssemblyName>OpenGamepadCompanion</AssemblyName>
     <RootNamespace>OpenGamepad.Companion</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.3.0</Version>
+    <Version>1.6.0</Version>
     <Product>OpenGamepad Companion</Product>
     <Description>Turns the OpenGamepad Android app into a virtual Xbox 360 controller.</Description>
     <Copyright>OpenGamepad contributors · AGPL-3.0-or-later</Copyright>
     <ApplicationIcon>app.ico</ApplicationIcon>
+    <!-- One file with .NET inside: nothing to install but the driver. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Core\**\*.cs" />
+    <!-- Two weights of Archivo (SIL OFL, licence in android/licenses/fonts), Latin only. -->
+    <EmbeddedResource Include="fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -29,6 +29,7 @@ import org.opengamepad.macro.RadialMenu
 import org.opengamepad.macro.RadialMode
 import org.opengamepad.protocol.ControllerState
 import org.opengamepad.ui.RadialWheel
+import org.opengamepad.ui.home.Chip
 import org.opengamepad.ui.home.FullPage
 import org.opengamepad.ui.home.GoRow
 import org.opengamepad.ui.home.Heading
@@ -38,6 +39,8 @@ import org.opengamepad.ui.home.Note
 import org.opengamepad.ui.home.Rows
 import org.opengamepad.ui.home.Txt
 import org.opengamepad.ui.look.Glyphs
+import org.opengamepad.ui.look.IconStyle
+import org.opengamepad.ui.look.iconStyle
 import org.opengamepad.ui.look.tokens
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.semantics.Role
@@ -59,6 +62,7 @@ fun MacroHomeScreen(
     onAdvanced: () -> Unit,
     onClose: () -> Unit,
     dynamicRadials: Set<String> = emptySet(),
+    onIconStyle: (IconStyle) -> Unit = {},
 ) {
     // Screens opened on top of the list; a sub-wheel is edited on top of its parent.
     var stack by remember { mutableStateOf(listOf<Editing>()) }
@@ -136,7 +140,7 @@ fun MacroHomeScreen(
             val opener = config.macros.firstOrNull { it.radial == menu.id }
             val parent = config.radials.values.firstOrNull { r -> r.slices.any { it.submenu == menu.id } }
             Entry({ stack = listOf(Editing.Radial(menu.id)) }) {
-                RadialWheel(menu, null, Modifier.size(88.dp), scale = 0.33f)
+                RadialWheel(menu, null, Modifier.size(88.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Txt(menu.id, 17f)
                     Txt(str(R.string.wheel_info, menu.slices.size, str(if (menu.mode == RadialMode.STICKY) R.string.mode_sticky else R.string.mode_hold)), 14f, weight = 500, font = t.noteFont)
@@ -146,6 +150,11 @@ fun MacroHomeScreen(
             }
         } }.toTypedArray())
         LineButton(str(R.string.new_wheel), Modifier.padding(top = 10.dp).fillMaxWidth()) { stack = listOf(Editing.Radial(null)) }
+
+        Section(str(R.string.icon_style), str(R.string.icon_style_sub))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconStyle.entries.forEach { Chip(str(it.title), it == iconStyle, icon = "🗡️", style = it) { onIconStyle(it) } }
+        }
 
         Section(str(R.string.combo_window), str(R.string.combo_window_sub))
         val times = listOf(0L, 30L, 50L, 80L, 120L)

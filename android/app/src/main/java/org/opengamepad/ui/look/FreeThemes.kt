@@ -15,7 +15,7 @@ object FreeThemes {
             val hard = "0 0 0 3px #111,6px 6px 0 3px #111"
             Tokens(
                 bg = v["main"], card = "#ffffff", ink = "#111111", on = on, onInk = "#111111", radius = 0f, font = Fonts.archivo, titleSize = 44f, titleWeight = 900, weight = 800,
-                cardShadow = hard, shadowRoom = 9f,
+                cardShadow = hard, sliceEdge = "0 0 0 3px #111", sliceShadow = "6px 6px 0 3px #111", shadowRoom = 9f,
                 nav = Look(bg = "#ffffff", sh = "inset 0 3px 0 #111"), navOn = Look(bg = "#111111", ink = "#ffffff"),
                 go = Look(bg = on, ink = "#111111", sh = hard), goDown = Look(bg = on, ink = "#111111", sh = "0 0 0 3px #111", dx = 6f, dy = 6f),
                 chip = Look(bg = "#ffffff", ink = "#111111", sh = "0 0 0 3px #111"), chipOn = Look(bg = "#111111", ink = "#ffffff", sh = "0 0 0 3px #111"),
@@ -25,7 +25,7 @@ object FreeThemes {
             val wood = "linear-gradient(#46322b,#2c1e1a)"
             Tokens(
                 bg = wood, card = "#46322b", ink = "#f1e8d8", on = "#e3aa2f", onInk = "#2a1c17", radius = 12f, font = Fonts.saira,
-                cardShadow = "inset 0 1px 0 #ffffff1c",
+                cardShadow = "inset 0 1px 0 #ffffff1c", sliceShadow = "0 5px 0 #a5977f",
                 nav = Look(sh = "inset 0 2px 0 #1d1311"), navOn = Look(ink = "#e3aa2f"),
                 go = Look(bg = "#e3aa2f", ink = "#2a1c17", form = round(12f), sh = "0 6px 0 #96690b,inset 0 2px 0 #ffe09a"),
                 goDown = Look(bg = "#e3aa2f", ink = "#2a1c17", form = round(12f), sh = "0 1px 0 #96690b", dy = 5f),

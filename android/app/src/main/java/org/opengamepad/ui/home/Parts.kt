@@ -66,9 +66,12 @@ import androidx.compose.ui.unit.sp
 import org.opengamepad.R
 import org.opengamepad.str
 import org.opengamepad.ui.look.Glyphs
+import org.opengamepad.ui.look.IconStyle
 import org.opengamepad.ui.look.Look
 import org.opengamepad.ui.look.Svg
+import org.opengamepad.ui.look.SymbolIcon
 import org.opengamepad.ui.look.color
+import org.opengamepad.ui.look.iconStyle
 import org.opengamepad.ui.look.box
 import org.opengamepad.ui.look.look
 import org.opengamepad.ui.look.tokens
@@ -204,14 +207,19 @@ fun Link(text: String, modifier: Modifier = Modifier, color: Color = tokens.ink.
 
 /** One choice of a group. */
 @Composable
-fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, size: Float = 15f, height: Float = 46f, role: Role = Role.RadioButton, onClick: () -> Unit) {
+fun Chip(text: String, selected: Boolean, modifier: Modifier = Modifier, size: Float = 15f, height: Float = 46f, role: Role = Role.RadioButton, icon: String = "", style: IconStyle = iconStyle, onClick: () -> Unit) {
     val t = tokens
     val look = if (selected) t.chipOn else t.chip
     Box(
         modifier.heightIn(min = height.dp).box(look)
             .selectable(selected, role = role, onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Txt(text, size, color = look.ink.color, align = TextAlign.Center, lines = 2, line = 1.1f) }
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            if (icon.isNotEmpty()) SymbolIcon(icon, 21f, look.ink, style)
+            if (text.isNotEmpty()) Txt(text, size, color = look.ink.color, align = TextAlign.Center, lines = 2, line = 1.1f)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

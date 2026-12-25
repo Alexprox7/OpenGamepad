@@ -94,7 +94,7 @@
     <string name="duration_ms">長さ ms</string>
     <string name="stick_left">左スティック</string>
     <string name="stick_right">右スティック</string>
-    <string name="icon_or_text">またはアイコン／文字を入力</string>
+    <string name="icon_or_text">または短い文字を入力</string>
     <string name="hold_now">すぐ</string>
     <string name="edit_macro">マクロを編集</string>
     <string name="save">保存</string>
@@ -158,7 +158,7 @@
     <string name="bg_color">背景色</string>
     <string name="when_chosen">選んだとき</string>
     <string name="runs_actions">アクションを実行</string>
-    <string name="opens_sub">📁 サブホイールを開く</string>
+    <string name="opens_sub">サブホイールを開く</string>
     <string name="wheel_to_open">開くホイール</string>
     <string name="new_sub">+ 新しいサブホイール</string>
     <string name="edit_target">「%1$s」を編集 ›</string>
@@ -320,11 +320,17 @@
     <string name="bad_address">アドレスが正しくありません。例: 192.168.1.50</string>
     <string name="need_shizuku">先に Shizuku を起動してください。ないと Switch がスマホを拒否します。</string>
     <string name="pc_wifi_note">PC（Windows / Linux）で OpenGamepad コンパニオンを開いておいてください。</string>
+    <string name="get_companion">PC にコンパニオンがない場合</string>
+    <string name="get_companion_note">無料です。PC でこのアドレスを開いてください：</string>
+    <string name="send_link">リンクを送る</string>
+    <string name="open_here">ここで開く</string>
     <string name="switch_wifi_note">Atmosphère を導入し、OpenGamepad sysmodule を起動した本体が必要です。</string>
     <string name="usb_page">スマホの USB デバッグをオンにし、PC でコンパニオンを開いてケーブルをつないでください。あとはコンパニオンが行います。最も速い接続です。</string>
     <string name="pair_new">新しいデバイスとペアリング</string>
     <string name="bt_nothing">相手側に何もインストールする必要はありません。</string>
     <string name="bt_repair">以前に別のゲームパッドやキーボードのアプリでペアリングした場合は、相手側でスマホを削除してからもう一度ペアリングしてください。そのままではボタンで文字が入力されることがあります。</string>
+    <string name="linux_pc">PC は Linux</string>
+    <string name="linux_pc_note">Windows と Mac ではオフのままにしてください。ボタンの番号はシステムごとに異なります。</string>
     <string name="tv_bt_note">テレビに何もインストールする必要はありません。Fire TV はスマホが見えないことが多いため、Wi‑Fi を使ってください。</string>
     <string name="switch_bt_note">改造していない Switch 向け: スマホが Pro コントローラーとして表示されます。試験的な機能で、対応するスマホは限られます。</string>
     <string name="switch_bt_help">Switch で「コントローラー」→「持ちかた/順番を変える」を開き、「接続」をタップしてください。対応していない場合はここに表示されます。Atmosphère があるなら、より安定した Wi‑Fi を使ってください。</string>
@@ -358,11 +364,11 @@
     <string name="guide_again">ガイドをもう一度見る</string>
     <string name="guide_again_note">接続までの 3 ステップ</string>
     <string name="how_pc_wifi">ワイヤレス、コンパニオンを使用</string>
-    <string name="how_pc_wifi_1">PC（Windows / Linux）で GitHub の OpenGamepad ページからコンパニオンをダウンロードして開きます。</string>
+    <string name="how_pc_wifi_1">PC（Windows / Linux）でコンパニオンをダウンロードして開きます。</string>
     <string name="how_pc_wifi_2">スマホと PC を同じネットワークに接続します。</string>
     <string name="how_pc_wifi_3">「接続」をタップしてネットワークを検索するか、コンパニオンの QR コードを読み取ります。</string>
     <string name="how_pc_usb">ケーブルとコンパニオンを使用</string>
-    <string name="how_pc_usb_1">PC でコンパニオンを開きます。</string>
+    <string name="how_pc_usb_1">PC でコンパニオンをダウンロードして開きます。</string>
     <string name="how_pc_usb_2">スマホの USB デバッグをオンにしてケーブルをつなぎます。</string>
     <string name="how_pc_usb_3">「接続」をタップします。</string>
     <string name="how_pc_bt">PC に何もインストールしません</string>
@@ -559,4 +565,14 @@
     <string name="picker_next">次のテーマ</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
+    <string name="icon_style">アイコンのスタイル</string>
+    <string name="icon_style_sub">ホイールとマクロボタンに、どのテーマでも適用</string>
+    <string name="icons_fill">塗りつぶし</string>
+    <string name="icons_pixel">ピクセル</string>
+    <string name="sym_fight">戦闘</string>
+    <string name="sym_items">アイテム</string>
+    <string name="sym_move">移動</string>
+    <string name="sym_world">ワールド</string>
+    <string name="sym_controls">操作</string>
+    <string name="sym_numbers">数字</string>
 </resources>

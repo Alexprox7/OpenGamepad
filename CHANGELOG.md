@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.6.0 – 2026-12-25
+
+### Companions
+- **Windows: new window and icon**, in the *Poster* look, with the QR code, the phones that are playing and the technical
+  log behind a button.
+- **Windows: .NET is included**, so there is no runtime to install. The file grows from 0.7 to 72 MB.
+- **Windows: when the ViGEmBus driver is missing** a button opens its official download, and the companion starts by
+  itself once it is installed. Before, it showed an address that could not be clicked, and closed.
+- Windows and Linux: texts name the buttons the app has today, and the version shown is the real one.
+
+### Android app
+- **New radial wheel**: every slice in full colour, with the corners, edges and shadow of the theme, and drawn icons
+  instead of emoji. The chosen slice swaps its colours and moves out; above eight slices the names are in the centre.
+- **106 symbols instead of 48**, in six groups, with all the digits from 0 to 9. They come in two free styles, *Solid* and
+  *Pixel*, to choose in *Macros and wheels*; macro buttons and the amiibo wheel use them too.
+- Wheels made before keep their icons, and their dark colours become the matching bright ones. The file does not change.
+- **Bluetooth on Windows and Mac: the buttons now have the right numbers** (#6). They were sent in the Android order,
+  so a PC read X as another button, Y as LB, LB as LT and so on; the d-pad now counts as buttons too. No need to pair
+  again, except for the Guide button. With a Linux PC turn on *The PC runs Linux* in the Bluetooth screen.
+- **Where to get the companion**: its address, *Send the link* and *Open here* in the guide and in the PC connection
+  screens, first of all when the network search finds nothing.
+- **Notes in the first guide**: each step plays a higher one, and the last resolves when the phone is connected.
+  Silent mode is respected.
+
+### Downloads
+- [A page for the companion](https://alexprox7.github.io/opengamepad/pc) that puts your system first, and buttons
+  at the top of the README. File names no longer carry the version, so these links always give the latest one.
+
 ## 1.5.0 – 2026-12-25
 
 ### Android app

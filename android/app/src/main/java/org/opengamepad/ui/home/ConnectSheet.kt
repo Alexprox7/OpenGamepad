@@ -1,5 +1,6 @@
 package org.opengamepad.ui.home
 
+import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -32,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -72,7 +75,10 @@ fun BoxScope.ConnectSheet(m: HomeModel, host: Host) {
         val busy = m.busy
         val go = { m.connect(if (remember) tvName else null) }
         when {
-            m.way == Way.USB -> Note(str(R.string.usb_page))
+            m.way == Way.USB -> {
+                Note(str(R.string.usb_page))
+                GetCompanion()
+            }
             m.way == Way.BLUETOOTH -> BluetoothPart(m, host)
             m.device == Device.TV -> TvPart(m, tvName, { tvName = it }, remember, { remember = it }, go)
             else -> NetworkPart(m, host, go)
@@ -110,7 +116,11 @@ private fun NetworkPart(m: HomeModel, host: Host, go: () -> Unit) {
         if (m.device == Device.PC) LineButton(str(R.string.qr_code), Modifier.weight(1f), onClick = host::scan)
     }
     m.found?.let { list ->
-        if (list.isEmpty()) Problem(str(R.string.none_found))
+        if (list.isEmpty()) {
+            Problem(str(R.string.none_found))
+            // Most of the time the PC has nothing to answer with.
+            if (m.device == Device.PC) GetCompanion()
+        }
         else Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             list.forEach { h ->
                 val address = "${h.host}:${h.port}"
@@ -121,6 +131,28 @@ private fun NetworkPart(m: HomeModel, host: Host, go: () -> Unit) {
     Field(str(R.string.type_address), at?.address.orEmpty(), { text -> m.setPlace(m.found?.firstOrNull { "${it.host}:${it.port}" == text }?.name.orEmpty(), text.trim()) }, onDone = go)
     m.problem?.let { Problem(it) }
     Note(str(if (m.device == Device.PC) R.string.pc_wifi_note else R.string.switch_wifi_note))
+    if (m.device == Device.PC && m.found?.isEmpty() != true) GetCompanion()
+}
+
+private const val COMPANION = "alexprox7.github.io/opengamepad/pc"
+
+/** Where to get the companion. It is needed on the PC, so the address can be typed there or sent. */
+@Composable
+internal fun GetCompanion() {
+    val context = LocalContext.current
+    val uri = LocalUriHandler.current
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Txt(str(R.string.get_companion), 17f, weight = 800)
+        Txt(str(R.string.get_companion_note), 14.5f, weight = 500, font = tokens.noteFont)
+        Txt(COMPANION, 15.5f, weight = 800)
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LineButton(str(R.string.send_link), Modifier.weight(1f)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://$COMPANION")
+                context.startActivity(Intent.createChooser(send, null))
+            }
+            LineButton(str(R.string.open_here), Modifier.weight(1f)) { runCatching { uri.openUri("https://$COMPANION") } }
+        }
+    }
 }
 
 @Composable
@@ -176,6 +208,7 @@ private fun BluetoothPart(m: HomeModel, host: Host) {
         }
     }
     Note(str(when (m.device) { Device.SWITCH -> R.string.switch_bt_help; Device.TV -> R.string.tv_bt_note; else -> R.string.bt_nothing }))
+    if (m.device == Device.PC) Rows(Modifier.padding(top = 6.dp), { SwitchRow(str(R.string.linux_pc), str(R.string.linux_pc_note), m.linuxPc) { m.linuxPc = it } })
     // A host keeps the keys it learnt at the first pairing: buttons read as letters are typed for real.
     if (m.device != Device.SWITCH) Note(str(R.string.bt_repair))
 }

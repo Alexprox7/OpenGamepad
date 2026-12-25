@@ -30,6 +30,7 @@ import org.opengamepad.macro.PadTarget
 import org.opengamepad.macro.macroFor
 import org.opengamepad.macro.sliceFor
 import org.opengamepad.str
+import org.opengamepad.ui.look.SymbolIcon
 
 /** An on-screen button that runs a macro or a wheel slice ([PadTarget]); [id] keys its position. */
 data class MacroPad(val id: String, val target: String)
@@ -185,7 +186,7 @@ fun MacroPickerDialog(config: MacroConfig, onPick: (String) -> Unit, onDismiss: 
                     Text(wheel.id, color = Muted, fontSize = 12.sp)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         wheel.slices.filter { !it.isFolder }.forEach { slice ->
-                            AssistChip(onClick = { onPick(PadTarget.slice(wheel.id, slice.label)) }, label = { Text("${slice.icon} ${slice.label}") })
+                            AssistChip(onClick = { onPick(PadTarget.slice(wheel.id, slice.label)) }, label = { Text(slice.label) }, leadingIcon = { SymbolIcon(slice.icon, 20f) })
                         }
                     }
                 }

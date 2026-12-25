@@ -53,6 +53,18 @@ class BluetoothGamepad(private val context: Context) {
             if (wasOn) start()
         }
 
+    /** A host only says it is a computer: with Linux it wants the buttons the way Android does. */
+    var linuxPc = false
+        set(value) {
+            field = value
+            orderButtons()
+        }
+
+    private fun orderButtons() {
+        val computer = host?.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER
+        (profile as? GenericGamepadProfile)?.standardOrder = computer && !linuxPc
+    }
+
     private val _state = MutableStateFlow<State>(State.Off)
     val state: StateFlow<State> = _state
 
@@ -107,6 +119,7 @@ class BluetoothGamepad(private val context: Context) {
                 BluetoothProfile.STATE_CONNECTING -> _state.value = State.Connecting(name)
                 BluetoothProfile.STATE_CONNECTED -> {
                     host = device
+                    orderButtons()
                     profile.attach { id, data -> hid?.sendReport(device, id, data) ?: false }
                     _state.value = State.Connected(name)
                 }
