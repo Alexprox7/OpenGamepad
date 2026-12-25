@@ -35,11 +35,15 @@
 OpenGamepad sta per arrivare su Google Play. Prima della pubblicazione Google chiede che almeno 12 persone tengano
 la versione di prova per 14 giorni di fila. Se hai un telefono Android puoi essere una di loro:
 
-1. Scrivi a [alex.dimauro.work@gmail.com](mailto:alex.dimauro.work@gmail.com?subject=Prova%20di%20OpenGamepad)
-   dall'account Google che usi nel Play Store di quel telefono. L'indirizzo serve solo per aggiungerti alla
-   prova: non scriverlo in una issue.
-2. Quando Google avrà approvato la prima versione riceverai un link. Aprilo, tocca *Diventa un tester* e installa l'app.
-3. Giocaci, resta nella prova per almeno 14 giorni e dimmi che cosa non funziona.
+1. Iscriviti al [gruppo dei tester](https://groups.google.com/g/opengamepad-testers) con l'account Google che usi nel Play Store di
+   quel telefono. Serve solo per entrare nella prova: i membri non si vedono e non si scrivono tra
+   loro, e il tuo indirizzo lo vedo solo io.
+2. Apri la [pagina della prova](https://play.google.com/apps/testing/org.opengamepad) con lo stesso account, tocca *Diventa un tester*
+   e installa l'app. Se la pagina dice che l'app non è disponibile, Google sta ancora abilitando il gruppo e può
+   metterci qualche giorno: riprova più tardi.
+3. Giocaci, resta nella prova per almeno 14 giorni e dimmi che cosa non funziona: qui nelle
+   [issue](https://github.com/Alexprox7/OpenGamepad/issues), oppure a
+   [alex.dimauro.work@gmail.com](mailto:alex.dimauro.work@gmail.com?subject=Prova%20di%20OpenGamepad).
 
 Usi già la versione di GitHub? Le due non si installano una sopra l'altra. Prima salva macro e layout
 (*Opzioni → Layout e macro → Salva in un file*), poi disinstalla, installa la versione di Play e apri il file lì.

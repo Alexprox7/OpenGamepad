@@ -35,11 +35,15 @@
 OpenGamepad is on its way to Google Play. Before it can be published, Google wants at least 12 people to keep
 the test version for 14 days in a row. If you have an Android phone, you can be one of them:
 
-1. Write to [alex.dimauro.work@gmail.com](mailto:alex.dimauro.work@gmail.com?subject=OpenGamepad%20test) from the
-   Google account you use in the Play Store on that phone. The address is only used to add you to the test:
-   please do not post it in an issue.
-2. You get a link once Google has approved the first version. Open it, tap *Become a tester* and install the app.
-3. Play with it, stay in the test for at least 14 days, and tell me what does not work.
+1. Join the [testers group](https://groups.google.com/g/opengamepad-testers) with the Google account you use in the Play Store on
+   that phone. It only gives access to the test: members cannot see each other or write to
+   each other, and only I can see your address.
+2. Open the [test page](https://play.google.com/apps/testing/org.opengamepad) with the same account, tap *Become a tester* and
+   install the app. If the page says the app is not available, Google is still enabling the group, which can take a few
+   days: try again later.
+3. Play with it, stay in the test for at least 14 days, and tell me what does not work: here in the
+   [issues](https://github.com/Alexprox7/OpenGamepad/issues), or at
+   [alex.dimauro.work@gmail.com](mailto:alex.dimauro.work@gmail.com?subject=OpenGamepad%20test).
 
 Already using the version from GitHub? The two cannot be installed one over the other. Save your macros and
 layouts first (*Options → Layouts and macros → Save to a file*), uninstall, install the Play version and open the file there.
