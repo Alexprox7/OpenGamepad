@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0 – 2026-12-26
+
+### Android app
+- **Gradual triggers**, an option in *Controller → Controls*, off at first. LT and RT are still full the moment you touch
+  them, so shooting does not change; slide the finger down to ease them and up to give more, for throttle and brake in
+  driving games. The button fills up, and a bar above it shows how far it is pressed.
+- **Finger travel**: *Short*, *Medium* or *Long*, shown once gradual triggers are on.
+- **Tap at the ends**: a light vibration when a trigger reaches 0 or 100, never while the game vibrates. It starts on only
+  if the phone's own touch vibration is on.
+- They work over USB, Wi‑Fi and Bluetooth. Over Bluetooth, Windows games that read controllers through DirectInput see LT
+  and RT only as buttons, pressed above half: for those use the companion. On a Switch ZL and ZR have no travel, so
+  they too are pressed above half.
+
+The companions, the Switch module and the iOS app are the same as in 1.6.0.
+
 ## 1.6.0 – 2026-12-25
 
 ### Companions

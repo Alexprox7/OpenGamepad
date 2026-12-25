@@ -69,6 +69,11 @@ Bluetooth depends on the phone: a few makers turn this feature off.
 
 ## Features
 
+**New in 1.7.0**
+
+- **Gradual triggers**, if you turn them on: LT and RT are full at the touch and ease as the finger slides down, with a
+  short, medium or long travel and a light tap at both ends.
+
 **New in 1.6.0**
 
 - **A new radial wheel**, in full colour and in the style of the theme, with 106 drawn symbols in two styles, *Solid* and

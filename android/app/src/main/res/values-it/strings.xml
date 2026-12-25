@@ -421,6 +421,14 @@
     <string name="opt_wheel">A B X Y in un tasto solo</string>
     <string name="opt_wheel_note">Il pollice scorre da uno all’altro</string>
     <string name="opt_floating_note">Compare sotto il dito</string>
+    <string name="opt_gradual">Grilletti graduali</string>
+    <string name="opt_gradual_note">Scorri in basso sul grilletto per alleggerirlo</string>
+    <string name="opt_travel">Corsa del dito</string>
+    <string name="travel_short">Corta</string>
+    <string name="travel_medium">Media</string>
+    <string name="travel_long">Lunga</string>
+    <string name="opt_trigger_tap">Vibrazione a fine corsa</string>
+    <string name="opt_trigger_tap_note">Un colpetto quando arrivi a 0 o a 100</string>
     <string name="opt_rumble">Vibrazione del gioco</string>
     <string name="extras">Extra</string>
     <string name="macros_count">Macro: %1$d, ruote: %2$d</string>

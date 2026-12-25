@@ -390,12 +390,19 @@ private fun SettingsSection(
             PadToggle(pad.faceWheel, R.string.pad_face_wheel, R.string.pad_face_wheel_note, pad.onFaceWheel),
             PadToggle(pad.floatingStick, R.string.pad_floating, R.string.pad_floating_note, pad.onFloatingStick),
             PadToggle(pad.floatingRight, R.string.pad_floating_right, R.string.pad_floating_right_note, pad.onFloatingRight),
-        )) {
+            PadToggle(pad.gradual, R.string.opt_gradual, R.string.opt_gradual_note, pad.onGradual),
+        ) + if (pad.gradual) listOf(PadToggle(pad.triggerTap, R.string.opt_trigger_tap, R.string.opt_trigger_tap_note, pad.onTriggerTap)) else emptyList()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange)
                 Text(str(label), color = LocalPalette.current.text, fontSize = 15.sp)
             }
             Text(str(note), color = Faint, fontSize = 12.sp)
+        }
+        if (pad.gradual) {
+            Text(str(R.string.opt_travel), color = LocalPalette.current.text, fontSize = 15.sp)
+            FlowRow(horizontalArrangement = chips) {
+                for (t in TriggerTravel.entries) FilterChip(selected = pad.travel == t, onClick = { pad.onTravel(t) }, label = { Text(str(t.title)) })
+            }
         }
         OutlinedButton(onClick = pad.onCustomize) { Text(str(R.string.pad_customize)) }
     }
@@ -469,6 +476,12 @@ class PadOptions(
     val onFloatingStick: (Boolean) -> Unit,
     val floatingRight: Boolean,
     val onFloatingRight: (Boolean) -> Unit,
+    val gradual: Boolean,
+    val onGradual: (Boolean) -> Unit,
+    val travel: TriggerTravel,
+    val onTravel: (TriggerTravel) -> Unit,
+    val triggerTap: Boolean,
+    val onTriggerTap: (Boolean) -> Unit,
     val onCustomize: () -> Unit,
 )
 

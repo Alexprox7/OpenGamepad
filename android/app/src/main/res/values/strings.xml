@@ -421,6 +421,14 @@
     <string name="opt_wheel">A B X Y in one button</string>
     <string name="opt_wheel_note">The thumb slides from one to the next</string>
     <string name="opt_floating_note">It appears under your finger</string>
+    <string name="opt_gradual">Gradual triggers</string>
+    <string name="opt_gradual_note">Slide down on a trigger to ease it</string>
+    <string name="opt_travel">Finger travel</string>
+    <string name="travel_short">Short</string>
+    <string name="travel_medium">Medium</string>
+    <string name="travel_long">Long</string>
+    <string name="opt_trigger_tap">Tap at the ends</string>
+    <string name="opt_trigger_tap_note">The phone taps when they reach 0 or 100</string>
     <string name="opt_rumble">Vibration from the game</string>
     <string name="extras">Extras</string>
     <string name="macros_count">Macros: %1$d, wheels: %2$d</string>

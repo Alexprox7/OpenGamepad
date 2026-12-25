@@ -169,6 +169,13 @@ fun SwitchRow(title: String, note: String? = null, checked: Boolean, onChange: (
     }
 }
 
+/** A few choices under their title, one of them on. */
+@Composable
+fun ChoiceRow(title: String, options: List<Pair<String, Boolean>>, onPick: (Int) -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp)) {
+    Txt(title, 16f, Modifier.padding(bottom = 8.dp))
+    Chips(options, onPick = onPick)
+}
+
 /** Button drawn by the theme; it changes shape while pressed. */
 @Composable
 fun BigButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, size: Float = 20f, height: Float = tokens.goHeight, onClick: () -> Unit) {

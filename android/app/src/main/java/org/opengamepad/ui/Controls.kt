@@ -56,13 +56,24 @@ private fun DrawScope.pad(faces: Faces, units: Float, block: Pen.() -> Unit) = d
     c.restoreToCount(save)
 }
 
-/** Momentary button: [onChange] receives true on press and false on release. */
+/**
+ * Momentary button: [onChange] receives true on press and false on release. With [onPull] it is a
+ * gradual trigger: pressed means full, then [onPull] receives 0..1 while the finger slides, and
+ * [onEnd] is called when the travel reaches one of its ends.
+ */
 @Composable
-fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled: Boolean, modifier: Modifier, name: String = label, onChange: (Boolean) -> Unit) {
+fun KeyControl(
+    skin: Skin, c: Control, label: String, nintendo: Boolean, enabled: Boolean, modifier: Modifier, name: String = label,
+    onPull: ((Float) -> Unit)? = null, travel: TriggerTravel = TriggerTravel.MEDIUM, onEnd: () -> Unit = {}, onChange: (Boolean) -> Unit,
+) {
     val view = LocalView.current
     val faces = Faces.of(LocalContext.current)
     val callback by rememberUpdatedState(onChange)
+    val pullTo by rememberUpdatedState(onPull)
+    val end by rememberUpdatedState(onEnd)
     var pressed by remember { mutableStateOf(false) }
+    /** How far a gradual trigger is pressed; null until the finger slides. */
+    var pulled by remember { mutableStateOf<Float?>(null) }
     Canvas(
         modifier
             .semantics {
@@ -70,21 +81,40 @@ fun KeyControl(skin: Skin, c: Control, label: String, nintendo: Boolean, enabled
                 role = Role.Button
                 if (enabled) onClick { callback(true); callback(false); true }
             }
-            .then(if (!enabled) Modifier else Modifier.pointerInput(Unit) {
+            .then(if (!enabled) Modifier else Modifier.pointerInput(onPull != null, travel) {
+                val pull = TriggerPull(travel.dp.dp.toPx(), 8.dp.toPx())
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    val down = awaitFirstDown(requireUnconsumed = false)
                     pressed = true
                     callback(true)
                     view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     try {
-                        waitForUpOrCancellation()
+                        if (pullTo == null) waitForUpOrCancellation() else {
+                            pull.down(down.position.y)
+                            // The finger may leave the button: only lifting it lets go.
+                            drag(down.id) {
+                                val ended = pull.move(it.position.y)
+                                if (pull.value < 1f || pulled != null) {
+                                    pulled = pull.value
+                                    pullTo?.invoke(pull.value)
+                                }
+                                if (ended) end()
+                            }
+                        }
                     } finally {
                         pressed = false
+                        pulled = null
                         callback(false)
                     }
                 }
             }),
-    ) { pad(faces, c.w) { key(skin, c.id, c.kind, label, pressed, c.w, c.h, nintendo) } }
+    ) {
+        pad(faces, c.w) {
+            val part = pulled
+            if (part == null) key(skin, c.id, c.kind, label, pressed, c.w, c.h, nintendo)
+            else pulledKey(skin, c.id, c.kind, label, part, c.w, c.h, nintendo)
+        }
+    }
 }
 
 /** Base and knob of a stick; only the knob's layer moves, the drawings are not repeated. */

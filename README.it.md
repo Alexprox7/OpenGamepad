@@ -69,6 +69,11 @@ Il Bluetooth dipende dal telefono: alcuni produttori disattivano questa funzione
 
 ## Funzioni
 
+**Novità della 1.7.0**
+
+- **Grilletti graduali**, se li attivi: LT e RT sono pieni al tocco e si alleggeriscono scorrendo il dito in basso, con
+  corsa corta, media o lunga e un colpetto a fine corsa.
+
 **Novità della 1.6.0**
 
 - **Una nuova ruota radiale**, a colore pieno e con lo stile del tema, con 106 simboli disegnati in due stili, *Piene* e

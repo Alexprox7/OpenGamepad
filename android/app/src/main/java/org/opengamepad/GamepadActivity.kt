@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -128,6 +129,11 @@ class GamepadActivity : ComponentActivity() {
     private var faceWheel by mutableStateOf(false)
     private var floatingStick by mutableStateOf(false)
     private var floatingRight by mutableStateOf(false)
+    private var gradualTriggers by mutableStateOf(false)
+    private var triggerTravel by mutableStateOf(org.opengamepad.ui.TriggerTravel.MEDIUM)
+    private var triggerTap by mutableStateOf(false)
+    /** The game's vibration lasts at most until then (elapsed time). */
+    private var rumbleUntil = 0L
     private lateinit var model: HomeModel
     /** The layout being edited, shown on the controller screen in its orientation. */
     private var editingPad by mutableStateOf<PadState?>(null)
@@ -267,6 +273,9 @@ class GamepadActivity : ComponentActivity() {
         faceWheel = prefs.faceWheel
         floatingStick = prefs.floatingStick
         floatingRight = prefs.floatingRight
+        gradualTriggers = prefs.gradualTriggers
+        triggerTravel = prefs.triggerTravel
+        triggerTap = prefs.triggerTap
         shizuku = ShizukuScreen(this)
         saver = ScreenSaver(this, lifecycleScope, shizuku, ::toast)
         saverMode = prefs.saverMode
@@ -550,6 +559,9 @@ class GamepadActivity : ComponentActivity() {
                         faceWheel, { faceWheel = it; prefs.faceWheel = it },
                         floatingStick, { floatingStick = it; prefs.floatingStick = it },
                         floatingRight, { floatingRight = it; prefs.floatingRight = it },
+                        gradualTriggers, { gradualTriggers = it; prefs.gradualTriggers = it },
+                        triggerTravel, { triggerTravel = it; prefs.triggerTravel = it },
+                        triggerTap, { triggerTap = it; prefs.triggerTap = it },
                         rumbleOn, ::rumble,
                         saverMode, { saverMode = it; prefs.saverMode = it },
                         language, ::changeLanguage,
@@ -568,7 +580,10 @@ class GamepadActivity : ComponentActivity() {
     private fun rumble(on: Boolean) {
         rumbleOn = on
         prefs.rumble = on
-        if (!on) vibrator()?.cancel()
+        if (!on) {
+            vibrator()?.cancel()
+            rumbleUntil = 0
+        }
     }
 
     /** The controller while playing. */
@@ -625,6 +640,9 @@ class GamepadActivity : ComponentActivity() {
                 faceWheel = faceWheel,
                 floatingLeft = floatingStick,
                 floatingRight = floatingRight,
+                gradualTriggers = gradualTriggers,
+                triggerTravel = triggerTravel,
+                onTriggerEnd = ::tapTrigger,
                 landscapePad = activePad(false),
                 portraitPad = activePad(true),
                 macroLook = { macroConfig.look(it) },
@@ -726,6 +744,12 @@ class GamepadActivity : ComponentActivity() {
                 onFloatingStick = { floatingStick = it; prefs.floatingStick = it },
                 floatingRight = floatingRight,
                 onFloatingRight = { floatingRight = it; prefs.floatingRight = it },
+                gradual = gradualTriggers,
+                onGradual = { gradualTriggers = it; prefs.gradualTriggers = it },
+                travel = triggerTravel,
+                onTravel = { triggerTravel = it; prefs.triggerTravel = it },
+                triggerTap = triggerTap,
+                onTriggerTap = { triggerTap = it; prefs.triggerTap = it },
                 onCustomize = { model.edit(orientation == ScreenOrientation.PORTRAIT) },
             ),
             onShizukuPermission = host::grantShizuku,
@@ -1052,6 +1076,7 @@ class GamepadActivity : ComponentActivity() {
         if (!rumbleOn) return
         val strength = maxOf(feedback.largeMotor, feedback.smallMotor)
         val vibrator = vibrator() ?: return
+        rumbleUntil = if (strength == 0) 0 else SystemClock.elapsedRealtime() + RUMBLE_MAX_MS
         if (strength == 0) {
             vibrator.cancel()
         } else if (vibrator.hasAmplitudeControl()) {
@@ -1059,6 +1084,15 @@ class GamepadActivity : ComponentActivity() {
         } else {
             vibrator.play(VibrationEffect.createOneShot(RUMBLE_MAX_MS, VibrationEffect.DEFAULT_AMPLITUDE))
         }
+    }
+
+    /** A light tap at the end of a trigger's travel. Not while the game vibrates: a new effect would cut its own short. */
+    private fun tapTrigger() {
+        if (!triggerTap || SystemClock.elapsedRealtime() < rumbleUntil) return
+        vibrator()?.play(
+            if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+            else VibrationEffect.createOneShot(12, VibrationEffect.DEFAULT_AMPLITUDE),
+        )
     }
 
     private fun vibrator(): Vibrator? =

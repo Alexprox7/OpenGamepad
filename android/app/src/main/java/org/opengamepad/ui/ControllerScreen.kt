@@ -76,6 +76,7 @@ import org.opengamepad.ui.look.look
 import org.opengamepad.ui.look.round
 import org.opengamepad.ui.look.shape
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 private val DPAD_MASK = Buttons.DPAD_UP or Buttons.DPAD_DOWN or Buttons.DPAD_LEFT or Buttons.DPAD_RIGHT
 
@@ -126,6 +127,10 @@ fun ControllerScreen(
     /** The sticks appear where the thumb lands on their half of the screen. */
     floatingLeft: Boolean = false,
     floatingRight: Boolean = false,
+    /** LT and RT ease when the finger slides down; [onTriggerEnd] is called at the ends of their travel. */
+    gradualTriggers: Boolean = false,
+    triggerTravel: TriggerTravel = TriggerTravel.MEDIUM,
+    onTriggerEnd: () -> Unit = {},
     /** User layouts for each orientation (null = default layout). */
     landscapePad: PadState? = null,
     portraitPad: PadState? = null,
@@ -183,7 +188,12 @@ fun ControllerScreen(
                             val macro = pad?.layout?.macros?.firstOrNull { it.id == c.id }
                             val look = macro?.let { macroLook(it.target) }
                             val label = if (macro != null) look?.let { it.icon.ifEmpty { it.label.take(6) } } ?: "?" else padLabel(c.id, nintendoLayout)
-                            KeyControl(skin, c, label, nintendoLayout, live, m, name = look?.label ?: label) { down ->
+                            val pull: ((Float) -> Unit)? = if (!gradualTriggers) null else when (c.id) {
+                                "LT" -> { v -> input.touch { it.copy(leftTrigger = (v * 255).roundToInt()) } }
+                                "RT" -> { v -> input.touch { it.copy(rightTrigger = (v * 255).roundToInt()) } }
+                                else -> null
+                            }
+                            KeyControl(skin, c, label, nintendoLayout, live, m, name = look?.label ?: label, onPull = pull, travel = triggerTravel, onEnd = onTriggerEnd) { down ->
                                 when {
                                     macro != null -> onMacroPad(macro.target, down)
                                     c.id == "LT" -> input.touch { it.copy(leftTrigger = if (down) 255 else 0) }

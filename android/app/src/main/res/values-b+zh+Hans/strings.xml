@@ -421,6 +421,14 @@
     <string name="opt_wheel">A B X Y 合为一个按键</string>
     <string name="opt_wheel_note">拇指在四个键之间滑动</string>
     <string name="opt_floating_note">出现在手指下方</string>
+    <string name="opt_gradual">渐进扳机</string>
+    <string name="opt_gradual_note">在扳机上向下滑动可减弱力度</string>
+    <string name="opt_travel">手指滑动距离</string>
+    <string name="travel_short">短</string>
+    <string name="travel_medium">中</string>
+    <string name="travel_long">长</string>
+    <string name="opt_trigger_tap">到底时振动</string>
+    <string name="opt_trigger_tap_note">到达 0 或 100 时轻振一下</string>
     <string name="opt_rumble">游戏振动</string>
     <string name="extras">更多</string>
     <string name="macros_count">宏：%1$d，轮盘：%2$d</string>

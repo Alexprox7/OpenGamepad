@@ -1,11 +1,15 @@
 package org.opengamepad
 
 import android.content.Context
+import android.provider.Settings
 import org.opengamepad.screen.SaverMode
+import org.opengamepad.ui.TriggerTravel
 import java.security.SecureRandom
 
 class Prefs(context: Context) {
     private val prefs = context.getSharedPreferences("opengamepad", Context.MODE_PRIVATE)
+    @Suppress("DEPRECATION") // Its replacement only applies the setting, it does not read it.
+    private val touchFeedback = Settings.System.getInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
 
     /** Random identifier sent in the handshake, stable across launches like the original. */
     val deviceId: Long
@@ -107,6 +111,20 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(KEY_FLOATING_RIGHT, false)
         set(value) = prefs.edit().putBoolean(KEY_FLOATING_RIGHT, value).apply()
 
+    /** LT and RT ease when the finger slides down. */
+    var gradualTriggers: Boolean
+        get() = prefs.getBoolean(KEY_GRADUAL_TRIGGERS, false)
+        set(value) = prefs.edit().putBoolean(KEY_GRADUAL_TRIGGERS, value).apply()
+
+    var triggerTravel: TriggerTravel
+        get() = runCatching { TriggerTravel.valueOf(prefs.getString(KEY_TRIGGER_TRAVEL, null)!!) }.getOrDefault(TriggerTravel.MEDIUM)
+        set(value) = prefs.edit().putString(KEY_TRIGGER_TRAVEL, value.name).apply()
+
+    /** A tap of the vibrator at the ends of their travel; until chosen, like the phone's own touch feedback. */
+    var triggerTap: Boolean
+        get() = prefs.getBoolean(KEY_TRIGGER_TAP, touchFeedback)
+        set(value) = prefs.edit().putBoolean(KEY_TRIGGER_TAP, value).apply()
+
     var padLayouts: List<org.opengamepad.ui.PadLayout>
         get() = org.opengamepad.ui.PadLayout.listFromJson(prefs.getString(KEY_PAD_LAYOUTS, "[]") ?: "[]")
         set(value) = prefs.edit().putString(KEY_PAD_LAYOUTS, org.opengamepad.ui.PadLayout.listToJson(value)).apply()
@@ -138,6 +156,9 @@ class Prefs(context: Context) {
         const val KEY_FACE_WHEEL = "face_wheel"
         const val KEY_FLOATING_STICK = "floating_stick"
         const val KEY_FLOATING_RIGHT = "floating_right"
+        const val KEY_GRADUAL_TRIGGERS = "gradual_triggers"
+        const val KEY_TRIGGER_TRAVEL = "trigger_travel"
+        const val KEY_TRIGGER_TAP = "trigger_tap"
         const val KEY_PAD_LAYOUTS = "pad_layouts"
         const val KEY_PAD_LANDSCAPE = "pad_landscape"
         const val KEY_PAD_PORTRAIT = "pad_portrait"

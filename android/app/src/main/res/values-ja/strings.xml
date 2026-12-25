@@ -421,6 +421,14 @@
     <string name="opt_wheel">A B X Y をひとつのボタンに</string>
     <string name="opt_wheel_note">親指を滑らせて切り替えます</string>
     <string name="opt_floating_note">指の下に現れます</string>
+    <string name="opt_gradual">トリガーをアナログに</string>
+    <string name="opt_gradual_note">トリガーを下にスライドすると弱まります</string>
+    <string name="opt_travel">指を動かす距離</string>
+    <string name="travel_short">短い</string>
+    <string name="travel_medium">標準</string>
+    <string name="travel_long">長い</string>
+    <string name="opt_trigger_tap">端で振動</string>
+    <string name="opt_trigger_tap_note">0 か 100 に達すると軽く振動します</string>
     <string name="opt_rumble">ゲームの振動</string>
     <string name="extras">その他</string>
     <string name="macros_count">マクロ: %1$d、ホイール: %2$d</string>

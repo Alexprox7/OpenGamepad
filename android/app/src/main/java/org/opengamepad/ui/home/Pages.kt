@@ -40,6 +40,7 @@ import org.opengamepad.motion.MotionSettings
 import org.opengamepad.screen.SaverMode
 import org.opengamepad.screen.ShizukuScreen
 import org.opengamepad.str
+import org.opengamepad.ui.TriggerTravel
 import org.opengamepad.ui.PadCanvas
 import org.opengamepad.ui.ShakeButtons
 import org.opengamepad.ui.play
@@ -111,6 +112,9 @@ fun PadPage(m: HomeModel, host: Host, parts: Parts) = Page(str(R.string.nav_cont
         { SwitchRow(str(R.string.opt_wheel), str(R.string.opt_wheel_note), o.faceWheel, o.onFaceWheel) },
         { SwitchRow(str(R.string.pad_floating), str(R.string.opt_floating_note), o.floatingLeft, o.onFloatingLeft) },
         { SwitchRow(str(R.string.pad_floating_right), str(R.string.opt_floating_note), o.floatingRight, o.onFloatingRight) },
+        { SwitchRow(str(R.string.opt_gradual), str(R.string.opt_gradual_note), o.gradual, o.onGradual) },
+        if (o.gradual) ({ ChoiceRow(str(R.string.opt_travel), TriggerTravel.entries.map { str(it.title) to (it == o.travel) }) { o.onTravel(TriggerTravel.entries[it]) } }) else null,
+        if (o.gradual) ({ SwitchRow(str(R.string.opt_trigger_tap), str(R.string.opt_trigger_tap_note), o.triggerTap, o.onTriggerTap) }) else null,
         { SwitchRow(str(R.string.opt_rumble), null, o.rumble, o.onRumble) },
     )
     Heading(str(R.string.extras))
