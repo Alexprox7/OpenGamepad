@@ -6,8 +6,9 @@ PC keys of macros into real key presses.
 
 | Folder | Content |
 |---|---|
-| `Core/` | Shared by every OS: protocol, `CompanionServer` (TCP listener, LAN discovery), `PhoneSession` (handshake, UDP/TCP states, feedback), `AdbBridge` (USB), backend interfaces in `Platform.cs` |
-| `Windows/` | WinForms window with QR code; `ViGEmPad` (ViGEmBus) and `KeyboardInjector` (`SendInput` scan codes) |
+| `Core/` | Shared by every OS: protocol, `CompanionServer` (TCP listener, LAN discovery), `PhoneSession` (handshake, UDP/TCP states, feedback), `AdbBridge` (USB), `BluetoothPhone` (a paired phone), backend interfaces in `Platform.cs` |
+| `Tests/` | `dotnet run`: checks of `BluetoothPhone` without a phone |
+| `Windows/` | WinForms window with QR code; `BluetoothBridge` (finds paired phones); `ViGEmPad` (ViGEmBus) and `KeyboardInjector` (`SendInput` scan codes) |
 | `Linux/` | Console app with QR code in the terminal; `UinputPad` and `UinputKeyboard` on `/dev/uinput` |
 
 A new OS needs an `IPlatform` that creates an `IVirtualPad` and an `IKeyboardOutput`, plus a small
@@ -49,3 +50,6 @@ games are forwarded to the phone.
   `IP:47800`. Firewall: TCP 47800, UDP 47800 (states) and 47801 (discovery).
 - **USB**: enable USB debugging and plug the phone in; the companion keeps
   `adb reverse tcp:47800 tcp:47800` in place by itself. In the app choose *PC* and *USB*, then tap *Play*.
+- **Bluetooth** (Windows, experimental): it works without the companion too. With the companion open, games see the paired phone as an
+  Xbox controller, with vibration; the switch in the window turns this off. The phone's own controller stays in the
+  lists of Windows, at rest: if a program asks which one to use, choose the Xbox one.

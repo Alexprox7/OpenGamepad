@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using Microsoft.Win32;
 using QRCoder;
 
 namespace OpenGamepad.Companion;
@@ -7,22 +8,25 @@ namespace OpenGamepad.Companion;
 public sealed class MainForm : Form
 {
     private const int LogHeight = 220;
+    private const string Settings = @"HKEY_CURRENT_USER\Software\OpenGamepad", BluetoothSetting = "BluetoothAsXbox";
 
     private readonly CompanionServer _server;
+    private readonly BluetoothBridge _bluetooth;
     private readonly ListBox _phones = new();
     private readonly TextBox _log = new();
     private readonly Label _count;
 
-    public MainForm(CompanionServer server, AdbBridge adb)
+    public MainForm(CompanionServer server, AdbBridge adb, BluetoothBridge bluetooth)
     {
         _server = server;
+        _bluetooth = bluetooth;
 
         AutoScaleDimensions = new SizeF(96f, 96f);
         AutoScaleMode = AutoScaleMode.Dpi;
         Text = $"OpenGamepad Companion {Application.ProductVersion.Split('+')[0]}";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor = Look.Sky;
-        ClientSize = new Size(880, 536);
+        ClientSize = new Size(880, 634);
         StartPosition = FormStartPosition.CenterScreen;
 
         var addresses = CompanionServer.LocalAddresses();
@@ -51,7 +55,29 @@ public sealed class MainForm : Form
         var usbText = Look.Label(adb.Status, Look.Text(11f), 389, 180, 460, 48, BackColor);
         wifi.Anchor = wifiText.Anchor = usb.Anchor = usbText.Anchor = right;
 
-        var phones = new Card(392, 240, 456, 216) { Anchor = right };
+        var bt = Look.Label("Bluetooth", Look.Title(15f), 388, 230, 460, 30, BackColor);
+        var btText = Look.Label(
+            L.T("Funziona anche senza companion. Se il telefono non appare qui sotto, abbinalo di nuovo.",
+                "It also works without the companion. If the phone does not appear below, pair it again.",
+                "没有伴侣程序也能使用。如果手机未显示在下方，请重新配对。",
+                "沒有伴侶程式也能使用。如果手機未顯示在下方，請重新配對。",
+                "コンパニオンなしでも使えます。スマホが下に表示されない場合は、もう一度ペアリングしてください。"),
+            Look.Text(11f), 389, 260, 460, 42, BackColor);
+        var asXbox = new CheckBox
+        {
+            Text = L.T("Mostralo ai giochi come controller Xbox (sperimentale)", "Show it to games as an Xbox controller (experimental)", "以 Xbox 控制器的形式呈现给游戏（实验性）", "以 Xbox 控制器的形式呈現給遊戲（實驗性）", "ゲームには Xbox コントローラーとして見せる（試験的）"),
+            Font = Look.Text(11f), ForeColor = Look.Ink, UseCompatibleTextRendering = true, Cursor = Cursors.Hand,
+            Bounds = new Rectangle(392, 306, 456, 28),
+            Checked = Registry.GetValue(Settings, BluetoothSetting, 1) is not 0,
+        };
+        asXbox.CheckedChanged += (_, _) =>
+        {
+            Registry.SetValue(Settings, BluetoothSetting, asXbox.Checked ? 1 : 0);
+            bluetooth.Enabled = asXbox.Checked;
+        };
+        bt.Anchor = btText.Anchor = asXbox.Anchor = right;
+
+        var phones = new Card(392, 344, 456, 212) { Anchor = right };
         _count = Look.Label("", Look.Title(15f), 16, 16, 410, 30, Color.White);
         _phones.BackColor = Color.White;
         _phones.ForeColor = Look.Ink;
@@ -65,7 +91,7 @@ public sealed class MainForm : Form
         phones.Controls.AddRange([_count, _phones]);
 
         // The log helps when something does not work: closed until asked for.
-        var logCard = new Card(32, 536, 816, LogHeight - 26) { Anchor = right, Visible = false };
+        var logCard = new Card(32, 634, 816, LogHeight - 26) { Anchor = right, Visible = false };
         _log.Multiline = true;
         _log.ReadOnly = true;
         _log.ScrollBars = ScrollBars.Vertical;
@@ -80,7 +106,7 @@ public sealed class MainForm : Form
 
         var show = L.T("Mostra i dettagli tecnici", "Show technical details", "显示技术详情", "顯示技術詳情", "技術情報を表示");
         var hide = L.T("Nascondi i dettagli tecnici", "Hide technical details", "隐藏技术详情", "隱藏技術詳情", "技術情報を隠す");
-        var details = new PosterButton(show, false, 392, 474, 260, 42);
+        var details = new PosterButton(show, false, 392, 572, 260, 42);
         Resize += (_, _) => logCard.Height = Math.Max(0, ClientSize.Height - logCard.Top - 26 * DeviceDpi / 96);
         details.Click += (_, _) =>
         {
@@ -90,9 +116,11 @@ public sealed class MainForm : Form
             if (WindowState == FormWindowState.Normal) Height += logCard.Visible ? room : -room;
         };
 
-        Controls.AddRange([title, qrCard, wifi, wifiText, usb, usbText, phones, details, logCard]);
+        Controls.AddRange([title, qrCard, wifi, wifiText, usb, usbText, bt, btText, asXbox, phones, details, logCard]);
 
         server.SessionsChanged += () => UiThread(RefreshPhones);
+        bluetooth.Changed += () => UiThread(RefreshPhones);
+        bluetooth.Enabled = asXbox.Checked;
         adb.StatusChanged += () => UiThread(() => usbText.Text = adb.Status);
         Log.Written += line => UiThread(() => _log.AppendText(line + Environment.NewLine));
         RefreshPhones();
@@ -116,21 +144,23 @@ public sealed class MainForm : Form
     private void RefreshPhones()
     {
         _phones.Items.Clear();
-        foreach (var session in _server.Sessions.OrderBy(s => s.PlayerIndex)) _phones.Items.Add(new Phone(session));
+        var phones = _server.Sessions.Select(s => new Phone(s.PlayerIndex, s.IsUsb ? "USB" : $"Wi-Fi {s.Remote.Address}"))
+            .Concat(_bluetooth.Phones.Select(p => new Phone(p.PlayerIndex, "Bluetooth")));
+        foreach (var phone in phones.OrderBy(p => p.Index)) _phones.Items.Add(phone);
         _count.Text = _phones.Items.Count == 0
             ? L.T("In attesa del telefono", "Waiting for your phone", "正在等待手机", "正在等待手機", "スマホを待っています")
             : L.T("Telefoni collegati", "Connected phones", "已连接的手机", "已連接的手機", "接続中のスマホ");
     }
 
     /// <summary>A phone in the list: <see cref="ToString"/> is what screen readers say.</summary>
-    private sealed class Phone(PhoneSession session)
+    private sealed class Phone(int index, string way)
     {
-        public readonly string Number = session.PlayerIndex >= 0 ? $"{session.PlayerIndex + 1}" : "";
-        private readonly string _name = session.PlayerIndex < 0
+        public readonly int Index = index;
+        public readonly string Number = index >= 0 ? $"{index + 1}" : "";
+        private readonly string _name = index < 0
             ? L.T("Telefono", "Phone", "手机", "手機", "スマホ")
-            : L.T($"Giocatore {session.PlayerIndex + 1}", $"Player {session.PlayerIndex + 1}", $"玩家 {session.PlayerIndex + 1}", $"玩家 {session.PlayerIndex + 1}", $"プレイヤー {session.PlayerIndex + 1}");
-        private readonly string _way = session.IsUsb ? "USB" : $"Wi-Fi {session.Remote.Address}";
-        public override string ToString() => $"{_name}, {_way}";
+            : L.T($"Giocatore {index + 1}", $"Player {index + 1}", $"玩家 {index + 1}", $"玩家 {index + 1}", $"プレイヤー {index + 1}");
+        public override string ToString() => $"{_name}, {way}";
     }
 
     private void DrawPhone(object? sender, DrawItemEventArgs e)

@@ -58,7 +58,7 @@ layouts first (*Options → Layouts and macros → Save to a file*), uninstall, 
 
 | Device | Wi‑Fi / USB | Bluetooth (nothing to install on the other side) |
 |---|---|---|
-| Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard |
+| Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard; with the companion open, Xbox 360 controller (experimental) |
 | Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
 | macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
 | Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
@@ -229,7 +229,16 @@ try first.
 
 Each system numbers the buttons in its own way: with a computer the app uses the order of Windows, macOS and browsers.
 If the PC runs Linux turn on *The PC runs Linux* in the Bluetooth screen of the app. Over Bluetooth Windows sees a
-generic gamepad, not an Xbox one: games that only accept Xbox controllers need the companion, or Steam Input.
+generic gamepad, not an Xbox one, and many games are happy with it.
+
+**A game does not recognise it? Bluetooth with the companion (experimental, Windows).** Keep the phone connected by Bluetooth
+and open the [Windows companion](https://alexprox7.github.io/opengamepad/pc): games see an Xbox 360 controller, with gradual
+triggers and vibration. It needs app and companion 1.8.0 or later; a phone paired before must be removed from the PC and paired
+again. The Bluetooth controller stays in the lists of Windows, at rest: if a game asks, choose the Xbox one. The switch in the
+companion turns this off. Steam Input is another way, with nothing to install besides Steam.
+
+To see what the PC receives, open the [controller test](https://alexprox7.github.io/opengamepad/test) in a browser: it works with
+any controller, and has three small games to try every button.
 
 On Android and Google TV the gamepad and keyboard work out of the box. On macOS the gamepad is
 seen by SDL and Steam games; Apple's GameController framework (App Store games) only accepts

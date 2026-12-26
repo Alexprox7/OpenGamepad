@@ -13,8 +13,42 @@ import java.nio.ByteOrder
 object HidDescriptor {
     const val GAMEPAD_REPORT_ID = 1
     const val KEYBOARD_REPORT_ID = 2
+    const val RIGHT_Y_REPORT_ID = 3
+    const val COMPANION_REPORT_ID = 4
 
-    val DESCRIPTOR: ByteArray = bytes(
+    /** Android, TVs and Linux read the triggers as brake (LT) and accelerator (RT). */
+    val DESCRIPTOR: ByteArray = descriptor(intArrayOf(0x05, 0x02, 0x09, 0xC5, 0x09, 0xC4))
+
+    /**
+     * Windows and Mac get them as slider (LT) and dial (RT). DirectInput calls brake and accelerator Rz
+     * and Y, the names of two stick axes, so games never see them; browsers put them where the right
+     * stick should be. Report 1 is the same, whichever descriptor a host learnt when it was paired.
+     *
+     * Sites read the right stick on axes 2 and 3, but browsers number the axes by name and Rz is 5. Its
+     * name cannot change (games look for Z and Rz), so report 3 repeats it as Pitch: Chrome gives that
+     * the first free number, 3, and DirectInput has no name for it.
+     */
+    val COMPUTER_DESCRIPTOR: ByteArray = descriptor(
+        intArrayOf(0x05, 0x01, 0x09, 0x36, 0x09, 0x37),
+        0x85, RIGHT_Y_REPORT_ID,
+        0x05, 0x05, 0x09, 0x22, // Game Controls, Pitch forward/backward
+        0x15, 0x81, 0x25, 0x7F, // -127..127
+        0x75, 0x08, 0x95, 0x01,
+        0x81, 0x02,
+    ) + bytes(
+        // ---- Reserved for the companion: programs do not take this collection for a controller ----
+        0x06, 0x00, 0xFF,       // Usage Page (vendor)
+        0x09, 0x01,
+        0xA1, 0x01,
+        0x85, COMPANION_REPORT_ID,
+        0x15, 0x00, 0x26, 0xFF, 0x00,
+        0x75, 0x08,
+        0x09, 0x02, 0x95, 0x0C, 0x81, 0x02, // Input: the state, as in a type 1 packet
+        0x09, 0x03, 0x95, 0x04, 0x91, 0x02, // Output: companion there, large motor, small motor, player
+        0xC0,
+    )
+
+    private fun descriptor(triggers: IntArray, vararg more: Int): ByteArray = bytes(
         // ---- Gamepad ----
         0x05, 0x01,             // Usage Page (Generic Desktop)
         0x09, 0x05,             // Usage (Game Pad)
@@ -44,11 +78,11 @@ object HidDescriptor {
         0x16, 0x00, 0x80, 0x26, 0xFF, 0x7F, // -32768..32767
         0x75, 0x10, 0x95, 0x04,
         0x81, 0x02,
-        0x05, 0x02,             //   Usage Page (Simulation Controls)
-        0x09, 0xC5, 0x09, 0xC4, //   Brake (LT), Accelerator (RT)
+        *triggers,              //   Usage page and usages of LT and RT
         0x15, 0x00, 0x26, 0xFF, 0x00,
         0x75, 0x08, 0x95, 0x02,
         0x81, 0x02,
+        *more,
         0xC0,                   // End Collection
 
         // ---- Keyboard ----
@@ -115,6 +149,9 @@ object HidDescriptor {
             .put(state.rightTrigger.toByte())
             .array()
     }
+
+    /** Right stick up and down once more, -127..127, see [COMPUTER_DESCRIPTOR]. */
+    fun rightYReport(state: ControllerState): ByteArray = byteArrayOf((invert(state.rightY) / 258).toByte())
 
     /** 8-byte keyboard report: modifiers, reserved, up to 6 key usages. */
     fun keyboardReport(modifiers: Int, keys: List<Int>): ByteArray {

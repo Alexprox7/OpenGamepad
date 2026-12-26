@@ -58,7 +58,7 @@ Usi già la versione di GitHub? Le due non si installano una sopra l'altra. Prim
 
 | Dispositivo | Wi‑Fi / USB | Bluetooth (niente da installare dall'altra parte) |
 |---|---|---|
-| Windows 10/11 | Companion → controller Xbox 360 (XInput) | gamepad generico + tastiera |
+| Windows 10/11 | Companion → controller Xbox 360 (XInput) | gamepad generico + tastiera; con il companion aperto, controller Xbox 360 (sperimentale) |
 | Linux | Companion → controller Xbox 360 (uinput) | gamepad generico + tastiera |
 | macOS | – | gamepad generico + tastiera (giochi SDL/Steam) |
 | Telefono, tablet, Android TV, Google TV | – | gamepad + tastiera, riconosciuti nativamente |
@@ -228,7 +228,16 @@ Controller e dispositivi Bluetooth → Controller di gioco*.
 
 Ogni sistema numera i pulsanti a modo suo: con un computer l'app usa l'ordine di Windows, macOS e dei browser.
 Se il PC usa Linux attiva *Il PC usa Linux* nella schermata Bluetooth dell'app. Via Bluetooth Windows vede un
-gamepad generico, non uno Xbox: per i giochi che accettano solo controller Xbox serve il companion, oppure Steam Input.
+gamepad generico, non uno Xbox, e a molti giochi basta.
+
+**Un gioco non lo riconosce? Bluetooth con il companion (sperimentale, Windows).** Lascia il telefono collegato in Bluetooth e
+apri il [companion per Windows](https://alexprox7.github.io/opengamepad/pc): i giochi vedono un controller Xbox 360, con grilletti
+graduali e vibrazione. Servono app e companion 1.8.0 o successivi; un telefono già abbinato va rimosso dal PC e abbinato di
+nuovo. Il controller Bluetooth resta negli elenchi di Windows, fermo: se un gioco chiede quale usare, scegli quello Xbox.
+L'interruttore nel companion disattiva la funzione. Un'altra strada è Steam Input, che non chiede altro oltre a Steam.
+
+Per vedere che cosa riceve il PC apri la [prova del controller](https://alexprox7.github.io/opengamepad/test) nel browser:
+funziona con qualsiasi controller e ha tre piccoli giochi per provare ogni pulsante.
 
 Su Android e Google TV gamepad e tastiera funzionano subito. Su macOS il gamepad è visto dai giochi
 SDL e Steam; il framework GameController di Apple (giochi dell'App Store) accetta solo controller

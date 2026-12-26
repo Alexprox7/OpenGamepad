@@ -15,8 +15,8 @@ android {
         applicationId = "org.opengamepad"
         minSdk = 28
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.7.0"
+        versionCode = 15
+        versionName = "1.8.0"
     }
 
     // Release signing: keystore.properties (local, never committed) or environment variables (CI).

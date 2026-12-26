@@ -71,6 +71,9 @@ class MacroEngine(
     /** Buttons that start a multi-button combo: held back for [MacroConfig.comboWindowMs]. */
     private var guarded = 0
     private val pressedAt = LongArray(16)
+
+    /** Held back buttons that no combo has used. */
+    private var unused = 0
     private var previousButtons = 0
 
     private val _output = MutableStateFlow(ControllerState.NEUTRAL)
@@ -172,9 +175,14 @@ class MacroEngine(
 
     fun onInput(state: ControllerState) {
         val rising = state.buttons and previousButtons.inv()
+        // Let go before the window ended: the game has not seen these yet.
+        val now = clock()
+        val taps = (0 until 16).filter {
+            previousButtons and state.buttons.inv() and unused and swallowed.inv() and (1 shl it) != 0 && now - pressedAt[it] < config.comboWindowMs
+        }
         previousButtons = state.buttons
+        unused = (unused or (rising and guarded)) and state.buttons
         if (rising and guarded != 0 && config.comboWindowMs > 0) {
-            val now = clock()
             for (bit in 0 until 16) if (rising and (1 shl bit) != 0) pressedAt[bit] = now
             // Publish again when the window ends, so the button reaches the game if no combo formed.
             scope.launch {
@@ -193,6 +201,7 @@ class MacroEngine(
         evaluateCombos()
         updateRadial()
         publish()
+        for (bit in taps) scope.launch { hold(TAP_MS, { injectedButtons += 1 shl bit }, { injectedButtons -= 1 shl bit }) }
     }
 
     /**
@@ -238,6 +247,7 @@ class MacroEngine(
             (!inner.leftTrigger || outer.leftTrigger) && (!inner.rightTrigger || outer.rightTrigger)
 
     private fun press(macro: Macro) {
+        if (macro.trigger.consume) unused = unused and macro.trigger.buttons.inv()
         val s = session
         if (s != null && s.sticky && s.macro == macro) {
             // The combo again on its sticky wheel: confirm, or close with nothing highlighted.
@@ -501,6 +511,7 @@ class MacroEngine(
     companion object {
         private const val TRIGGER_THRESHOLD = 128
         private const val RADIAL_DEADZONE = 0.5f
+        private const val TAP_MS = 40L // two frames of a 60 Hz game
         private const val MIN_REPEAT_MS = 30L
         const val FOLDER_DWELL_MS = 400L
         private const val MAX_DEPTH = 8

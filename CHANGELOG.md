@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.8.0 – 2026-12-27
+
+If the phone is already paired with a Windows PC or a Mac, **remove it there and pair it again**: computers remember the old
+controller. Everything else keeps working without it.
+
+### Bluetooth and Windows companion
+- **Bluetooth with the companion (experimental).** If a game does not recognise the phone over Bluetooth, keep it connected
+  and open the Windows companion: the game sees an Xbox 360 controller, with gradual triggers and vibration. Bluetooth on its
+  own is still a good choice and needs nothing on the PC. It needs app and companion 1.8.0 and the ViGEmBus driver.
+- A switch in the companion turns it off. Close the companion, and the phone is a plain Bluetooth controller again.
+- The Bluetooth controller stays in the lists of Windows, at rest: if a program asks which one to use, choose the Xbox one.
+
+### Android app
+- **Triggers over Bluetooth on Windows and Mac**: RT no longer moves the right stick on sites and in programs that read
+  controllers in the usual order, and games that use DirectInput see LT and RT ease in and out.
+- **Very short taps** on a button that is also part of a macro are no longer lost.
+- **The example macro *Turbo A* is now Back + A**, no longer LB + A: it took LB away from games that ask for the two together.
+  If you have already changed your macros yours stay as they are: change or delete *Turbo A* yourself.
+
+### Website
+- **[Controller test](https://alexprox7.github.io/opengamepad/test)** for any controller: buttons, sticks, triggers, the timing
+  of every press, and three small games that use every control.
+
 ## 1.7.0 – 2026-12-26
 
 ### Android app

@@ -318,7 +318,7 @@ data class MacroConfig(
                 },
                 {
                   "name": "${str(R.string.ex_turbo)}",
-                  "trigger": { "buttons": ["LB", "A"] },
+                  "trigger": { "buttons": ["BACK", "A"] },
                   "repeat": true,
                   "actions": [ { "press": ["A"], "ms": 40 }, { "wait": 40 } ]
                 }

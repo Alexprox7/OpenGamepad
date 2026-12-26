@@ -149,7 +149,7 @@ class GamepadActivity : ComponentActivity() {
     private var playerLed by mutableStateOf(0)
     private var switchPlayer by mutableStateOf(0)
     private var bluetoothProfileId by mutableStateOf(GenericGamepadProfile.ID)
-    private var switchJobs: List<Job> = emptyList()
+    private var profileJobs: List<Job> = emptyList()
 
     private val amiiboFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) lifecycleScope.launch { reportImport(amiiboLibrary.importFiles(contentResolver, uris)) }
@@ -306,7 +306,11 @@ class GamepadActivity : ComponentActivity() {
         amiiboLibrary = AmiiboLibrary(filesDir)
         amiibo = AmiiboController(amiiboLibrary, connection::sendControl)
         if (!STORE) macros.registerDynamicRadial(AmiiboMenu.ID, amiibo::menu, amiibo::onPick)
-        lifecycleScope.launch { snapshotFlow { model.linuxPc }.collect { bluetooth.linuxPc = it } }
+        lifecycleScope.launch { snapshotFlow { model.linuxPc }.collect {
+            bluetooth.linuxPc = it
+            // A computer that is already connected keeps what it learnt when it was paired.
+            if (bluetooth.state.value !is BluetoothGamepad.State.Connected) describeGamepad()
+        } }
         lifecycleScope.launch { amiiboLibrary.load() }
         lifecycleScope.launch { connection.hostMessages.collect(amiibo::onHostMessage) }
         lifecycleScope.launch { amiibo.messages.collect(::toast) }
@@ -479,7 +483,12 @@ class GamepadActivity : ComponentActivity() {
                 prefs.bluetoothProfile = id
                 useBluetoothProfile(id)
             }
-            if (bluetooth.state.value == BluetoothGamepad.State.Ready) afterBluetoothOn() else startBluetooth()
+            describeGamepad()
+            when (bluetooth.state.value) {
+                BluetoothGamepad.State.Ready -> afterBluetoothOn()
+                BluetoothGamepad.State.Registering -> {} // goes on when it is ready
+                else -> startBluetooth()
+            }
         }
 
         override fun makeVisible() = this@GamepadActivity.makeVisible()
@@ -940,9 +949,12 @@ class GamepadActivity : ComponentActivity() {
     private fun pairedHosts() = if (!hasBluetoothPermission()) emptyList()
     else runCatching { bluetooth.pairedHosts().map { it.address to (it.name ?: it.address) } }.getOrDefault(emptyList())
 
-    private fun makeVisible() = discoverable.launch(
-        Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120),
-    )
+    private fun makeVisible() {
+        describeGamepad()
+        discoverable.launch(
+            Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120),
+        )
+    }
 
     private fun hasBluetoothPermission() = Build.VERSION.SDK_INT < 31 ||
         checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -958,28 +970,43 @@ class GamepadActivity : ComponentActivity() {
     }
 
     /**
-     * Selects what the phone emulates over Bluetooth. The Switch profile also forwards
-     * rumble to the phone's vibrator and shows the player number.
+     * Selects what the phone emulates over Bluetooth. The Switch and the companion also send
+     * rumble for the phone's vibrator and the player number.
      */
     private fun useBluetoothProfile(id: String) {
-        switchJobs.forEach { it.cancel() }
-        switchJobs = emptyList()
+        profileJobs.forEach { it.cancel() }
+        profileJobs = emptyList()
         switchPlayer = 0
         bluetoothProfileId = id
         if (id != SwitchProProfile.ID) {
-            bluetooth.profile = GenericGamepadProfile()
+            describeGamepad()
             restoreDeviceClass()
             return
         }
         applyGamepadDeviceClass()
         val current = bluetooth.profile as? SwitchProProfile ?: SwitchProProfile(switchAddress())
         bluetooth.profile = current
-        switchJobs = listOf(
+        profileJobs = listOf(
             lifecycleScope.launch { current.player.collect { switchPlayer = it } },
             lifecycleScope.launch {
                 current.rumble.collect { on -> onFeedback(Feedback(if (on) 160 else 0, 0, 0)) }
             },
         )
+    }
+
+    /** The classic home does not ask what is on the other side, so there it stays as it always was. */
+    private fun describeGamepad() {
+        if (bluetoothProfileId == SwitchProProfile.ID) return
+        bluetooth.profile = GenericGamepadProfile(computer = model.device == Device.PC && !model.linuxPc && !model.oldHome)
+        val current = bluetooth.profile as GenericGamepadProfile // the one that was there, if it is the same kind
+        profileJobs.forEach { it.cancel() }
+        profileJobs = listOf(lifecycleScope.launch {
+            // Vibration and player come from the companion, when it is open on the computer.
+            current.feedback.collect {
+                switchPlayer = if (it.ledNumber < 4) it.ledNumber + 1 else 0
+                onFeedback(it.copy(ledNumber = 255))
+            }
+        })
     }
 
     /**

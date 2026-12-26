@@ -330,7 +330,7 @@
     <string name="bt_nothing">Nothing to install on the other side.</string>
     <string name="bt_repair">If the phone was paired before with another gamepad or keyboard app, remove it from the device and pair it again: otherwise the buttons can type letters.</string>
     <string name="linux_pc">The PC runs Linux</string>
-    <string name="linux_pc_note">Leave it off for Windows and Mac. Each system numbers the buttons in its own way.</string>
+    <string name="linux_pc_note">Leave it off for Windows and Mac. Each system numbers the buttons in its own way. Choose before pairing.</string>
     <string name="tv_bt_note">Nothing to install on the TV. Fire TVs often do not see the phone: use Wi‑Fi.</string>
     <string name="switch_bt_note">For an unmodified Switch: the phone shows up as a Pro Controller. It is experimental and works on few phones.</string>
     <string name="switch_bt_help">On the Switch open Controllers, Change Grip/Order, then tap Connect. If the phone is not suitable you will read it here. With Atmosphère use Wi‑Fi, which is more reliable.</string>

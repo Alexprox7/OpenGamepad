@@ -330,7 +330,7 @@
     <string name="bt_nothing">對方裝置無需安裝任何軟體。</string>
     <string name="bt_repair">如果手機以前用其他手把或鍵盤應用程式配對過，請先在該裝置上移除手機再重新配對，否則按鍵可能會輸入字母。</string>
     <string name="linux_pc">電腦使用 Linux</string>
-    <string name="linux_pc_note">Windows 和 Mac 請保持關閉。每個系統的按鍵編號方式不同。</string>
+    <string name="linux_pc_note">Windows 和 Mac 請保持關閉。每個系統的按鍵編號方式不同。請在配對前選擇。</string>
     <string name="tv_bt_note">電視上無需安裝任何軟體。Fire TV 往往看不到手機：請使用 Wi‑Fi。</string>
     <string name="switch_bt_note">適用於未改裝的 Switch：手機會顯示為 Pro 控制器。此功能為實驗性，僅少數手機可用。</string>
     <string name="switch_bt_help">在 Switch 上開啟「控制器」→「變更握法/順序」，然後點「連線」。如果手機不適用，會在此顯示。裝有 Atmosphère 時請使用更可靠的 Wi‑Fi。</string>

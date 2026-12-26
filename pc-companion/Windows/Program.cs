@@ -16,11 +16,13 @@ internal static class Program
             if (vigem is null) return;
         }
 
+        var platform = new WindowsPlatform(vigem);
         using (vigem)
-        using (var server = new CompanionServer(new WindowsPlatform(vigem)))
+        using (var server = new CompanionServer(platform))
         using (var adb = new AdbBridge(server.Port))
+        using (var bluetooth = new BluetoothBridge(platform))
         {
-            Application.Run(new MainForm(server, adb));
+            Application.Run(new MainForm(server, adb, bluetooth));
         }
     }
 }

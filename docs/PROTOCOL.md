@@ -239,12 +239,25 @@ composite descriptor:
 
 - **Report 1 – gamepad** (13 bytes): buttons 1–16, hat switch (0 = up, clockwise, 8 = released), buttons 17–20,
   X/Y/Z/Rz as signed 16‑bit (Y axes grow downwards), Brake/Accelerator 0–255 as triggers.
+  For Windows and Mac the triggers are called Slider and Dial instead, because DirectInput gives Brake and
+  Accelerator the names of two stick axes; the bytes are the same, and the report is repeated every 500 ms.
+- **Report 3 – right stick, up and down again** (1 byte, -127–127, only in the descriptor for Windows and Mac), as
+  Game Controls / Pitch. Chrome on Windows gives it axis 3, where sites look for it; DirectInput has no name for it.
   Buttons use the slots Android and Linux expect from generic gamepads, so they map correctly without
   a per-device layout: 1 A, 2 B, 4 X, 5 Y, 7 LB, 8 RB, 9 L2, 10 R2 (digital, trigger > 128),
   11 Back, 12 Start, 13 Guide, 14 L3, 15 R3.
   When the host is a computer, and *The PC runs Linux* is off, they follow the W3C standard gamepad instead: 1 A, 2 B,
   3 X, 4 Y, 5 LB, 6 RB, 7 LT, 8 RT (digital), 9 Back, 10 Start, 11 L3, 12 R3, 13–16 d-pad (up, down, left, right), 17 Guide.
 - **Report 2 – keyboard** (8 bytes): modifiers, reserved byte, six key usages (0x00–0xE7).
+- **Report 4 – companion** (only in the descriptor for Windows and Mac), in a vendor collection of its own (page 0xFF00,
+  usage 1) that programs do not take for a controller.
+  - Phone → PC, 12 bytes: the state as in a type 1 packet, every 500 ms, and at every change while the companion is there.
+  - PC → phone, 4 bytes: 1 = the companion is there (0 = it leaves), large motor, small motor, player (255 = unknown).
+
+  The Windows companion creates a virtual Xbox 360 controller when report 4 arrives, then answers with a 1 about every
+  500 ms. It never speaks first: to deliver a report, Windows would connect again a phone that has just left. As long as
+  it answers, reports 1 and 3 stay at rest, or programs would get every press twice. After a 0, or 1.5 s of silence, they
+  carry the state again. Without the companion, or with its Bluetooth switch off, nothing changes. Report 2 is never affected.
 
 Hosts cache the descriptor at pairing time: after changing it the phone must be paired again.
 

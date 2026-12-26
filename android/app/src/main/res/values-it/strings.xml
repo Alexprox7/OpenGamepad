@@ -330,7 +330,7 @@
     <string name="bt_nothing">Non serve installare niente dall’altra parte.</string>
     <string name="bt_repair">Se il telefono era già abbinato con un’altra app gamepad o tastiera, rimuovilo dal dispositivo e abbinalo di nuovo: altrimenti i pulsanti possono scrivere lettere.</string>
     <string name="linux_pc">Il PC usa Linux</string>
-    <string name="linux_pc_note">Lascialo spento con Windows e Mac. Ogni sistema numera i pulsanti a modo suo.</string>
+    <string name="linux_pc_note">Lascialo spento con Windows e Mac. Ogni sistema numera i pulsanti a modo suo. Sceglilo prima di abbinare.</string>
     <string name="tv_bt_note">Sulla TV non serve installare niente. Le Fire TV spesso non vedono il telefono: usa il Wi‑Fi.</string>
     <string name="switch_bt_note">Per una Switch senza modifiche: il telefono si presenta come un controller Pro. È sperimentale e riesce su pochi telefoni.</string>
     <string name="switch_bt_help">Sulla Switch apri Controller, Cambia impugnatura/ordine, poi tocca Collega. Se il telefono non è adatto lo leggi qui. Con Atmosphère usa il Wi‑Fi, che è più affidabile.</string>

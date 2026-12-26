@@ -32,7 +32,7 @@ The visual editor stores the configuration as JSON (also editable from *Avanzate
     { "name": "Quick wheel", "trigger": { "buttons": ["L3", "R3"] }, "radial": "quick" },
     { "name": "Screenshot", "trigger": { "buttons": ["BACK", "Y"], "holdMs": 300 },
       "actions": [ { "keys": ["WIN", "PRINTSCREEN"], "ms": 80 } ] },
-    { "name": "Turbo A", "trigger": { "buttons": ["LB", "A"] }, "repeat": true,
+    { "name": "Turbo A", "trigger": { "buttons": ["BACK", "A"] }, "repeat": true,
       "actions": [ { "press": ["A"], "ms": 40 }, { "wait": 40 } ] }
   ],
   "radials": [

@@ -1,7 +1,9 @@
 package org.opengamepad.macro
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -48,6 +50,44 @@ class MacroEngineTest {
         assertTrue(engine.has(Buttons.LEFT_THUMB))
     }
 
+    // A game may ask for any two of these at once: an example nobody chose must not take them away.
+    @Test
+    fun `the example macros leave a shoulder and a face button to the game`() = runTest {
+        for (shoulder in listOf(Buttons.LEFT_SHOULDER, Buttons.RIGHT_SHOULDER)) for (face in listOf(Buttons.A, Buttons.B, Buttons.X, Buttons.Y)) {
+            val engine = engine()
+            engine.onInput(pressed(shoulder, face)); runCurrent()
+            advanceTimeBy(60); runCurrent()
+            assertEquals(shoulder or face, engine.output.value.buttons)
+        }
+    }
+
+    @Test
+    fun `a tap shorter than the window still reaches the game`() = runTest {
+        val engine = engine()
+        engine.onInput(pressed(Buttons.LEFT_THUMB)); runCurrent()
+        advanceTimeBy(20)
+        engine.onInput(pressed()); runCurrent()
+        assertTrue(engine.has(Buttons.LEFT_THUMB))
+        advanceTimeBy(100); runCurrent()
+        assertTrue(!engine.has(Buttons.LEFT_THUMB))
+    }
+
+    @Test
+    fun `a combo let go within the window leaks none of its buttons`() = runTest {
+        val engine = engine()
+        val leaked = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.output.collect { leaked += it.buttons } }
+        engine.onInput(pressed(Buttons.LEFT_THUMB)); runCurrent()
+        advanceTimeBy(5)
+        engine.onInput(pressed(Buttons.LEFT_THUMB, Buttons.RIGHT_THUMB)); runCurrent()
+        advanceTimeBy(5)
+        engine.onInput(pressed(Buttons.LEFT_THUMB)); runCurrent()
+        advanceTimeBy(5)
+        engine.onInput(pressed()); runCurrent()
+        advanceTimeBy(100); runCurrent()
+        assertTrue(leaked.all { it == 0 })
+    }
+
     @Test
     fun `buttons outside combos are never delayed`() = runTest {
         val engine = engine()
@@ -83,7 +123,7 @@ class MacroEngineTest {
     @Test
     fun `turbo repeats while held and stops on release`() = runTest {
         val engine = engine()
-        engine.onInput(pressed(Buttons.LEFT_SHOULDER, Buttons.A)); runCurrent()
+        engine.onInput(pressed(Buttons.BACK, Buttons.A)); runCurrent()
         var presses = 0
         var wasDown = false
         repeat(40) {
@@ -91,7 +131,7 @@ class MacroEngineTest {
             val down = engine.has(Buttons.A)
             if (down && !wasDown) presses++
             wasDown = down
-            assertTrue(!engine.has(Buttons.LEFT_SHOULDER)) // consumed
+            assertTrue(!engine.has(Buttons.BACK)) // consumed
         }
         assertTrue("turbo pressed A $presses times in 400 ms", presses in 4..6)
         engine.onInput(ControllerState.NEUTRAL); runCurrent()
