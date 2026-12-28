@@ -66,6 +66,6 @@ be built locally (`./gradlew assembleGithubRelease` with `keystore.properties`) 
   must stay compatible with existing companions, or be negotiated through the extension version.
 - Changing the Bluetooth HID descriptor forces users to pair again: avoid it unless necessary.
 - Texts: the app reads them with `str(R.string.…)` from `res/values/strings.xml` (English, the fallback)
-  and `values-it`, `values-b+zh+Hans`, `values-b+zh+Hant`, `values-ja`; add a key to every file. The
-  companions use `L.T(italian, english, simplified Chinese, traditional Chinese, Japanese)`. The Chinese
-  and Japanese texts have not been reviewed by native speakers yet: corrections are very welcome.
+  and `values-it`, `values-es`, `values-pt`, `values-fr`, `values-b+zh+Hans`, `values-b+zh+Hant`, `values-ja`; add a key to every file. The
+  companions use `L.T(italian, english, simplified Chinese, traditional Chinese, Japanese, Spanish, French,
+  Portuguese)`. Only the Italian texts come from a native speaker so far: corrections are very welcome.

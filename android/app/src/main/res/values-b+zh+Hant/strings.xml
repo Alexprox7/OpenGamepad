@@ -298,7 +298,6 @@
     <string name="device_tv">電視</string>
     <string name="device_other">其他</string>
     <string name="go">開始</string>
-    <string name="go_wait">請稍候…</string>
     <string name="change">變更</string>
     <string name="connect">連線</string>
     <string name="state_live">已連線</string>
@@ -583,4 +582,10 @@
     <string name="sym_world">世界</string>
     <string name="sym_controls">控制</string>
     <string name="sym_numbers">數字</string>
+    <string name="language_tag">zh-Hant</string>
+    <string name="bt_taken">另一個 App 正在將手機用作藍牙手把。請關閉該 App 後重試。</string>
+    <string name="update_ready">%1$s 版本已推出</string>
+    <string name="update_see">查看</string>
+    <string name="update_check">有新版本時通知我</string>
+    <string name="update_check_note">每天查詢一次專案網站，不傳送任何與你有關的資料</string>
 </resources>

@@ -40,7 +40,7 @@ public sealed class CompanionServer : IDisposable
         }
         catch (SocketException e)
         {
-            Log.Write(L.T($"Ricerca LAN non disponibile: {e.Message}", $"LAN search unavailable: {e.Message}", $"局域网搜索不可用：{e.Message}", $"區域網路搜尋無法使用：{e.Message}", $"LAN 検索は使えません：{e.Message}"));
+            Log.Write(L.T($"Ricerca LAN non disponibile: {e.Message}", $"LAN search unavailable: {e.Message}", $"局域网搜索不可用：{e.Message}", $"區域網路搜尋無法使用：{e.Message}", $"LAN 検索は使えません：{e.Message}", $"Búsqueda LAN no disponible: {e.Message}", $"Recherche LAN indisponible : {e.Message}", $"Busca na LAN indisponível: {e.Message}"));
             return;
         }
         using (udp)
@@ -89,10 +89,10 @@ public sealed class CompanionServer : IDisposable
             session.Closed += s =>
             {
                 _sessions.TryRemove(s, out _);
-                Log.Write(L.T("Disconnesso: ", "Disconnected: ", "已断开：", "已中斷連線：", "切断：") + s.Describe());
+                Log.Write(L.T("Disconnesso: ", "Disconnected: ", "已断开：", "已中斷連線：", "切断：", "Desconectado: ", "Déconnecté : ", "Desconectado: ") + s.Describe());
                 SessionsChanged?.Invoke();
             };
-            Log.Write(L.T($"Connessione da {session.Remote}", $"Connection from {session.Remote}", $"来自 {session.Remote} 的连接", $"來自 {session.Remote} 的連線", $"{session.Remote} から接続"));
+            Log.Write(L.T($"Connessione da {session.Remote}", $"Connection from {session.Remote}", $"来自 {session.Remote} 的连接", $"來自 {session.Remote} 的連線", $"{session.Remote} から接続", $"Conexión desde {session.Remote}", $"Connexion depuis {session.Remote}", $"Conexão de {session.Remote}"));
             _ = session.RunAsync();
         }
     }

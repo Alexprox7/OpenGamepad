@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -66,6 +67,8 @@ import org.opengamepad.motion.MotionController
 import org.opengamepad.motion.MotionSettings
 import org.opengamepad.net.ConnectTarget
 import org.opengamepad.net.ConnectionStatus
+import org.opengamepad.net.UPDATE_PAGE
+import org.opengamepad.net.Updates
 import org.opengamepad.net.WifiConnection
 import org.opengamepad.protocol.Buttons
 import org.opengamepad.protocol.ControllerState
@@ -360,7 +363,7 @@ class GamepadActivity : ComponentActivity() {
         lifecycleScope.launch {
             bluetooth.state.collect { state ->
                 if (state is BluetoothGamepad.State.Ready) afterBluetoothOn()
-                if (state is BluetoothGamepad.State.Failed) toast("Bluetooth: ${state.reason}")
+                if (state is BluetoothGamepad.State.Failed) tell(state.reason)
             }
         }
         lifecycleScope.launch {
@@ -511,7 +514,11 @@ class GamepadActivity : ComponentActivity() {
     private fun disconnect() {
         saver.exit()
         connection.disconnect()
-        bluetooth.disconnectHost()
+        when (bluetooth.state.value) {
+            // Not there yet: only turning Bluetooth mode off really gives up, at the next start too.
+            BluetoothGamepad.State.Registering, is BluetoothGamepad.State.Connecting -> disableBluetooth()
+            else -> bluetooth.disconnectHost()
+        }
         adb.disconnect()
         input.resetTouch()
         showPad = false
@@ -855,6 +862,33 @@ class GamepadActivity : ComponentActivity() {
             .apply { setReferenceCounted(false) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (model.checkUpdates) lifecycleScope.launch { checkUpdates() }
+    }
+
+    /** Asks the site at most once a day, and speaks at most once a week: the rest of the time it is only in the options. */
+    private suspend fun checkUpdates() {
+        val now = System.currentTimeMillis()
+        if (Updates.due(now, prefs.text("updates_at"), days = 1)) Updates.fetch()?.let {
+            prefs.setText("updates", it)
+            prefs.setText("updates_at", "$now")
+        }
+        if (!model.checkUpdates) return
+        val update = Updates.read(prefs.text("updates"), if (STORE) "play" else "github", str(R.string.language_tag), BuildConfig.VERSION_NAME)
+        model.update = update
+        if (update == null || model.guide != null || !Updates.due(now, prefs.text("updates_told"), days = 7)) return
+        prefs.setText("updates_told", "$now")
+        tell("${str(R.string.update_ready, update.version)}. ${update.news}".trim(), str(R.string.update_see)) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, UPDATE_PAGE.toUri())) }
+        }
+    }
+
+    /** In the bar of the menus, which has room for the whole text; the classic home and the controller have none. */
+    private fun tell(text: String, action: String? = null, run: () -> Unit = {}) {
+        if (model.oldHome || showPad) toast(text) else model.hint = Hint(text, action, run)
+    }
+
     override fun onDestroy() {
         if (wifiLock.isHeld) wifiLock.release()
         unregisterReceiver(pairingReceiver)
@@ -1047,10 +1081,11 @@ class GamepadActivity : ComponentActivity() {
     private fun enableBluetooth() {
         prefs.bluetoothEnabled = true
         BluetoothKeepAliveService.start(this)
-        bluetooth.start()
+        bluetooth.start(callLast = bluetoothNext.isNullOrEmpty())
     }
 
     private fun disableBluetooth() {
+        bluetoothNext = null
         restoreDeviceClass()
         prefs.bluetoothEnabled = false
         bluetooth.stop()
@@ -1144,6 +1179,8 @@ class GamepadActivity : ComponentActivity() {
         }
         // Screenshots: open the controller, optionally with a wheel already shown.
         if (intent.getBooleanExtra("pad", false)) showPad = true
+        // A new version, without waiting for one: read as if the site had just told it.
+        intent.getStringExtra("updates")?.let { prefs.setText("updates", it); prefs.setText("updates_at", "${System.currentTimeMillis()}"); prefs.setText("updates_told", "") }
         intent.getStringExtra("radial")?.let { macros.openRadial(it) }
         intent.getStringExtra("trial")?.let { t -> model.trial = Catalog.packs.flatMap { it.pieces }.firstOrNull { it.key == t } }
     }

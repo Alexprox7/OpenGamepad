@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <a href="https://alexprox7.github.io/opengamepad/test"><img src="docs/images/test-controller.svg" width="576" alt="Test your controller in the browser, with three small games"></a>
+</p>
+
+<p align="center">
   <a href="#download"><b>Download</b></a> ·
   <a href="#help-test-it-on-google-play"><b>Test it on Google Play</b></a> ·
   <a href="#support-the-project">Support</a> ·
@@ -69,6 +73,13 @@ Bluetooth depends on the phone: a few makers turn this feature off.
 
 ## Features
 
+**New in 1.9.0**
+
+- **Three more languages**: Spanish, Portuguese and French, in the app, in the companions and on the web pages.
+- **The app tells you when there is a new version** and what it brings, with a short notice at most once a week. It asks the project's
+  site once a day and sends nothing about you; *Options → Tell me about new versions* turns it off.
+- **A connection can be stopped** while it is being made, Bluetooth included.
+
 **New in 1.7.0**
 
 - **Gradual triggers**, if you turn them on: LT and RT are full at the touch and ease as the finger slides down, with a
@@ -112,11 +123,11 @@ Bluetooth depends on the phone: a few makers turn this feature off.
   [Shizuku](https://shizuku.rikka.app/). Volume up brings it back; if the app stops responding, a watchdog does
   it within 2.5 s.
 - **Finds PCs and consoles on the network by itself**; saved Fire TVs connect with one tap.
-- **Five languages**: English, Italian, Chinese (simplified and traditional) and Japanese, in the app and in the companions.
+- **Eight languages**: English, Italian, Spanish, Portuguese, French, Chinese (simplified and traditional) and Japanese, in the app and in the companions.
 
 ## Download
 
-> The app and the companions are available in English, Italian, Chinese and Japanese. Corrections
+> The app and the companions are available in English, Italian, Spanish, Portuguese, French, Chinese and Japanese. Corrections
 > from native speakers and new languages are welcome – see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 These links always give the latest version. The companion also has a [page of its own](https://alexprox7.github.io/opengamepad/pc), easy to open on the PC;

@@ -33,6 +33,7 @@ class OpenGamepadApp : Application() {
             private set
 
         /** Languages offered in the settings, named in their own language; "" = system. */
-        val LANGUAGES = listOf("en" to "English", "it" to "Italiano", "zh-Hans" to "简体中文", "zh-Hant" to "繁體中文", "ja" to "日本語")
+        val LANGUAGES = listOf("en" to "English", "it" to "Italiano", "es" to "Español", "fr" to "Français", "pt" to "Português",
+            "zh-Hans" to "简体中文", "zh-Hant" to "繁體中文", "ja" to "日本語")
     }
 }

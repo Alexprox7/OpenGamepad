@@ -298,7 +298,6 @@
     <string name="device_tv">テレビ</string>
     <string name="device_other">その他</string>
     <string name="go">プレイ</string>
-    <string name="go_wait">少々お待ちを…</string>
     <string name="change">変更</string>
     <string name="connect">接続</string>
     <string name="state_live">接続済み</string>
@@ -583,4 +582,10 @@
     <string name="sym_world">ワールド</string>
     <string name="sym_controls">操作</string>
     <string name="sym_numbers">数字</string>
+    <string name="language_tag">ja</string>
+    <string name="bt_taken">別のアプリがスマホを Bluetooth ゲームパッドとして使っています。そのアプリを閉じて、もう一度お試しください。</string>
+    <string name="update_ready">バージョン %1$s が公開されました</string>
+    <string name="update_see">見る</string>
+    <string name="update_check">新しいバージョンを知らせる</string>
+    <string name="update_check_note">1 日 1 回プロジェクトのサイトを確認します。あなたに関するデータは送りません</string>
 </resources>

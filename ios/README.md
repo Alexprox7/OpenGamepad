@@ -11,7 +11,7 @@ Android app.
   code with the Camera app opens OpenGamepad and connects.
 - Rumble becomes haptic taps on the phone.
 - Dark theme, or OLED black (pure black) under *Appearance* on the connection screen.
-- English, Italian, Chinese (simplified and traditional) and Japanese, picked from the system language
+- English, Italian, Spanish, Portuguese, French, Chinese (simplified and traditional) and Japanese, picked from the system language
   (English otherwise).
 
 Not available on iOS: Bluetooth HID mode (iOS apps cannot act as a Bluetooth gamepad), panel off,

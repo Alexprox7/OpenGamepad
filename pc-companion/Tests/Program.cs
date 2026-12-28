@@ -51,6 +51,11 @@ phone.Say(Report(0));
 await running.WaitAsync(TimeSpan.FromSeconds(2));
 Check(phone.Sent.Count == 0, "without a controller the phone is never told to stay still");
 
+// The system language chooses the texts; the Linux names come with an encoding.
+Check(L.Pick("pt-BR") == 7 && L.Pick("es-419") == 5 && L.Pick("fr") == 6 && L.Pick("it-IT") == 0, "Spanish, French, Portuguese and Italian are chosen");
+Check(L.Pick("zh-TW") == 3 && L.Pick("zh-Hant-HK") == 3 && L.Pick("zh-CN") == 2, "both kinds of Chinese are told apart");
+Check(L.Pick("de-DE") == 1 && L.Pick("C") == 1 && L.Pick("") == 1, "every other language falls back to English");
+
 sealed class FakePad : IVirtualPad
 {
     public ControllerState Last;

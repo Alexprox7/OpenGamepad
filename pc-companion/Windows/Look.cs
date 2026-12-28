@@ -16,7 +16,7 @@ internal static class Look
 
     private static readonly PrivateFontCollection Files = new();
     // Archivo has no Chinese or Japanese: those languages use the system's own typeface.
-    private static readonly string? SystemFont = L.T("", "", "Microsoft YaHei UI", "Microsoft JhengHei UI", "Yu Gothic UI") is { Length: > 0 } name ? name : null;
+    private static readonly string? SystemFont = L.T("", "", "Microsoft YaHei UI", "Microsoft JhengHei UI", "Yu Gothic UI", "", "", "") is { Length: > 0 } name ? name : null;
 
     static Look()
     {

@@ -80,7 +80,7 @@ class Play(
     val onChange: () -> Unit = {},
     val onGo: () -> Unit = {},
 ) {
-    val goText get() = str(if (busy) R.string.go_wait else R.string.go)
+    val goText get() = str(if (busy) R.string.stop_connecting else R.string.go)
 
     companion object {
         /** For thumbnails and trials of a theme. */
@@ -107,7 +107,7 @@ fun ColumnScope.Now(play: Play, size: Float = 29f, weight: Int = 800, waySize: F
         Link(str(R.string.change), onClick = play.onChange)
     }
     Ways(play, size = waySize, gap = gap)
-    BigButton(play.goText, Modifier.padding(top = 14.dp), enabled = !play.busy, onClick = play.onGo)
+    BigButton(play.goText, Modifier.padding(top = 14.dp), onClick = play.onGo)
 }
 
 @Composable
@@ -184,7 +184,7 @@ fun PocketPlay(play: Play) = Column(Modifier.fillMaxSize().padding(horizontal = 
     }
     Dial(play, Modifier.align(Alignment.CenterHorizontally).weight(1f))
     Ways(play)
-    BigButton(play.goText, Modifier.padding(top = 18.dp, bottom = 18.dp), enabled = !play.busy, size = 24f, height = 74f, onClick = play.onGo)
+    BigButton(play.goText, Modifier.padding(top = 18.dp, bottom = 18.dp), size = 24f, height = 74f, onClick = play.onGo)
 }
 
 /** The dial can be turned with a drag, tapped to go to the next device, or set from its labels. */
@@ -305,6 +305,6 @@ fun YoursPlay(play: Play) = Column(Modifier.fillMaxSize()) {
             Link(str(R.string.change), onClick = play.onChange)
         }
         Ways(play, gap = 4, height = 50f)
-        BigButton(play.goText, Modifier.padding(top = 16.dp), enabled = !play.busy, onClick = play.onGo)
+        BigButton(play.goText, Modifier.padding(top = 16.dp), onClick = play.onGo)
     }
 }

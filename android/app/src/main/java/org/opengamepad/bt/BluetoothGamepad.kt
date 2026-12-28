@@ -39,6 +39,8 @@ class BluetoothGamepad(private val context: Context) {
     private val adapter get() = manager?.adapter
     private val executor = Executors.newSingleThreadExecutor()
 
+    /** The registration asked for or in use: null while off. What older ones still report is ignored. */
+    private var link: Link? = null
     private var hid: BluetoothHidDevice? = null
     private var host: BluetoothDevice? = null
     private val prefs = context.getSharedPreferences("bluetooth", Context.MODE_PRIVATE)
@@ -47,7 +49,7 @@ class BluetoothGamepad(private val context: Context) {
     var profile: HidProfile = GenericGamepadProfile()
         set(value) {
             if (value.id == field.id) return
-            val wasOn = hid != null
+            val wasOn = link != null
             if (wasOn) stop()
             field = value
             if (wasOn) start()
@@ -70,7 +72,8 @@ class BluetoothGamepad(private val context: Context) {
 
     val isSupported: Boolean get() = adapter != null
 
-    fun start() {
+    /** [callLast]: call the last host too. Not when another one is chosen: two calls at once can leave a PC refusing the next ones. */
+    fun start(callLast: Boolean = true) {
         val adapter = adapter
         if (adapter == null) {
             _state.value = State.Unsupported
@@ -80,41 +83,56 @@ class BluetoothGamepad(private val context: Context) {
             _state.value = State.Failed(str(R.string.bt_off))
             return
         }
-        if (hid != null) return
+        if (link != null) return
+        val link = Link(callLast)
+        this.link = link
         applyName()
         _state.value = State.Registering
         val ok = adapter.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 val device = proxy as BluetoothHidDevice
+                // Stopped while Android was still answering.
+                if (this@BluetoothGamepad.link !== link) return adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, device)
                 hid = device
-                device.registerApp(this@BluetoothGamepad.profile.sdp, null, QOS, executor, callback)
+                // Android gives this role to one app at a time, and refuses the others without calling back.
+                if (!device.registerApp(this@BluetoothGamepad.profile.sdp, null, QOS, executor, link)) {
+                    release()
+                    _state.value = State.Failed(str(R.string.bt_taken))
+                }
             }
 
             override fun onServiceDisconnected(profile: Int) {
+                if (this@BluetoothGamepad.link !== link) return
+                this@BluetoothGamepad.link = null
                 hid = null
                 host = null
                 _state.value = State.Off
             }
         }, BluetoothProfile.HID_DEVICE)
-        if (!ok) _state.value = State.Unsupported
+        if (!ok) {
+            this.link = null
+            _state.value = State.Unsupported
+        }
     }
 
-    private val callback = object : BluetoothHidDevice.Callback() {
+    private inner class Link(private val callLast: Boolean) : BluetoothHidDevice.Callback() {
         override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
             Log.i(TAG, "app registered=$registered plugged=${pluggedDevice?.address}")
+            if (link !== this) return
             if (!registered) {
-                host = null
-                if (_state.value !is State.Off) _state.value = State.Failed(str(R.string.hid_rejected))
+                release()
+                _state.value = State.Failed(str(R.string.hid_rejected))
                 return
             }
             _state.value = State.Ready
             // A host that was connected before reconnects by itself; otherwise try it.
-            pluggedDevice?.let { hid?.connect(it) }
+            if (callLast) pluggedDevice?.let { hid?.connect(it) }
         }
 
         override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
             val name = device.name ?: device.address
             Log.i(TAG, "connection $name -> $state")
+            if (link !== this) return
             when (state) {
                 BluetoothProfile.STATE_CONNECTING -> _state.value = State.Connecting(name)
                 BluetoothProfile.STATE_CONNECTED -> {
@@ -207,15 +225,19 @@ class BluetoothGamepad(private val context: Context) {
     }
 
     fun stop() {
-        val device = hid ?: return
-        host?.let { device.disconnect(it) }
-        device.unregisterApp()
-        adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, device)
+        host?.let { hid?.disconnect(it) }
+        hid?.unregisterApp()
+        release()
+        restoreName()
+        _state.value = State.Off
+    }
+
+    private fun release() {
+        link = null
+        hid?.let { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, it) }
         hid = null
         host = null
         profile.detach()
-        restoreName()
-        _state.value = State.Off
     }
 
     companion object {

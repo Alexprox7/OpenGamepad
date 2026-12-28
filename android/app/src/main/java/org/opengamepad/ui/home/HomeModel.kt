@@ -7,7 +7,9 @@ import androidx.compose.runtime.setValue
 import org.opengamepad.BuildConfig
 import org.opengamepad.Prefs
 import org.opengamepad.R
+import android.os.SystemClock
 import org.opengamepad.net.ConnectTarget
+import org.opengamepad.net.Update
 import org.opengamepad.net.FoundHost
 import org.opengamepad.screen.ShizukuScreen
 import org.opengamepad.str
@@ -131,6 +133,11 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
     private val colours = mutableStateMapOf<String, Int>()
     private var bought by Kept(prefs.text("bought").split(' ').filter { it.isNotEmpty() }.toSet()) { prefs.setText("bought", it.joinToString(" ")) }
     val owned get() = Catalog.gifts + bought
+
+    // ---- new versions
+    var checkUpdates by flag("check_updates", true)
+    /** A version newer than this one, once the site has told. */
+    var update by mutableStateOf<Update?>(null)
 
     // ---- favourites
     /** Keys of the favourite themes and controllers, in the order they were added. */
@@ -265,8 +272,12 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
         if (place(Device.TV, Way.WIFI)?.address == address) setPlace(name, address, Device.TV, Way.WIFI)
     }
 
-    /** The big button: opens the controller, connecting first when needed. */
-    fun play() { if (live) host.openPad() else connect() }
+    /** The big button: opens the controller, connecting first when needed; while connecting it gives up. */
+    fun play() { if (live) host.openPad() else if (busy) stop() else connect() }
+
+    /** Not in the first moment: a double tap on Play would undo itself. */
+    fun stop() { if (SystemClock.elapsedRealtime() - asked > 800) host.disconnect() }
+    private var asked = 0L
 
     /** Checks what the chosen way needs, asks for it in the sheet, then connects. [tvName]: name to save a new TV with, null = do not save. */
     fun connect(tvName: String? = "") {
@@ -296,6 +307,7 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
         }
         if (device != Device.TV && way == Way.WIFI && at != null && ':' !in at.address) setPlace(at.name, "${at.address}:${ConnectTarget.COMPANION_PORT}")
         sheet = false
+        asked = SystemClock.elapsedRealtime()
         host.connect(device, way, place())
     }
 
@@ -325,7 +337,9 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
                 else -> at.address.removeSuffix(":${ConnectTarget.COMPANION_PORT}")
             },
             live = live, busy = busy,
-            onDevice = { if (!busy) choose(it) }, onWay = { if (!busy) choose(device, it) },
+            // Another choice gives up the connection in progress.
+            onDevice = { if (busy && it != device) host.disconnect(); if (!busy || it != device) choose(it) },
+            onWay = { if (busy && it != way) host.disconnect(); choose(device, it) },
             onChange = { problem = null; sheet = true }, onGo = ::play,
         )
     }

@@ -6,7 +6,7 @@ import androidx.annotation.StringRes
 val STORE get() = BuildConfig.FLAVOR == "play" && !BuildConfig.DEBUG
 
 /**
- * Text in the system language (values/ is English, the fallback; also it, zh-Hans, zh-Hant, ja).
+ * Text in the system language (values/ is English, the fallback; also it, es, fr, pt, zh-Hans, zh-Hant, ja).
  * Works outside the UI too, through the application context.
  */
 fun str(@StringRes id: Int, vararg args: Any): String =

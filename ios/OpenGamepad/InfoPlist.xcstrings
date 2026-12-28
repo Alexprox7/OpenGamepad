@@ -10,6 +10,18 @@
             "value": "OpenGamepad looks for the companion and the Switch sysmodule on your Wi-Fi network and sends the controller input to them."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGamepad busca el companion y el sysmodule de Switch en tu red Wi-Fi y les envía lo que haces con el mando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenGamepad cherche le companion et le sysmodule Switch sur votre réseau Wi-Fi et leur envoie les commandes de la manette."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -20,6 +32,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenGamepad は Wi-Fi ネットワーク上でコンパニオンと Switch の sysmodule を探し、コントローラーの入力を送信します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenGamepad procura o companion e o sysmodule do Switch na sua rede Wi-Fi e envia a eles os comandos do controle."
           }
         },
         "zh-Hans": {

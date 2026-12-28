@@ -32,6 +32,7 @@ import org.opengamepad.BuildConfig
 import org.opengamepad.OpenGamepadApp
 import org.opengamepad.R
 import org.opengamepad.STORE
+import org.opengamepad.net.UPDATE_PAGE
 import org.opengamepad.ScreenOrientation
 import org.opengamepad.motion.AxisPreset
 import org.opengamepad.motion.GyroMode
@@ -134,6 +135,7 @@ fun OptionsPage(m: HomeModel, parts: Parts) = Page(str(R.string.nav_options)) {
     val o = parts.options
     val uri = LocalUriHandler.current
     val theme = Catalog.theme(m.themeId)
+    m.update?.let { Rows(Modifier.padding(bottom = 14.dp), { GoRow(str(R.string.update_ready, it.version), it.news.ifEmpty { null }) { uri.openUri(UPDATE_PAGE) } }) }
     Rows(
         Modifier,
         { GoRow(str(R.string.themes), str(R.string.themes_row, str(theme.title), str(Catalog.skin(m.skinId).title))) { m.open(Sub.THEMES) } },
@@ -161,7 +163,8 @@ fun OptionsPage(m: HomeModel, parts: Parts) = Page(str(R.string.nav_options)) {
         { GoRow(str(R.string.guide_again), str(R.string.guide_again_note)) { m.guide = 0 } },
         { SwitchRow(str(R.string.show_nub), str(R.string.show_nub_note), m.showNub) { m.showNub = it } },
         { GoRow(str(R.string.source), str(R.string.source_note)) { uri.openUri(SOURCE) } },
-        { GoRow(str(R.string.privacy)) { uri.openUri(PRIVACY) } },
+        { GoRow(str(R.string.privacy)) { uri.openUri(PRIVACY + "#" + str(R.string.language_tag)) } },
+        { SwitchRow(str(R.string.update_check), str(R.string.update_check_note), m.checkUpdates) { on -> m.checkUpdates = on; if (!on) m.update = null } },
         { GoRow(str(R.string.version), value = BuildConfig.VERSION_NAME) { if (++taps % 5 == 0) m.choir = true } },
     )
     if (!STORE) {

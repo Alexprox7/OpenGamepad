@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.9.0 – 2026-12-28
+
+### Android app
+- **Spanish, Portuguese and French**, for eight languages in all. Corrections from native speakers are welcome.
+- **New versions**: the app says when there is one and what it brings, with a short notice at most once a week and a line at the top
+  of *Options*. It reads a small file on the project's site once a day and sends nothing about you or the phone. The switch is in
+  *Options → Tell me about new versions*.
+- **A connection can be stopped**: while it connects the big button says *Stop*, and choosing another device or another way stops it too.
+- **Two copies of the app on one phone** no longer block each other. Android lets one app at a time be a Bluetooth controller: the second
+  one used to wait for ever, and now says what to do.
+- **Choosing a Bluetooth device** no longer calls the previous one at the same time, which could leave the PC refusing the phone.
+
+### Windows and Linux companions
+- **Spanish, Portuguese and French.**
+- The Windows window is wider: with a scaled screen some texts were cut.
+- A button opens the [controller test](https://alexprox7.github.io/opengamepad/test); on Linux the address is in the terminal.
+
+### iOS app
+- **Spanish, Portuguese and French.**
+
+### Website
+- The controller test, the companion page and the privacy policy are in the same eight languages.
+
 ## 1.8.0 – 2026-12-27
 
 If the phone is already paired with a Windows PC or a Mac, **remove it there and pair it again**: computers remember the old

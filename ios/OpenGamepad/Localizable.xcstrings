@@ -4,6 +4,18 @@
     "Appearance": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apariencia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparence"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14,6 +26,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "外観"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparência"
           }
         },
         "zh-Hans": {
@@ -33,6 +51,18 @@
     "Connect": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -43,6 +73,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
           }
         },
         "zh-Hans": {
@@ -62,6 +98,18 @@
     "Connecting to %@…": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando con %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à %@…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -72,6 +120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ に接続中…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando a %@…"
           }
         },
         "zh-Hans": {
@@ -91,6 +145,18 @@
     "Connection closed by the host": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El otro dispositivo ha cerrado la conexión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion fermée par l’autre appareil"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -101,6 +167,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ホストが接続を閉じました"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O outro dispositivo encerrou a conexão"
           }
         },
         "zh-Hans": {
@@ -120,6 +192,18 @@
     "Connection lost: %@": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión perdida: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion perdue : %@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -130,6 +214,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続が切れました：%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexão perdida: %@"
           }
         },
         "zh-Hans": {
@@ -149,6 +239,18 @@
     "Controller connected: %@": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mando conectado: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manette connectée : %@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -159,6 +261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "コントローラー接続済み：%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controle conectado: %@"
           }
         },
         "zh-Hans": {
@@ -178,6 +286,18 @@
     "Could not connect to %@: %@": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido conectar con %1$@: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de se connecter à %1$@ : %2$@"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -188,6 +308,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ に接続できません：%2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível conectar a %1$@: %2$@"
           }
         },
         "zh-Hans": {
@@ -207,6 +333,18 @@
     "Dark": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -217,6 +355,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ダーク"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuro"
           }
         },
         "zh-Hans": {
@@ -236,6 +380,18 @@
     "Disconnect": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -246,6 +402,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "切断"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
           }
         },
         "zh-Hans": {
@@ -265,6 +427,18 @@
     "IP:port (e.g. 192.168.1.10:47800)": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP:puerto (p. ej. 192.168.1.10:47800)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP:port (ex. 192.168.1.10:47800)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -275,6 +449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "IP:ポート（例：192.168.1.10:47800）"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP:porta (ex.: 192.168.1.10:47800)"
           }
         },
         "zh-Hans": {
@@ -294,6 +474,18 @@
     "Needs the companion (Windows, Linux) or the Switch sysmodule on the same Wi‑Fi network.": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hace falta el companion (Windows, Linux) o el sysmodule de Switch en la misma red Wi‑Fi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut le companion (Windows, Linux) ou le sysmodule Switch sur le même réseau Wi‑Fi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -304,6 +496,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "同じ Wi‑Fi ネットワーク上にコンパニオン（Windows、Linux）または Switch の sysmodule が必要です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É preciso ter o companion (Windows, Linux) ou o sysmodule do Switch na mesma rede Wi‑Fi."
           }
         },
         "zh-Hans": {
@@ -323,6 +521,18 @@
     "OLED black": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negro OLED"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir OLED"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -333,6 +543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OLED ブラック"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preto OLED"
           }
         },
         "zh-Hans": {
@@ -352,6 +568,18 @@
     "OLED black uses pure black: on OLED screens black pixels stay off.": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negro OLED usa el negro puro: en las pantallas OLED los píxeles negros quedan apagados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir OLED utilise le noir pur : sur les écrans OLED, les pixels noirs restent éteints."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -362,6 +590,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OLED ブラックは純黒を使用：OLED 画面では黒いピクセルが消灯します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preto OLED usa o preto puro: em telas OLED os pixels pretos ficam apagados."
           }
         },
         "zh-Hans": {
@@ -381,6 +615,18 @@
     "Scan the companion's QR code with the Camera, search the network or type the address.": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea el código QR del companion con la Cámara, busca en la red o escribe la dirección."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez le code QR du companion avec l’Appareil photo, cherchez sur le réseau ou saisissez l’adresse."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -391,6 +637,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "カメラでコンパニオンの QR コードを読み取るか、ネットワークを検索するか、アドレスを入力してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leia o código QR do companion com a Câmera, procure na rede ou digite o endereço."
           }
         },
         "zh-Hans": {
@@ -410,6 +662,18 @@
     "Search the network": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en la red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher sur le réseau"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -420,6 +684,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ネットワークを検索"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurar na rede"
           }
         },
         "zh-Hans": {
@@ -439,6 +709,18 @@
     "Searching…": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -449,6 +731,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "検索中…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurando…"
           }
         },
         "zh-Hans": {
@@ -468,6 +756,18 @@
     "invalid handshake reply": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "respuesta de conexión no válida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "réponse de connexion non valide"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -478,6 +778,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ハンドシェイク応答が無効です"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "resposta de conexão inválida"
           }
         },
         "zh-Hans": {
@@ -497,6 +803,18 @@
     "no response": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin respuesta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune réponse"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -507,6 +825,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "応答なし"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sem resposta"
           }
         },
         "zh-Hans": {
@@ -526,6 +850,18 @@
     "player %lld": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jugador %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "joueur %lld"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -536,6 +872,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "プレイヤー %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jogador %lld"
           }
         },
         "zh-Hans": {
@@ -555,6 +897,18 @@
     "timed out": {
       "extractionState": "manual",
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiempo de espera agotado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "délai dépassé"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -565,6 +919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "タイムアウト"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tempo esgotado"
           }
         },
         "zh-Hans": {

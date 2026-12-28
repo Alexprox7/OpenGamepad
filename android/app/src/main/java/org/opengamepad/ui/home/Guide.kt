@@ -149,7 +149,7 @@ fun Guide(m: HomeModel, step: Int) {
                         Steps(how(m.device, chosen!!).steps.toList(), 17f)
                         if (m.device == Device.PC && chosen != Way.BLUETOOTH) GetCompanion()
                         if (m.device.ways.size > 1) Link(str(R.string.guide_other_way)) { chosen = null }
-                        BigButton(str(if (m.busy) R.string.state_busy else R.string.connect), enabled = !m.busy) { m.problem = null; m.sheet = true }
+                        BigButton(str(if (m.busy) R.string.stop_connecting else R.string.connect)) { if (m.busy) m.stop() else { m.problem = null; m.sheet = true } }
                     }
                     else -> {
                         var hits by remember { mutableIntStateOf(0) }

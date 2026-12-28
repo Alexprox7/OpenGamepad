@@ -298,7 +298,6 @@
     <string name="device_tv">TV</string>
     <string name="device_other">Other</string>
     <string name="go">Play</string>
-    <string name="go_wait">One moment…</string>
     <string name="change">Change</string>
     <string name="connect">Connect</string>
     <string name="state_live">Connected</string>
@@ -583,4 +582,10 @@
     <string name="sym_world">World</string>
     <string name="sym_controls">Controls</string>
     <string name="sym_numbers">Numbers</string>
+    <string name="language_tag">en</string>
+    <string name="bt_taken">Another app is already using the phone as a Bluetooth gamepad. Close it and try again.</string>
+    <string name="update_ready">Version %1$s is ready</string>
+    <string name="update_see">See</string>
+    <string name="update_check">Tell me about new versions</string>
+    <string name="update_check_note">Asks the project’s site once a day, with no data about you</string>
 </resources>

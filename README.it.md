@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <a href="https://alexprox7.github.io/opengamepad/test"><img src="docs/images/it/test-controller.svg" width="576" alt="Prova il controller nel browser, con tre piccoli giochi"></a>
+</p>
+
+<p align="center">
   <a href="#download"><b>Download</b></a> ·
   <a href="#aiutami-a-provarla-su-google-play"><b>Provala su Google Play</b></a> ·
   <a href="#sostieni-il-progetto">Sostieni</a> ·
@@ -69,6 +73,13 @@ Il Bluetooth dipende dal telefono: alcuni produttori disattivano questa funzione
 
 ## Funzioni
 
+**Novità della 1.9.0**
+
+- **Tre lingue in più**: spagnolo, portoghese e francese, nell'app, nei companion e nelle pagine web.
+- **L'app avvisa quando c'è una versione nuova** e dice che cosa porta, con un breve avviso al massimo una volta a settimana. Lo chiede
+  al sito del progetto una volta al giorno e non manda nulla di te; si spegne in *Opzioni → Avvisami delle versioni nuove*.
+- **Un collegamento si può interrompere** mentre è in corso, anche in Bluetooth.
+
 **Novità della 1.7.0**
 
 - **Grilletti graduali**, se li attivi: LT e RT sono pieni al tocco e si alleggeriscono scorrendo il dito in basso, con
@@ -112,7 +123,7 @@ Il Bluetooth dipende dal telefono: alcuni produttori disattivano questa funzione
   anche LCD, con [Shizuku](https://shizuku.rikka.app/). Volume su lo riaccende; se l'app smette di rispondere ci
   pensa un watchdog entro 2,5 s.
 - **Trova da solo PC e console nella rete**; le Fire TV salvate si collegano con un tocco.
-- **Cinque lingue**: inglese, italiano, cinese (semplificato e tradizionale) e giapponese, nell'app e nei companion.
+- **Otto lingue**: inglese, italiano, spagnolo, portoghese, francese, cinese (semplificato e tradizionale) e giapponese, nell'app e nei companion.
 
 ## Download
 

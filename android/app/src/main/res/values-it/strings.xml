@@ -298,7 +298,6 @@
     <string name="device_tv">TV</string>
     <string name="device_other">Altro</string>
     <string name="go">Gioca</string>
-    <string name="go_wait">Un attimo…</string>
     <string name="change">Cambia</string>
     <string name="connect">Collega</string>
     <string name="state_live">Collegato</string>
@@ -583,4 +582,10 @@
     <string name="sym_world">Mondo</string>
     <string name="sym_controls">Comandi</string>
     <string name="sym_numbers">Numeri</string>
+    <string name="language_tag">it</string>
+    <string name="bt_taken">Un’altra app usa già il telefono come controller Bluetooth. Chiudila e riprova.</string>
+    <string name="update_ready">È pronta la versione %1$s</string>
+    <string name="update_see">Vedi</string>
+    <string name="update_check">Avvisami delle versioni nuove</string>
+    <string name="update_check_note">Guarda sul sito del progetto una volta al giorno, senza inviare dati su di te</string>
 </resources>
