@@ -143,7 +143,7 @@ static OgConfig loadConfig(char *hostName, size_t size) {
 		else if (!strcmp(name, "motion")) c.motion = n > 0 && n < 3 ? n : 0;
 		else if (!strcmp(name, "screens")) c.screens = n > 0 && n < 3 ? n : 0;
 		else if (!strcmp(name, "host")) snprintf(c.host, sizeof c.host, "%.15s", value);
-		else if (!strcmp(name, "name")) snprintf(hostName, size, "%s", value);
+		else if (!strcmp(name, "name")) snprintf(hostName, size, "%.31s", value);
 		else if (!strcmp(name, "id")) c.id = strtoull(value, NULL, 16);
 	}
 	if (f) fclose(f);
