@@ -9,9 +9,9 @@
     <AssemblyName>OpenGamepadCompanion</AssemblyName>
     <RootNamespace>OpenGamepad.Companion</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.9.0</Version>
+    <Version>1.10.0</Version>
     <Product>OpenGamepad Companion</Product>
-    <Description>Turns the OpenGamepad Android app into a virtual Xbox 360 controller.</Description>
+    <Description>Turns the OpenGamepad Android app into a virtual Xbox 360 or PlayStation controller.</Description>
     <Copyright>OpenGamepad contributors · AGPL-3.0-or-later</Copyright>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- One file with .NET inside: nothing to install but the driver. -->
@@ -26,6 +26,18 @@
     <!-- Two weights of Archivo (SIL OFL, licence in android/licenses/fonts), Latin only. -->
     <EmbeddedResource Include="fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
+
+  <!-- adb for the cable, from the platform-tools of the PC that builds: set PlatformTools when they are elsewhere. -->
+  <PropertyGroup>
+    <PlatformTools Condition="'$(PlatformTools)' == '' And Exists('$(ANDROID_HOME)\platform-tools\adb.exe')">$(ANDROID_HOME)\platform-tools</PlatformTools>
+    <PlatformTools Condition="'$(PlatformTools)' == ''">C:\platform-tools</PlatformTools>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(PlatformTools)\adb.exe')">
+    <EmbeddedResource Include="$(PlatformTools)\adb.exe;$(PlatformTools)\AdbWinApi.dll;$(PlatformTools)\AdbWinUsbApi.dll;$(PlatformTools)\NOTICE.txt" LogicalName="adb/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="NeedAdb" BeforeTargets="PrepareForPublish">
+    <Error Condition="!Exists('$(PlatformTools)\adb.exe')" Text="Android platform-tools not found: set PlatformTools to their folder." />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />

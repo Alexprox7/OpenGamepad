@@ -49,6 +49,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.opengamepad.adb.AdbGamepad
 import org.opengamepad.amiibo.AmiiboController
@@ -294,13 +295,14 @@ class GamepadActivity : ComponentActivity() {
         )
 
         motion = MotionController(this, input, MotionSettings.parse(prefs.motionJson), { prefs.motionJson = it.toJson() }, switchAddress())
-        // Gyro passthrough: type 17 to the Switch sysmodule, IMU fields of the Bluetooth Pro Controller.
+        // Gyro passthrough: type 17 to the Switch sysmodule and the PC companion, IMU fields of the Bluetooth Pro Controller.
         motion.onSample = { sample ->
             sample?.let {
-                // The axis preset only concerns the Switch sysmodule (the Bluetooth Pro Controller
-                // and DSU have their own conversions).
+                // The axis preset only concerns the Switch sysmodule (the companion, the Bluetooth Pro
+                // Controller and DSU have their own conversions).
                 val s = motion.settings.value
-                connection.sendMotion(if (s.axes == AxisPreset.CAPPY) it.flippedAccelXY() else it.scaledGyro(s.kartGain))
+                val onSwitch = (connection.status.value as? ConnectionStatus.Connected)?.pcOs?.startsWith("Switch") == true
+                connection.sendMotion(if (!onSwitch) it else if (s.axes == AxisPreset.CAPPY) it.flippedAccelXY() else it.scaledGyro(s.kartGain))
             }
             bluetooth.sendMotion(sample)
         }
@@ -313,6 +315,12 @@ class GamepadActivity : ComponentActivity() {
             bluetooth.linuxPc = it
             // A computer that is already connected keeps what it learnt when it was paired.
             if (bluetooth.state.value !is BluetoothGamepad.State.Connected) describeGamepad()
+        } }
+        connection.playStation = model.asPlayStation
+        lifecycleScope.launch { snapshotFlow { model.asPlayStation }.drop(1).collect {
+            connection.playStation = it
+            // The controller is created with the connection: the PC gets the new one at once.
+            if (model.link.live && model.link.device == Device.PC && model.link.way != Way.BLUETOOTH) target?.let(::connectTo)
         } }
         lifecycleScope.launch { amiiboLibrary.load() }
         lifecycleScope.launch { connection.hostMessages.collect(amiibo::onHostMessage) }
@@ -450,6 +458,7 @@ class GamepadActivity : ComponentActivity() {
             if (model.device != device) model.setPlace(model.place()?.name.orEmpty(), "${t.hosts.first()}:${t.port}", device, way)
         }
         if (model.device != device || model.way != way) model.choose(device, way)
+        if (device == Device.PC && way != Way.BLUETOOTH && model.asPlayStation && (connection.status.value as? ConnectionStatus.Connected)?.playStation == false) toast(str(R.string.pad_kind_refused))
         val name = (bluetooth.state.value as? BluetoothGamepad.State.Connected)?.name
         if (way == Way.BLUETOOTH) model.paired.firstOrNull { it.second == name }?.let { model.setPlace(it.second, it.first) }
         model.sheet = false
@@ -616,19 +625,22 @@ class GamepadActivity : ComponentActivity() {
         val player = if (link.way == Way.BLUETOOTH) switchPlayer else playerLed
         var picking by remember { mutableStateOf(false) }
         val functions = buildList {
-            if (motion.hasGyro) add(PadFunction(str(R.string.fn_sensor), Glyphs.gyro, s.gyro) {
+            // The sensor is for the hosts that read it; everywhere else the phone can aim with the right stick.
+            val console = model.device == Device.SWITCH
+            if (motion.hasGyro && !console) add(PadFunction(str(R.string.fn_aim), Glyphs.aim, s.aim) { motion.update { it.copy(aim = !it.aim) } })
+            if (motion.hasGyro && (console || model.asPlayStation || s.gyro)) add(PadFunction(str(R.string.fn_sensor), Glyphs.gyro, s.gyro) {
                 motion.update { it.copy(gyro = !it.gyro) }
-                if (motion.settings.value.gyro && !prefs.motionHintShown) {
+                if (console && motion.settings.value.gyro && !prefs.motionHintShown) {
                     prefs.motionHintShown = true
                     toast(str(R.string.sensor_hint))
                 }
             })
             if (motion.hasTilt) add(PadFunction(str(R.string.fn_steer), Glyphs.steer, s.steering) { motion.update { it.copy(steering = !it.steering) } })
-            if (s.gyro || s.steering) add(PadFunction(str(R.string.center), Glyphs.center) {
+            if (console && s.gyro || s.steering) add(PadFunction(str(R.string.center), Glyphs.center) {
                 // Sensor: the console takes the current position as neutral; steering: the app does.
                 if (s.gyro) connection.sendControl(Wire.TYPE_MOTION_RECENTER, ByteArray(0)) else motion.recenter()
             })
-            if (s.gyro) {
+            if (console && s.gyro) {
                 val kart = s.axes == AxisPreset.KART
                 add(PadFunction(if (kart) "Kart" else str(R.string.axes_throw), if (kart) Glyphs.kart else Glyphs.cap) {
                     motion.update { it.copy(axes = if (kart) AxisPreset.CAPPY else AxisPreset.KART) }

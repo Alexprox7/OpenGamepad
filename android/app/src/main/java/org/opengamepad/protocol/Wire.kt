@@ -36,6 +36,12 @@ object Wire {
     val EXTENSION_MAGIC = "OGP".toByteArray(Charsets.US_ASCII)
     const val EXTENSION_VERSION: Byte = 1
 
+    /** Device id (big-endian, as the original), then for our own hosts the marker, its version and the controller to show. */
+    fun hello(deviceId: Long, openGamepad: Boolean, playStation: Boolean): ByteArray {
+        val id = ByteBuffer.allocate(8).putLong(deviceId).array()
+        return if (openGamepad) id + EXTENSION_MAGIC + EXTENSION_VERSION + (if (playStation) 1 else 0) else id
+    }
+
     fun frame(type: Int, sequence: Int, payload: ByteArray): ByteArray {
         val total = HEADER_SIZE + payload.size
         return ByteBuffer.allocate(total).order(ByteOrder.LITTLE_ENDIAN)

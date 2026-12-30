@@ -18,7 +18,7 @@ import java.net.NetworkInterface
 import kotlin.math.sqrt
 
 /**
- * Reads the phone's motion sensors and turns them into tilt steering and shake presses (into
+ * Reads the phone's motion sensors and turns them into tilt steering, aim and shake presses (into
  * [GamepadInput]) and into raw motion samples for hosts that understand gyro ([onSample]) and
  * for the DSU server. Sensors run only while the activity is resumed and a mode needs them.
  */
@@ -52,7 +52,7 @@ class MotionController(
 
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
-    private var resumed = false
+    @Volatile private var resumed = false
     private var registered = emptySet<Sensor>()
     private var registeredRate = 0
     private var gyroActive = false
@@ -75,10 +75,11 @@ class MotionController(
     fun update(transform: (MotionSettings) -> MotionSettings) {
         val old = _settings.value
         var new = transform(old)
-        // The motion sensor and tilt steering exclude each other: with both on, shaking the
+        // One mode at a time, the one just chosen: with the sensor and steering on, shaking the
         // phone like a Joy-Con would also tilt it and walk the character.
-        if (new.gyro && !old.gyro) new = new.copy(steering = false)
-        if (new.steering && !old.steering) new = new.copy(gyro = false)
+        if (new.gyro && !old.gyro) new = new.with(MotionMode.SENSOR)
+        if (new.steering && !old.steering) new = new.with(MotionMode.STEER)
+        if (new.aim && !old.aim) new = new.with(MotionMode.AIM)
         if (new == old) return
         // Turning steering (or the Y axis) on takes the current position as the center.
         if ((new.steering && !old.steering) || (new.pitchY && !old.pitchY)) recenterPending = true
@@ -157,6 +158,7 @@ class MotionController(
         if (!(resumed && s.steering) || !hasTilt) _steer.value = null
         // Leaving a mode must not leave the stick deflected or the button held.
         if (!resumed || !s.steering) setOutput { it.copy(leftX = 0, leftY = 0) }
+        if (!resumed || !s.aim) input.aim(0f, 0f, 0f)
         if (!s.pitchY) setOutput { it.copy(leftY = 0) }
         if (!resumed || !s.shake) setOutput { ControllerState(leftX = it.leftX, leftY = it.leftY) }
     }
@@ -239,6 +241,12 @@ class MotionController(
         val sample = MotionSample(timestampNs, accel[0], accel[1], accel[2], gyro[0], gyro[1], gyro[2])
         if (s.gyro) onSample(if (s.gyroMode == GyroMode.SHAKE) shakeOnly(sample, s.shakeGain) else sample)
         if (s.dsu) dsu.publish(sample)
+        if (s.aim && haveGravity) {
+            val on = !s.aimHeld || input.state.value.leftTrigger > MotionSettings.AIM_TRIGGER
+            val (x, y) = if (on) Aim.vector(gyro, gravity, s.aimSpeed) else floatArrayOf(0f, 0f)
+            // Checked again: the mode may have been switched off while this ran.
+            if (_settings.value.aim && resumed) input.aim(x, y, s.aimDeadZone)
+        }
     }
 
     /**

@@ -54,7 +54,7 @@ public sealed class MainForm : Form
             L.T("Nell'app scegli PC e Wi-Fi, poi «Codice QR» o «Cerca in rete».\nA mano: ", "In the app choose PC and Wi-Fi, then “QR code” or “Search the network”.\nBy hand: ",
                 "在应用中选择 PC 和 Wi-Fi，然后点“二维码”或“搜索网络”。\n手动输入：", "在 App 中選擇 PC 和 Wi-Fi，然後點「QR 碼」或「搜尋網路」。\n手動輸入：", "アプリで PC と Wi-Fi を選び、「QRコード」か「ネットワークを検索」をタップ。\n手入力：", "En la app elige PC y Wi-Fi, después «Código QR» o «Buscar en la red».\nA mano: ", "Dans l’appli, choisissez PC et Wi-Fi, puis « Code QR » ou « Rechercher sur le réseau ».\nÀ la main : ", "No app escolha PC e Wi-Fi, depois “Código QR” ou “Procurar na rede”.\nÀ mão: ") +
             string.Join("   ", addresses.Select(a => $"{a}:{server.Port}")),
-            Look.Text(11f), 389, 56, 520, 92, BackColor);
+            Look.Text(11f), 389, 60, 520, 88, BackColor);
         var usb = Look.Label(L.T("Cavo USB", "USB cable", "USB 数据线", "USB 傳輸線", "USB ケーブル", "Cable USB", "Câble USB", "Cabo USB"), Look.Title(15f), 388, 150, 520, 30, BackColor);
         var usbText = Look.Label(adb.Status, Look.Text(11f), 389, 180, 520, 48, BackColor);
         wifi.Anchor = wifiText.Anchor = usb.Anchor = usbText.Anchor = right;
@@ -151,7 +151,7 @@ public sealed class MainForm : Form
     private void RefreshPhones()
     {
         _phones.Items.Clear();
-        var phones = _server.Sessions.Select(s => new Phone(s.PlayerIndex, s.IsUsb ? "USB" : $"Wi-Fi {s.Remote.Address}"))
+        var phones = _server.Sessions.Select(s => new Phone(s.PlayerIndex, (s.IsUsb ? "USB" : $"Wi-Fi {s.Remote.Address}") + (s.IsPlayStation ? ", PlayStation" : "")))
             .Concat(_bluetooth.Phones.Select(p => new Phone(p.PlayerIndex, "Bluetooth")));
         foreach (var phone in phones.OrderBy(p => p.Index)) _phones.Items.Add(phone);
         _count.Text = _phones.Items.Count == 0

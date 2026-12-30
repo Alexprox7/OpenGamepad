@@ -25,6 +25,7 @@ public sealed class PhoneSession : IDisposable
     public bool IsUsb => IPAddress.IsLoopback(Remote.Address);
     public ulong DeviceId { get; private set; }
     public bool IsOpenGamepad { get; private set; }
+    public bool IsPlayStation => _pad?.IsPlayStation ?? false;
     public int PlayerIndex { get; private set; } = -1;
     public DateTime LastInput { get; private set; } = DateTime.Now;
 
@@ -59,7 +60,8 @@ public sealed class PhoneSession : IDisposable
             DeviceId = BinaryPrimitives.ReadUInt64BigEndian(payload);
             IsOpenGamepad = payload.Length >= 11 && payload.AsSpan(8, 3).SequenceEqual(Protocol.ExtensionMagic);
 
-            _pad = _platform.CreatePad();
+            // After the marker and its version, the controller the phone would like: 1 is the PlayStation one.
+            _pad = _platform.CreatePad(IsOpenGamepad && payload.Length >= 13 && payload[12] == 1);
             _pad.Feedback += OnFeedback;
 
             // UDP only makes sense over the network; over USB (adb reverse) everything uses TCP.
@@ -79,6 +81,7 @@ public sealed class PhoneSession : IDisposable
             {
                 reply.AddRange(Protocol.ExtensionMagic);
                 reply.Add(Protocol.ExtensionVersion);
+                reply.Add((byte)(_pad.IsPlayStation ? 1 : 0));
             }
             await SendAsync(Protocol.Frame(Protocol.TypeHello, reply.ToArray()));
             _handshakeDone = true;
@@ -132,8 +135,11 @@ public sealed class PhoneSession : IDisposable
             _keyboard.Apply(message.Payload);
             return;
         }
-        // Everything else is ignored, including motion (TypeMotion): the virtual pads have no gyro.
-        if (message.Type != Protocol.TypeState || _pad is null) return;
+        if (_pad is null) return;
+        if (message.Type == Protocol.TypeMotion && IsOpenGamepad && MotionSample.TryDecode(message.Payload, out var moved))
+            lock (_pad) _pad.Move(moved);
+        // Everything else is ignored.
+        if (message.Type != Protocol.TypeState) return;
         if (!ControllerState.TryDecode(message.Payload, out var s)) return;
         LastInput = DateTime.Now;
         lock (_pad) _pad.Update(s);

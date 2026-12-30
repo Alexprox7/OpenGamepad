@@ -20,7 +20,7 @@ public static class Protocol
     public const byte TypeFeedback = 2;
     /// <summary>OpenGamepad extension: u8 HID modifiers, u8 count, count × u8 HID key usages.</summary>
     public const byte TypeKeyboard = 16;
-    /// <summary>OpenGamepad extension: phone motion sample. Xbox 360 has no gyro, so the companion ignores it.</summary>
+    /// <summary>OpenGamepad extension: phone motion sample, see <see cref="MotionSample"/>. Only the PlayStation controller uses it.</summary>
     public const byte TypeMotion = 17;
 
     public const byte OsWindows = 1;
@@ -58,6 +58,26 @@ public static class Protocol
 }
 
 public readonly record struct PhoneMessage(byte Major, byte Minor, ushort Sequence, byte Type, byte[] Payload);
+
+/// <summary>Phone motion in the controller frame: acceleration in 1/1000 g, turns in 0.1 degrees per second.</summary>
+public readonly record struct MotionSample(
+    uint Microseconds, short AccelX, short AccelY, short AccelZ, short GyroX, short GyroY, short GyroZ)
+{
+    public static bool TryDecode(ReadOnlySpan<byte> p, out MotionSample sample)
+    {
+        sample = default;
+        if (p.Length < 16) return false;
+        sample = new MotionSample(
+            BinaryPrimitives.ReadUInt32LittleEndian(p),
+            BinaryPrimitives.ReadInt16LittleEndian(p[4..]),
+            BinaryPrimitives.ReadInt16LittleEndian(p[6..]),
+            BinaryPrimitives.ReadInt16LittleEndian(p[8..]),
+            BinaryPrimitives.ReadInt16LittleEndian(p[10..]),
+            BinaryPrimitives.ReadInt16LittleEndian(p[12..]),
+            BinaryPrimitives.ReadInt16LittleEndian(p[14..]));
+        return true;
+    }
+}
 
 /// <summary>Xbox 360 report: XUSB button bits, signed sticks, 0-255 triggers.</summary>
 public readonly record struct ControllerState(

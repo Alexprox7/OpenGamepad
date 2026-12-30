@@ -178,7 +178,7 @@
     <string name="no_sensors">This phone has no motion sensors</string>
     <string name="no_gyro">Gyroscope not available on this phone</string>
     <string name="gyro_toggle">Motion sensor (like a Joy-Con)</string>
-    <string name="gyro_note">The virtual controller gets a sensor like a Joy-Con (sysmodule over Wi‑Fi, Bluetooth Pro Controller). No effect on PC/Xbox.</string>
+    <string name="gyro_note">As in a Joy‑Con: for Switch, and for the PC games that read the gyroscope of a PlayStation controller.</string>
     <string name="shake_only">Shake only</string>
     <string name="full">Full</string>
     <string name="axes_kart">🏎 Kart axes</string>
@@ -438,9 +438,7 @@
     <string name="motion_steer">Steering on</string>
     <string name="motion_shake">Shake on</string>
     <string name="motion_off">Off</string>
-    <string name="opt_sensor">Motion sensor</string>
-    <string name="opt_sensor_note">As in a Joy‑Con. Works with Switch</string>
-    <string name="opt_steer">Steer by tilting</string>
+    <string name="opt_sensor_note">As in a Joy‑Con: for Switch, and for the PC games that read the gyroscope of a PlayStation controller.</string>
     <string name="opt_steer_note">Moves the left stick, on PC too</string>
     <string name="opt_dsu">Server for emulators</string>
     <string name="opt_dsu_note">Cemu, Dolphin, Ryujinx over Wi‑Fi</string>
@@ -448,7 +446,6 @@
     <string name="axes">Axes by game</string>
     <string name="center_where">“Centre” on the controller sets the neutral position.</string>
     <string name="center_note_short">The way you hold the phone now becomes straight</string>
-    <string name="exclusive">Sensor and steering exclude each other: turning one on turns the other off.</string>
     <string name="shake_button">Button of the shake</string>
     <string name="control_dpad">D‑pad</string>
     <string name="control_guide">Guide</string>
@@ -588,4 +585,29 @@
     <string name="update_see">See</string>
     <string name="update_check">Tell me about new versions</string>
     <string name="update_check_note">Asks the project’s site once a day, with no data about you</string>
+    <string name="fn_aim">Aim</string>
+    <string name="motion_aim">Aim on</string>
+    <string name="motion_mode">Turning the phone</string>
+    <string name="opt_aim_note">Moves the right stick with small turns of the phone, to refine your aim in shooters. It works in every game.</string>
+    <string name="aim_held">Only while LT is held</string>
+    <string name="aim_held_note">Off: the phone always moves the view</string>
+    <string name="aim_dead">Dead zone to skip</string>
+    <string name="aim_dead_note">Games ignore the first part of the stick. Raise it if small movements do nothing, lower it if the view jumps.</string>
+    <string name="pad_kind">Games see a controller</string>
+    <string name="pad_kind_note">PlayStation also sends the gyroscope to the games that read it, with Motion set to Sensor. Older games may see only Xbox.</string>
+    <string name="pad_kind_refused">The PC still shows an Xbox controller: PlayStation needs the latest companion for Windows</string>
+    <string name="usb_first">The first time, on the phone</string>
+    <string name="usb_step1">Open Settings, About phone, and tap Build number seven times: Developer options appear.</string>
+    <string name="usb_step2">In Developer options turn on USB debugging.</string>
+    <string name="usb_step3">Plug in the cable and, when the phone asks, allow this computer.</string>
+    <string name="usb_settings">Open the phone’s settings</string>
+    <string name="news_title">Something new.</string>
+    <string name="news_1">PlayStation controller on Windows, with the gyroscope for the games that read it.</string>
+    <string name="news_2">Aim by moving the phone, in every game: Controller, Motion, Aim.</string>
+    <string name="news_3">The USB cable needs nothing more on Windows: the companion has it all inside.</string>
+    <string name="news_ask">One person makes OpenGamepad. If you like it, a star helps others find it.</string>
+    <string name="news_star">A star on GitHub</string>
+    <string name="news_rate">Rate it on Google Play</string>
+    <string name="news_coffee">Buy me a coffee</string>
+    <string name="news_play">Let’s play</string>
 </resources>

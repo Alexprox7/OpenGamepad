@@ -121,6 +121,14 @@ fun MotionCard(motion: MotionController) {
                             color = Faint, fontSize = 12.sp)
                     }
                 }
+                Toggle(str(R.string.fn_aim), s.aim) { on -> set { it.copy(aim = on) } }
+                Text(str(R.string.opt_aim_note), color = Faint, fontSize = 12.sp)
+                if (s.aim) {
+                    Toggle(str(R.string.aim_held), s.aimHeld) { on -> set { it.copy(aimHeld = on) } }
+                    Setting(str(R.string.sensitivity), "×%.2f".format(s.aimSpeed), s.aimSpeed, .25f..4f) { v -> set { it.copy(aimSpeed = (v * 4).roundToInt() / 4f) } }
+                    Setting(str(R.string.aim_dead), "${(s.aimDeadZone * 100).roundToInt()}%", s.aimDeadZone, 0f..(.4f)) { v -> set { it.copy(aimDeadZone = (v * 50).roundToInt() / 50f) } }
+                    Text(str(R.string.aim_dead_note), color = Faint, fontSize = 12.sp)
+                }
                 Toggle(str(R.string.dsu_toggle), s.dsu) { on -> set { it.copy(dsu = on) } }
                 Text(str(R.string.dsu_note), color = Faint, fontSize = 12.sp)
                 if (s.dsu) {

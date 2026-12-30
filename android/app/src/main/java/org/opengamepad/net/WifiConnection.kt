@@ -30,13 +30,12 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicInteger
 
 sealed interface ConnectionStatus {
     data object Idle : ConnectionStatus
     data class Connecting(val target: String) : ConnectionStatus
-    data class Connected(val target: String, val pcOs: String) : ConnectionStatus
+    data class Connected(val target: String, val pcOs: String, val playStation: Boolean = false) : ConnectionStatus
     data class Failed(val reason: String) : ConnectionStatus
 }
 
@@ -49,6 +48,8 @@ class WifiConnection(private val deviceId: Long) {
     private val outgoing = Channel<ControllerState>(Channel.CONFLATED)
     // Every key change must arrive (press and release), so this one is not conflated.
     private val keyboard = Channel<KeyboardState>(Channel.UNLIMITED)
+    /** The controller to ask the companion for; it counts from the next connection. */
+    @Volatile var playStation = false
     private val writeLock = Any()
     @Volatile private var companion = false
     private val sequence = AtomicInteger(0)
@@ -108,10 +109,7 @@ class WifiConnection(private val deviceId: Long) {
         val input = DataInputStream(socket.getInputStream())
         val output = socket.getOutputStream()
 
-        // Device id (big-endian, as the original); the extension block only goes to our companion.
-        val hello = ByteBuffer.allocate(if (target.openGamepad) 12 else 8).putLong(deviceId)
-        if (target.openGamepad) hello.put(Wire.EXTENSION_MAGIC).put(Wire.EXTENSION_VERSION)
-        output.write(Wire.frame(Wire.TYPE_HELLO, 0, hello.array()))
+        output.write(Wire.frame(Wire.TYPE_HELLO, 0, Wire.hello(deviceId, target.openGamepad, playStation)))
         output.flush()
 
         socket.soTimeout = HANDSHAKE_TIMEOUT_MS
@@ -130,6 +128,8 @@ class WifiConnection(private val deviceId: Long) {
         val pcOs = if (body.hasRemaining()) osName(body.get().toInt()) else "Windows"
         val companion = body.remaining() >= 4 &&
             ByteArray(3).also { body.get(it) }.contentEquals(Wire.EXTENSION_MAGIC)
+        if (companion) body.get() // its version
+        val gotPlayStation = companion && body.hasRemaining() && body.get().toInt() == 1
         val pcName = if (companion) "$pcOs, OpenGamepad" else pcOs
 
         this.companion = companion
@@ -150,12 +150,12 @@ class WifiConnection(private val deviceId: Long) {
         }
         if (target.usb || udpPort == 0) {
             // adb reverse carries only TCP: states go on the control channel.
-            _status.value = ConnectionStatus.Connected(label, "$pcName, TCP")
+            _status.value = ConnectionStatus.Connected(label, "$pcName, TCP", gotPlayStation)
             sendLoop(::writeTcp)
         } else {
             val datagram = DatagramSocket().apply { connect(InetSocketAddress(address, udpPort)) }
             udp = datagram
-            _status.value = ConnectionStatus.Connected(label, pcName)
+            _status.value = ConnectionStatus.Connected(label, pcName, gotPlayStation)
             scope.launch { receiveUdp(datagram) }
             sendLoop { packet -> datagram.send(DatagramPacket(packet, packet.size)) }
         }
@@ -234,15 +234,15 @@ class WifiConnection(private val deviceId: Long) {
     }
 
     /**
-     * Gyro passthrough (type 17), over UDP only and only to OpenGamepad hosts. Called from the
-     * sensor thread: the datagram goes out directly, without waiting for the state loop.
+     * Gyro passthrough (type 17), only to OpenGamepad hosts. Called from the sensor thread: the
+     * packet goes out directly, without waiting for the state loop. Over USB there is only TCP.
      */
     fun sendMotion(sample: MotionSample) {
-        val socket = udp ?: return
         if (!companion || _status.value !is ConnectionStatus.Connected) return
+        val socket = udp
         val packet = Wire.frame(Wire.TYPE_MOTION, sequence.getAndIncrement(), sample.encode())
         try {
-            socket.send(DatagramPacket(packet, packet.size))
+            if (socket != null) socket.send(DatagramPacket(packet, packet.size)) else tcpWriter?.invoke(packet)
             motionSent.incrementAndGet()
         } catch (_: IOException) {
             // the state loop reports broken links

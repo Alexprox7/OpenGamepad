@@ -108,7 +108,7 @@ fun Home(m: HomeModel, host: Host, parts: Parts) {
         val k = minOf(maxWidth.value / 390f, maxHeight.value / 700f)
         CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale.coerceAtMost(1.25f)), LocalFinger provides finger) {
             // What an open sheet or guide covers is not read by screen readers either.
-            val covered = m.guide != null || m.sheet || m.choir
+            val covered = m.guide != null || m.sheet || m.choir || m.news
             Column((if (covered) Modifier.clearAndSetSemantics {} else Modifier).fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).width(390.dp)) { Body(m, host, parts) }
                 m.trial?.let { TrialBar(m, it, Modifier.width(366.dp).padding(vertical = 8.dp)) }
@@ -120,12 +120,14 @@ fun Home(m: HomeModel, host: Host, parts: Parts) {
                 }
             }
             m.guide?.let { Guide(m, it) }
+            if (m.news) News(m)
             if (m.sheet) ConnectSheet(m, host)
             if (m.choir) Choir { m.choir = false }
         }
     }
-    BackHandler(m.tab != Tab.PLAY || m.pages.isNotEmpty() || m.sheet || m.guide != null || m.choir || m.trial != null) {
+    BackHandler(m.tab != Tab.PLAY || m.pages.isNotEmpty() || m.sheet || m.guide != null || m.choir || m.trial != null || m.news) {
         when {
+            m.news -> m.endNews()
             m.choir -> m.choir = false
             m.sheet -> m.sheet = false
             m.guide != null -> if (m.guide == 0) m.endGuide() else m.guide = m.guide!! - 1

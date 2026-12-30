@@ -239,7 +239,7 @@ private fun BoxScope.PadStatus(skin: Skin, title: String, status: String, functi
                 Icon(Glyphs.down, size = 18f, color = ink)
             }
         }
-        if (open) Functions(functions, "#ffffff", Modifier.look(Look(bg = "#14181f", form = round(18f), sh = "0 10px 24px #0009")).padding(8.dp), 66)
+        if (open) Functions(functions, "#ffffff", Modifier.look(Look(bg = "#14181f", form = round(18f), sh = "0 10px 24px #0009")).padding(8.dp), 74)
     }
 }
 

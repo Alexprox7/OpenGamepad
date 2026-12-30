@@ -109,6 +109,10 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
     var guide by mutableStateOf(if (prefs.flag("guide")) 0 else null)
     var hint by mutableStateOf<Hint?>(null)
     var choir by mutableStateOf(false)
+    /** What the last update brings, until it has been read. */
+    var news by mutableStateOf(prefs.returning && guide == null && prefs.text("news") != NEWS)
+        private set
+    fun endNews() { news = false; prefs.setText("news", NEWS) }
     /** A theme or a controller shown before buying or choosing it. */
     var trial by mutableStateOf<Piece?>(null)
 
@@ -139,6 +143,13 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
     /** A version newer than this one, once the site has told. */
     var update by mutableStateOf<Update?>(null)
 
+    // ---- how the PC sees the phone
+    private var playStationKept by flag("pad_playstation", false)
+    /** The companion shows games a PlayStation controller instead of an Xbox one. The buttons drawn follow it. */
+    var asPlayStation: Boolean
+        get() = playStationKept
+        set(on) { if (on != playStationKept) { playStationKept = on; shapes = on } }
+
     // ---- favourites
     /** Keys of the favourite themes and controllers, in the order they were added. */
     private var favourites by Kept(prefs.text("favourites").split(' ').filter { it.isNotEmpty() }) { prefs.setText("favourites", it.joinToString(" ")) }
@@ -151,6 +162,7 @@ class HomeModel(private val prefs: Prefs, private val host: Host) {
     private var activeTall by Kept(prefs.activeLayout(true)) { prefs.setActiveLayout(true, it) }
 
     init {
+        if (!news) prefs.setText("news", NEWS)
         playStation = shapesKept
         iconStyle = IconStyle.entries.firstOrNull { it.name == prefs.text("icon_style") } ?: IconStyle.FILL
         // What is in use must be the user's: Shapes was the first theme before it joined the paid ones.

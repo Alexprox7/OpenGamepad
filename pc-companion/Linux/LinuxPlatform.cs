@@ -5,7 +5,8 @@ public sealed class LinuxPlatform : IPlatform
 {
     public byte OsCode => Protocol.OsLinux;
 
-    public IVirtualPad CreatePad() => new UinputPad();
+    // shortcut: always an Xbox controller; a PlayStation one with its motion sensors needs uhid instead of uinput.
+    public IVirtualPad CreatePad(bool playStation) => new UinputPad();
 
     // One uinput keyboard for all phones, created on first use and kept until exit.
     private readonly Lazy<UinputKeyboard> _keyboard = new(() => new UinputKeyboard());

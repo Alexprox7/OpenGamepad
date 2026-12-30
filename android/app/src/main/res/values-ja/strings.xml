@@ -178,7 +178,7 @@
     <string name="no_sensors">このスマホにはモーションセンサーがありません</string>
     <string name="no_gyro">このスマホにはジャイロスコープがありません</string>
     <string name="gyro_toggle">モーションセンサー（Joy-Con 風）</string>
-    <string name="gyro_note">仮想コントローラーに Joy-Con のようなセンサーが付きます（Wi‑Fi の sysmodule、Bluetooth Pro コントローラー）。PC/Xbox では無効です。</string>
+    <string name="gyro_note">Joy‑Con と同様：Switch と、PlayStation コントローラーのジャイロに対応した PC ゲームで使えます。</string>
     <string name="shake_only">シェイクのみ</string>
     <string name="full">フル</string>
     <string name="axes_kart">🏎 カート軸</string>
@@ -438,9 +438,7 @@
     <string name="motion_steer">ハンドル操作オン</string>
     <string name="motion_shake">シェイクオン</string>
     <string name="motion_off">オフ</string>
-    <string name="opt_sensor">モーションセンサー</string>
-    <string name="opt_sensor_note">Joy‑Con と同様。Switch で使えます</string>
-    <string name="opt_steer">傾けてハンドル操作</string>
+    <string name="opt_sensor_note">Joy‑Con と同様：Switch と、PlayStation コントローラーのジャイロに対応した PC ゲームで使えます。</string>
     <string name="opt_steer_note">左スティックを動かします（PC でも）</string>
     <string name="opt_dsu">エミュレーター用サーバー</string>
     <string name="opt_dsu_note">Cemu、Dolphin、Ryujinx（Wi‑Fi 経由）</string>
@@ -448,7 +446,6 @@
     <string name="axes">ゲームごとの軸</string>
     <string name="center_where">コントローラーの「中央」で基準の位置を決めます。</string>
     <string name="center_note_short">今の持ち方が中央になります</string>
-    <string name="exclusive">センサーとハンドル操作は同時に使えません。片方をオンにするともう片方がオフになります。</string>
     <string name="shake_button">シェイクで押すボタン</string>
     <string name="control_dpad">十字キー</string>
     <string name="control_guide">ガイド</string>
@@ -588,4 +585,29 @@
     <string name="update_see">見る</string>
     <string name="update_check">新しいバージョンを知らせる</string>
     <string name="update_check_note">1 日 1 回プロジェクトのサイトを確認します。あなたに関するデータは送りません</string>
+    <string name="fn_aim">エイム</string>
+    <string name="motion_aim">エイム操作オン</string>
+    <string name="motion_mode">スマホを動かすと</string>
+    <string name="opt_aim_note">スマホを少し動かすと右スティックが動き、シューティングで照準を微調整できます。どのゲームでも使えます。</string>
+    <string name="aim_held">LT を押している間だけ</string>
+    <string name="aim_held_note">オフ：常にスマホで視点を動かします</string>
+    <string name="aim_dead">飛ばすデッドゾーン</string>
+    <string name="aim_dead_note">ゲームはスティックの最初の動きを無視します。小さな動きが効かないときは上げ、視点が飛ぶときは下げてください。</string>
+    <string name="pad_kind">ゲームが認識するコントローラー</string>
+    <string name="pad_kind_note">PlayStation では、モーションを「センサー」にすると、対応ゲームにジャイロも送ります。古いゲームは Xbox しか認識しないことがあります。</string>
+    <string name="pad_kind_refused">PC にはまだ Xbox コントローラーが表示されます。PlayStation には最新の Windows 用コンパニオンが必要です</string>
+    <string name="usb_first">初回のみ、スマホで</string>
+    <string name="usb_step1">「設定」の「デバイス情報」で「ビルド番号」を 7 回タップすると、「開発者向けオプション」が現れます。</string>
+    <string name="usb_step2">「開発者向けオプション」で「USB デバッグ」をオンにします。</string>
+    <string name="usb_step3">ケーブルをつなぎ、スマホに確認が出たらこのパソコンを許可します。</string>
+    <string name="usb_settings">スマホの設定を開く</string>
+    <string name="news_title">新しくなりました。</string>
+    <string name="news_1">Windows で PlayStation コントローラーに。対応ゲームではジャイロも使えます。</string>
+    <string name="news_2">スマホを動かして照準。どのゲームでも：コントローラー、モーション、エイム。</string>
+    <string name="news_3">Windows では USB ケーブルに追加の準備は不要。必要なものはコンパニオンに入っています。</string>
+    <string name="news_ask">OpenGamepad は一人で作っています。気に入ったら、スターがほかの人に届く助けになります。</string>
+    <string name="news_star">GitHub でスター</string>
+    <string name="news_rate">Google Play で評価</string>
+    <string name="news_coffee">コーヒーをおごる</string>
+    <string name="news_play">遊ぼう</string>
 </resources>

@@ -1,9 +1,14 @@
 namespace OpenGamepad.Companion;
 
-/// <summary>A virtual Xbox-style controller created for one phone.</summary>
+/// <summary>A virtual controller created for one phone.</summary>
 public interface IVirtualPad : IDisposable
 {
     void Update(ControllerState state);
+
+    /// <summary>The phone's motion sensors, for the controllers that have them.</summary>
+    void Move(MotionSample sample) { }
+
+    bool IsPlayStation => false;
 
     /// <summary>Rumble (large, small motor) and player LED from games, when the platform reports them.</summary>
     event Action<byte, byte, byte>? Feedback;
@@ -24,7 +29,8 @@ public interface IPlatform
     /// <summary>OS code sent in the hello reply: 1 Windows, 2 Linux, 3 macOS.</summary>
     byte OsCode { get; }
 
-    IVirtualPad CreatePad();
+    /// <summary>An Xbox controller, or a PlayStation one when it is asked for and the platform can make it.</summary>
+    IVirtualPad CreatePad(bool playStation);
 
     IKeyboardOutput CreateKeyboard();
 }

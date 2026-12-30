@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.10.0 – 2026-12-30
+
+### PC
+- **PlayStation controller on Windows**: games can see a DualShock 4 instead of an Xbox 360 controller, with the phone's
+  gyroscope and accelerometer for the games and emulators that read them. Choose it where you connect to the PC, over Wi‑Fi
+  or USB, and set *Controller → Motion* to *Sensor*. Bluetooth, Linux and iOS stay as they were.
+- **USB with nothing to install**: the Windows companion brings its own `adb`, and the app shows how to turn on USB debugging.
+- The first line about Wi‑Fi in the companion's window is no longer cut.
+
+### Android app
+- **Aim by moving the phone**: small movements move the right stick, in any game and with any connection. It works while LT is
+  held, or always; sensitivity and dead zone are in *Controller → Motion*.
+- *Controller → Motion* is one choice, off, steering, aim or sensor, with only the settings that matter for it.
+- After an update the app says once what is new.
+- In the menu of the controller no word is broken in two.
+
 ## 1.9.0 – 2026-12-28
 
 ### Android app

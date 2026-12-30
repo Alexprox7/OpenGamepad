@@ -62,7 +62,7 @@ Usi già la versione di GitHub? Le due non si installano una sopra l'altra. Prim
 
 | Dispositivo | Wi‑Fi / USB | Bluetooth (niente da installare dall'altra parte) |
 |---|---|---|
-| Windows 10/11 | Companion → controller Xbox 360 (XInput) | gamepad generico + tastiera; con il companion aperto, controller Xbox 360 (sperimentale) |
+| Windows 10/11 | Companion → controller Xbox 360 (XInput), o controller PlayStation con giroscopio | gamepad generico + tastiera; con il companion aperto, controller Xbox 360 (sperimentale) |
 | Linux | Companion → controller Xbox 360 (uinput) | gamepad generico + tastiera |
 | macOS | – | gamepad generico + tastiera (giochi SDL/Steam) |
 | Telefono, tablet, Android TV, Google TV | – | gamepad + tastiera, riconosciuti nativamente |
@@ -72,6 +72,12 @@ Usi già la versione di GitHub? Le due non si installano una sopra l'altra. Prim
 Il Bluetooth dipende dal telefono: alcuni produttori disattivano questa funzione.
 
 ## Funzioni
+
+**Novità della 1.10.0**
+
+- **Controller PlayStation su Windows**, con il giroscopio del telefono per i giochi che lo leggono.
+- **Mira muovendo il telefono**, in ogni gioco: i piccoli movimenti muovono la levetta destra.
+- **Cavo USB senza installare altro** su Windows: il companion ha già tutto dentro.
 
 **Novità della 1.9.0**
 
@@ -148,9 +154,12 @@ le versioni precedenti sono nelle [Releases](../../releases):
 3. Nell'app scegli *PC*.
    **Wi‑Fi:** tocca *Gioca*, poi *Cerca in rete*, oppure *Codice QR* per inquadrare quello del companion
    (o scrivi `IP:47800`).
-   **USB:** attiva il debug USB sul telefono, collegalo e tocca *Gioca*.
-   Il companion usa `adb` ([Android platform-tools](https://developer.android.com/tools/releases/platform-tools))
-   dal `PATH` o da `C:\platform-tools`.
+   **USB:** attiva il debug USB sul telefono (l'app mostra come), collegalo e tocca *Gioca*.
+4. I giochi vedono un controller Xbox 360. Per quelli che leggono il giroscopio scegli *PlayStation* dove ti colleghi e
+   *Controller → Movimento → Sensore*. I giochi più vecchi possono vedere solo quello Xbox.
+
+Per mirare in qualsiasi gioco, con qualsiasi controller, scegli *Controller → Movimento → Mira*: i piccoli movimenti del telefono
+muovono la levetta destra, tenendo premuto LT oppure sempre.
 
 ### Linux (Wi‑Fi e USB)
 
@@ -182,7 +191,7 @@ I giochi vedono un controller Xbox 360 cablato (stessa identità del driver `xpa
 Apri il menu in alto sul controller e tocca *Sensore*: il controller virtuale ha un sensore di movimento come un
 Joy-Con, alimentato da accelerometro e giroscopio del telefono, quindi i giochi leggono scosse e rotazione in modo
 nativo. *Sterzo* è un'altra cosa: trasforma l'inclinazione del telefono in levetta sinistra, per i giochi senza
-controlli di movimento; i due si escludono a vicenda. *Centra* fissa la posizione neutra. Il resto è in
+controlli di movimento; ne funziona uno alla volta. *Centra* fissa la posizione neutra. Il resto è in
 *Controller → Movimento*: sensibilità, zona morta e assi, *Kart* per lo sterzo oppure *Lancio*. *Vibrazione*
 attiva o disattiva la vibrazione del telefono (companion e Bluetooth; la Switch non fornisce il rumble ai
 controller virtuali).
@@ -322,7 +331,9 @@ tools/            Script di supporto
 
 ## Crediti
 
-- [ViGEmBus / ViGEm.Client](https://github.com/nefarius/ViGEmBus) (MIT/BSD‑3) – controller Xbox virtuale.
+- [ViGEmBus / ViGEm.Client](https://github.com/nefarius/ViGEmBus) (MIT/BSD‑3) – controller Xbox e PlayStation virtuali.
+- [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (Apache‑2.0) – `adb` per il cavo USB, dentro
+  il companion per Windows con le sue note di licenza.
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) – spegnimento pannello.
 - La tecnica di spegnimento del pannello segue [scrcpy](https://github.com/Genymobile/scrcpy) (Apache‑2.0).
 - [dadb](https://github.com/mobile-dev-inc/dadb) (Apache‑2.0) – client ADB della modalità Fire TV; il

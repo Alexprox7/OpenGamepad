@@ -12,13 +12,29 @@ public sealed class AdbBridge : IDisposable
     private readonly HashSet<string> _reversed = [];
     private readonly CancellationTokenSource _cts = new();
 
-    public string? AdbPath { get; } = FindAdb();
+    public string? AdbPath { get; }
+    /// <summary>It came out of this program: no other tool is using it.</summary>
+    private readonly bool _ours;
     public string Status { get; private set; } = "";
     public event Action? StatusChanged;
 
     public AdbBridge(int port)
     {
         _port = port;
+        // One already on the PC comes first: two different versions would keep closing each other's server.
+        AdbPath = FindAdb();
+        if (AdbPath is null)
+        {
+            var assembly = typeof(AdbBridge).Assembly;
+            try
+            {
+                AdbPath = Unpack(assembly.GetManifestResourceStream,
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenGamepad", "adb"),
+                    assembly.GetName().Version!.ToString(3));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Write($"ADB: {e.Message}"); }
+            _ours = AdbPath is not null;
+        }
         if (AdbPath is null)
         {
             Status = L.T("Per usare il cavo installa Android platform-tools (adb)",
@@ -63,7 +79,14 @@ public sealed class AdbBridge : IDisposable
         SetStatus(ready.Count switch
         {
             0 when unauthorized > 0 => L.T("Autorizza il debug USB sul telefono", "Allow USB debugging on the phone", "请在手机上允许 USB 调试", "請在手機上允許 USB 偵錯", "スマホで USB デバッグを許可してください", "Permite la depuración USB en el teléfono", "Autorisez le débogage USB sur le téléphone", "Permita a depuração USB no telefone"),
-            0 => L.T("Nessun telefono collegato", "No phone connected", "未连接手机", "未連接手機", "スマホが接続されていません", "Ningún teléfono conectado", "Aucun téléphone connecté", "Nenhum telefone conectado"),
+            0 => L.T("Nessun telefono collegato. La prima volta segui i passi nell'app: scegli PC e USB, poi Cambia.",
+                "No phone connected. The first time, follow the steps in the app: choose PC and USB, then Change.",
+                "未连接手机。首次使用请按应用中的步骤操作：选择 PC 和 USB，然后点“更改”。",
+                "未連接手機。首次使用請按 App 中的步驟操作：選擇 PC 和 USB，然後點「變更」。",
+                "スマホが接続されていません。初回はアプリの手順に従ってください：PC と USB を選び、「変更」をタップ。",
+                "Ningún teléfono conectado. La primera vez sigue los pasos de la app: elige PC y USB, después Cambiar.",
+                "Aucun téléphone connecté. La première fois, suivez les étapes dans l’appli : choisissez PC et USB, puis Changer.",
+                "Nenhum telefone conectado. Na primeira vez, siga os passos no app: escolha PC e USB, depois Mudar."),
             _ => L.T("Telefono pronto: nell'app scegli PC e USB, poi Gioca", "Phone ready: in the app choose PC and USB, then Play",
                 "手机已就绪：在应用中选择 PC 和 USB，然后开始", "手機已就緒：在 App 中選擇 PC 和 USB，然後開始", "準備完了：アプリで PC と USB を選んで開始", "Teléfono listo: en la app elige PC y USB, después Jugar", "Téléphone prêt : dans l’appli, choisissez PC et USB, puis Jouer", "Telefone pronto: no app escolha PC e USB, depois Jogar"),
         });
@@ -90,6 +113,31 @@ public sealed class AdbBridge : IDisposable
         return output;
     }
 
+    /// <summary>
+    /// Writes the adb kept inside the program into a folder for this version, and gives its path; null when there is
+    /// none inside. Files already there are left alone: adb may be running from them.
+    /// </summary>
+    public static string? Unpack(Func<string, Stream?> inside, string folder, string version)
+    {
+        var target = Path.Combine(folder, version);
+        foreach (var name in new[] { "NOTICE.txt", "AdbWinApi.dll", "AdbWinUsbApi.dll", "adb.exe" })
+        {
+            using var from = inside("adb/" + name);
+            if (from is null) return null;
+            Directory.CreateDirectory(target);
+            var file = new FileInfo(Path.Combine(target, name));
+            if (file.Exists && file.Length == from.Length) continue;
+            using var to = file.Create();
+            from.CopyTo(to);
+        }
+        foreach (var old in Directory.GetDirectories(folder).Where(d => d != target))
+        {
+            try { Directory.Delete(old, true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* still running: next time */ }
+        }
+        return Path.Combine(target, "adb.exe");
+    }
+
     private static string? FindAdb()
     {
         var exe = OperatingSystem.IsWindows() ? "adb.exe" : "adb";
@@ -111,5 +159,12 @@ public sealed class AdbBridge : IDisposable
         return candidates.FirstOrDefault(File.Exists);
     }
 
-    public void Dispose() => _cts.Cancel();
+    public void Dispose()
+    {
+        _cts.Cancel();
+        if (!_ours) return;
+        // adb leaves a server behind: with nobody else using it, it goes away with the companion.
+        try { using var p = Process.Start(new ProcessStartInfo(AdbPath!, "kill-server") { CreateNoWindow = true }); p?.WaitForExit(2000); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
 }

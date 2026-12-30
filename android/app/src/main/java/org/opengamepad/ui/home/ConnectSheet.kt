@@ -1,6 +1,7 @@
 package org.opengamepad.ui.home
 
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -77,6 +78,8 @@ fun BoxScope.ConnectSheet(m: HomeModel, host: Host) {
         when {
             m.way == Way.USB -> {
                 Note(str(R.string.usb_page))
+                UsbHelp()
+                PadKind(m)
                 GetCompanion()
             }
             m.way == Way.BLUETOOTH -> BluetoothPart(m, host)
@@ -130,9 +133,41 @@ private fun NetworkPart(m: HomeModel, host: Host, go: () -> Unit) {
     }
     Field(str(R.string.type_address), at?.address.orEmpty(), { text -> m.setPlace(m.found?.firstOrNull { "${it.host}:${it.port}" == text }?.name.orEmpty(), text.trim()) }, onDone = go)
     m.problem?.let { Problem(it) }
+    if (m.device == Device.PC) PadKind(m)
     Note(str(if (m.device == Device.PC) R.string.pc_wifi_note else R.string.switch_wifi_note))
     if (m.device == Device.PC && m.found?.isEmpty() != true) GetCompanion()
 }
+
+/** What the companion shows to the games. */
+@Composable
+private fun PadKind(m: HomeModel) {
+    Rows(Modifier.padding(top = 8.dp), { ChoiceRow(str(R.string.pad_kind), listOf("Xbox" to !m.asPlayStation, "PlayStation" to m.asPlayStation)) { m.asPlayStation = it == 1 } })
+    if (m.asPlayStation) Note(str(R.string.pad_kind_note))
+}
+
+/** How to turn on USB debugging, with the page of the settings where it is done. */
+@Composable
+private fun UsbHelp() {
+    val context = LocalContext.current
+    fun debugging(name: String) = Settings.Global.getInt(context.contentResolver, name, 0) == 1
+    var open by remember { mutableStateOf(!debugging(Settings.Global.ADB_ENABLED)) }
+    Fold(str(R.string.usb_first), open) { open = !open }
+    if (open) {
+        Steps(listOf(R.string.usb_step1, R.string.usb_step2, R.string.usb_step3), 15f)
+        LineButton(str(R.string.usb_settings), Modifier.padding(vertical = 10.dp).fillMaxWidth()) {
+            val developer = debugging(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED)
+            runCatching { context.startActivity(Intent(if (developer) Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS else Settings.ACTION_DEVICE_INFO_SETTINGS)) }
+        }
+    }
+}
+
+/** Line that shows or hides what is under it. */
+@Composable
+private fun Fold(title: String, open: Boolean, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+        Txt(title, 15.5f, Modifier.weight(1f), weight = 750)
+        Icon(if (open) Glyphs.down else Glyphs.next, size = 20f)
+    }
 
 private const val COMPANION = "alexprox7.github.io/opengamepad/pc"
 
@@ -180,10 +215,7 @@ private fun TvPart(m: HomeModel, name: String, onName: (String) -> Unit, remembe
         if (remember) Field(str(R.string.name_tv), name, onName, max = 24, onDone = go)
     }
     var help by remember { mutableStateOf(m.tvs.isEmpty()) }
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { help = !help }, verticalAlignment = Alignment.CenterVertically) {
-        Txt(str(R.string.first_time), 15.5f, Modifier.weight(1f), weight = 750)
-        Icon(if (help) Glyphs.down else Glyphs.next, size = 20f)
-    }
+    Fold(str(R.string.first_time), help) { help = !help }
     if (help) Steps(listOf(R.string.tv_step1, R.string.tv_step2, R.string.tv_step3), 15f)
 }
 

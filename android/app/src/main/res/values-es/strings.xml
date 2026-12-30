@@ -177,7 +177,7 @@
     <string name="no_sensors">Este teléfono no tiene sensores de movimiento</string>
     <string name="no_gyro">Giroscopio no disponible en este teléfono</string>
     <string name="gyro_toggle">Sensor de movimiento (como un Joy-Con)</string>
-    <string name="gyro_note">El mando virtual recibe un sensor como el de un Joy-Con (sysmodule por Wi‑Fi, Pro Controller por Bluetooth). Sin efecto en PC/Xbox.</string>
+    <string name="gyro_note">Como en un Joy‑Con: para Switch y para los juegos de PC que leen el giroscopio de un mando PlayStation.</string>
     <string name="shake_only">Solo sacudida</string>
     <string name="full">Completo</string>
     <string name="axes_kart">🏎 Ejes para karts</string>
@@ -437,9 +437,7 @@
     <string name="motion_steer">Volante activado</string>
     <string name="motion_shake">Sacudida activada</string>
     <string name="motion_off">Apagado</string>
-    <string name="opt_sensor">Sensor de movimiento</string>
-    <string name="opt_sensor_note">Como en un Joy‑Con. Funciona con Switch</string>
-    <string name="opt_steer">Girar inclinando</string>
+    <string name="opt_sensor_note">Como en un Joy‑Con: para Switch y para los juegos de PC que leen el giroscopio de un mando PlayStation.</string>
     <string name="opt_steer_note">Mueve el stick izquierdo, también en PC</string>
     <string name="opt_dsu">Servidor para emuladores</string>
     <string name="opt_dsu_note">Cemu, Dolphin, Ryujinx por Wi‑Fi</string>
@@ -447,7 +445,6 @@
     <string name="axes">Ejes según el juego</string>
     <string name="center_where">«Centrar» en el mando fija la posición neutra.</string>
     <string name="center_note_short">La forma en que sujetas ahora el teléfono pasa a ser la recta</string>
-    <string name="exclusive">Sensor y volante se excluyen: al activar uno se apaga el otro.</string>
     <string name="shake_button">Botón de la sacudida</string>
     <string name="control_dpad">Cruceta</string>
     <string name="control_guide">Guía</string>
@@ -587,4 +584,29 @@
     <string name="update_see">Ver</string>
     <string name="update_check">Avisar de las versiones nuevas</string>
     <string name="update_check_note">Mira una vez al día en el sitio del proyecto, sin enviar datos sobre ti</string>
+    <string name="fn_aim">Apuntar</string>
+    <string name="motion_aim">Apuntado activado</string>
+    <string name="motion_mode">Al mover el teléfono</string>
+    <string name="opt_aim_note">Mueve el stick derecho con pequeños giros del teléfono, para afinar la puntería en los juegos de disparos. Funciona en todos los juegos.</string>
+    <string name="aim_held">Solo mientras mantienes LT</string>
+    <string name="aim_held_note">Desactivado: el teléfono siempre mueve la vista</string>
+    <string name="aim_dead">Zona muerta que saltar</string>
+    <string name="aim_dead_note">Los juegos ignoran el primer tramo del stick. Súbela si los movimientos pequeños no hacen nada, bájala si la vista salta.</string>
+    <string name="pad_kind">Los juegos ven un mando</string>
+    <string name="pad_kind_note">PlayStation también lleva el giroscopio a los juegos que lo leen, con Movimiento en Sensor. Los juegos más antiguos pueden ver solo Xbox.</string>
+    <string name="pad_kind_refused">El PC sigue mostrando un mando Xbox: PlayStation necesita el último companion para Windows</string>
+    <string name="usb_first">La primera vez, en el teléfono</string>
+    <string name="usb_step1">Abre Ajustes, Información del teléfono, y toca siete veces Número de compilación: aparecen las Opciones para desarrolladores.</string>
+    <string name="usb_step2">En las Opciones para desarrolladores activa Depuración USB.</string>
+    <string name="usb_step3">Enchufa el cable y, cuando el teléfono lo pida, permite este ordenador.</string>
+    <string name="usb_settings">Abrir los ajustes del teléfono</string>
+    <string name="news_title">Hay novedades.</string>
+    <string name="news_1">Mando PlayStation en Windows, con el giroscopio para los juegos que lo leen.</string>
+    <string name="news_2">Apunta moviendo el teléfono, en todos los juegos: Mando, Movimiento, Apuntar.</string>
+    <string name="news_3">El cable USB no necesita nada más en Windows: el companion ya lo lleva todo.</string>
+    <string name="news_ask">OpenGamepad lo hace una sola persona. Si te gusta, una estrella ayuda a otros a encontrarlo.</string>
+    <string name="news_star">Una estrella en GitHub</string>
+    <string name="news_rate">Valorar en Google Play</string>
+    <string name="news_coffee">Invítame a un café</string>
+    <string name="news_play">A jugar</string>
 </resources>

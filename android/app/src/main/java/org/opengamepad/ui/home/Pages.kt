@@ -37,6 +37,7 @@ import org.opengamepad.ScreenOrientation
 import org.opengamepad.motion.AxisPreset
 import org.opengamepad.motion.GyroMode
 import org.opengamepad.motion.MotionController
+import org.opengamepad.motion.MotionMode
 import org.opengamepad.motion.MotionSettings
 import org.opengamepad.screen.SaverMode
 import org.opengamepad.screen.ShizukuScreen
@@ -55,9 +56,9 @@ import org.opengamepad.ui.look.color
 import org.opengamepad.ui.look.tokens
 import kotlin.math.roundToInt
 
-private const val SOURCE = "https://github.com/Alexprox7/OpenGamepad"
+internal const val SOURCE = "https://github.com/Alexprox7/OpenGamepad"
 private const val PRIVACY = "https://alexprox7.github.io/opengamepad/"
-private const val KOFI = "https://ko-fi.com/alexprox7"
+internal const val KOFI = "https://ko-fi.com/alexprox7"
 private const val COFFEE = "https://buymeacoffee.com/alex_prox7"
 
 /** Everything about the controller: buttons, layout, rotation, sticks, extras. */
@@ -124,7 +125,7 @@ fun PadPage(m: HomeModel, host: Host, parts: Parts) = Page(str(R.string.nav_cont
     val (macros, wheels) = parts.macros()
     Rows(
         Modifier,
-        { GoRow(str(R.string.nav_motion), str(when { motion.gyro -> R.string.motion_gyro; motion.steering -> R.string.motion_steer; motion.shake -> R.string.motion_shake; else -> R.string.motion_off })) { m.open(Sub.MOTION) } },
+        { GoRow(str(R.string.nav_motion), str(when { motion.gyro -> R.string.motion_gyro; motion.steering -> R.string.motion_steer; motion.aim -> R.string.motion_aim; motion.shake -> R.string.motion_shake; else -> R.string.motion_off })) { m.open(Sub.MOTION) } },
         { GoRow(str(R.string.nav_macros), str(R.string.macros_count, macros, wheels)) { host.openMacros() } },
         if (STORE) null else ({ GoRow(str(R.string.nav_amiibo), str(R.string.amiibo_row, amiibo.size)) { m.open(Sub.AMIIBO) } }),
     )
@@ -215,31 +216,45 @@ fun MotionPage(m: HomeModel, motion: MotionController) = Page(str(R.string.nav_m
     val set = motion::update
     if (!motion.hasTilt) { Note(str(R.string.no_sensors)); return@Page }
     if (!motion.hasGyro) Note(str(R.string.no_gyro))
-    else {
-        Rows(Modifier, { SwitchRow(str(R.string.opt_sensor), str(R.string.opt_sensor_note), s.gyro) { on -> set { it.copy(gyro = on) } } })
-        if (s.gyro) {
+    // Off, one of the three ways, and only the settings of the chosen one.
+    val modes = listOf(MotionMode.OFF to R.string.motion_off, MotionMode.STEER to R.string.fn_steer) +
+        if (motion.hasGyro) listOf(MotionMode.AIM to R.string.fn_aim, MotionMode.SENSOR to R.string.fn_sensor) else emptyList()
+    Heading(str(R.string.motion_mode))
+    Chips(modes.map { (mode, name) -> str(name) to (s.mode == mode) }) { i -> set { it.with(modes[i].first) } }
+    when (s.mode) {
+        MotionMode.OFF -> {}
+        MotionMode.STEER -> {
+            Note(str(R.string.opt_steer_note))
+            SteerMark(steer ?: 0f)
+            Amount(str(R.string.max_angle), "${s.maxAngle.roundToInt()}°", s.maxAngle, 10f..90f) { v -> set { it.copy(maxAngle = v.roundToInt().toFloat()) } }
+            Amount(str(R.string.dead_zone), "${s.deadZone.roundToInt()}°", s.deadZone, 0f..15f) { v -> set { it.copy(deadZone = v.roundToInt().toFloat()) } }
+            val curve = str(when { s.curve < 0.9f -> R.string.curve_fast; s.curve > 1.1f -> R.string.curve_precise; else -> R.string.curve_linear })
+            Amount(str(R.string.curve), curve, s.curve, 0.5f..2.5f) { v -> set { it.copy(curve = (v * 10).roundToInt() / 10f) } }
+            Rows(Modifier.padding(top = 6.dp), { SwitchRow(str(R.string.pitch), null, s.pitchY) { on -> set { it.copy(pitchY = on) } } }, { GoRow(str(R.string.center), str(R.string.center_note_short)) { motion.recenter() } })
+        }
+        MotionMode.AIM -> {
+            Note(str(R.string.opt_aim_note))
+            Rows(Modifier, { SwitchRow(str(R.string.aim_held), str(R.string.aim_held_note), s.aimHeld) { on -> set { it.copy(aimHeld = on) } } })
+            Amount(str(R.string.sensitivity), "×%.2f".format(s.aimSpeed), s.aimSpeed, .25f..4f) { v -> set { it.copy(aimSpeed = (v * 4).roundToInt() / 4f) } }
+            Amount(str(R.string.aim_dead), "${(s.aimDeadZone * 100).roundToInt()}%", s.aimDeadZone, 0f..(.4f)) { v -> set { it.copy(aimDeadZone = (v * 50).roundToInt() / 50f) } }
+            Note(str(R.string.aim_dead_note))
+        }
+        MotionMode.SENSOR -> {
+            Note(str(R.string.opt_sensor_note))
             Heading(str(R.string.how_much_motion))
             Chips(listOf(str(R.string.shake_only) to (s.gyroMode == GyroMode.SHAKE), str(R.string.full) to (s.gyroMode == GyroMode.FULL))) { i -> set { it.copy(gyroMode = if (i == 0) GyroMode.SHAKE else GyroMode.FULL) } }
             Note(str(if (s.gyroMode == GyroMode.SHAKE) R.string.shake_note else R.string.full_note))
             if (s.gyroMode == GyroMode.SHAKE) Amount(str(R.string.shake_strength), "×%.1f".format(s.shakeGain), s.shakeGain, 1f..5f) { v -> set { it.copy(shakeGain = (v * 2).roundToInt() / 2f) } }
-            Heading(str(R.string.axes))
-            Chips(listOf("Kart" to (s.axes == AxisPreset.KART), str(R.string.axes_throw) to (s.axes == AxisPreset.CAPPY))) { i -> set { it.copy(axes = if (i == 0) AxisPreset.KART else AxisPreset.CAPPY) } }
-            if (s.axes == AxisPreset.KART) Amount(str(R.string.steer_sens), str(R.string.steer_sens_value, s.kartGain, (90 / s.kartGain).roundToInt()), s.kartGain, 1f..4f) { v -> set { it.copy(kartGain = (v * 4).roundToInt() / 4f) } }
-            Note(str(R.string.center_where))
-            Spacer(Modifier.height(8.dp))
+            // The axes by game are for the console alone.
+            if (m.device == Device.SWITCH) {
+                Heading(str(R.string.axes))
+                Chips(listOf("Kart" to (s.axes == AxisPreset.KART), str(R.string.axes_throw) to (s.axes == AxisPreset.CAPPY))) { i -> set { it.copy(axes = if (i == 0) AxisPreset.KART else AxisPreset.CAPPY) } }
+                if (s.axes == AxisPreset.KART) Amount(str(R.string.steer_sens), str(R.string.steer_sens_value, s.kartGain, (90 / s.kartGain).roundToInt()), s.kartGain, 1f..4f) { v -> set { it.copy(kartGain = (v * 4).roundToInt() / 4f) } }
+                Note(str(R.string.center_where))
+            }
         }
     }
-    Rows(Modifier.padding(top = 10.dp), { SwitchRow(str(R.string.opt_steer), str(R.string.opt_steer_note), s.steering) { on -> set { it.copy(steering = on) } } })
-    if (s.steering) {
-        SteerMark(steer ?: 0f)
-        Amount(str(R.string.max_angle), "${s.maxAngle.roundToInt()}°", s.maxAngle, 10f..90f) { v -> set { it.copy(maxAngle = v.roundToInt().toFloat()) } }
-        Amount(str(R.string.dead_zone), "${s.deadZone.roundToInt()}°", s.deadZone, 0f..15f) { v -> set { it.copy(deadZone = v.roundToInt().toFloat()) } }
-        val curve = str(when { s.curve < 0.9f -> R.string.curve_fast; s.curve > 1.1f -> R.string.curve_precise; else -> R.string.curve_linear })
-        Amount(str(R.string.curve), curve, s.curve, 0.5f..2.5f) { v -> set { it.copy(curve = (v * 10).roundToInt() / 10f) } }
-        Rows(Modifier.padding(top = 6.dp), { SwitchRow(str(R.string.pitch), null, s.pitchY) { on -> set { it.copy(pitchY = on) } } }, { GoRow(str(R.string.center), str(R.string.center_note_short)) { motion.recenter() } })
-        Spacer(Modifier.height(8.dp))
-    }
-    if (motion.hasGyro) Note(str(R.string.exclusive))
+    Spacer(Modifier.height(8.dp))
     Rows(Modifier.padding(top = 10.dp), { SwitchRow(str(R.string.shake_toggle), str(R.string.shake_toggle_note), s.shake) { on -> set { it.copy(shake = on) } } })
     if (s.shake) {
         Heading(str(R.string.shake_button))

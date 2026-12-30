@@ -24,6 +24,9 @@ enum class GyroMode {
  */
 enum class AxisPreset { KART, CAPPY }
 
+/** What turning the phone does: one thing at a time, or they would disturb each other. */
+enum class MotionMode { OFF, STEER, AIM, SENSOR }
+
 /** Motion options. Everything is off by default. Angles in degrees. */
 data class MotionSettings(
     /** Tilt steering: rolling the phone drives the left stick X. */
@@ -40,7 +43,14 @@ data class MotionSettings(
     val shake: Boolean = false,
     val shakeButton: Int = Buttons.RIGHT_SHOULDER,
     val shakeSensitivity: Float = 0.5f,
-    /** Real gyro to the Switch sysmodule (type 17) and the Bluetooth Pro Controller. */
+    /** Turning the phone moves the right stick, in every game. */
+    val aim: Boolean = false,
+    /** Only while the left trigger is held, as when aiming down sights. */
+    val aimHeld: Boolean = true,
+    val aimSpeed: Float = 1f,
+    /** Part of the stick that games ignore, skipped so that small movements count. */
+    val aimDeadZone: Float = .2f,
+    /** Real gyro to the Switch sysmodule and the PlayStation controller of the companion (type 17), and to the Bluetooth Pro Controller. */
     val gyro: Boolean = false,
     val gyroMode: GyroMode = GyroMode.FULL,
     /** [GyroMode.SHAKE]: factor applied to the phone's linear acceleration. */
@@ -51,8 +61,11 @@ data class MotionSettings(
     /** DSU (cemuhook) server for PC emulators on UDP [DSU_PORT]. */
     val dsu: Boolean = false,
 ) {
-    val needsTilt get() = steering || shake
-    val needsGyro get() = gyro || dsu
+    val needsTilt get() = steering || shake || aim
+    val needsGyro get() = gyro || dsu || aim
+
+    val mode get() = when { gyro -> MotionMode.SENSOR; aim -> MotionMode.AIM; steering -> MotionMode.STEER; else -> MotionMode.OFF }
+    fun with(mode: MotionMode) = copy(steering = mode == MotionMode.STEER, aim = mode == MotionMode.AIM, gyro = mode == MotionMode.SENSOR)
 
     fun toJson(): String = JSONObject()
         .put("steering", steering)
@@ -65,6 +78,10 @@ data class MotionSettings(
         .put("shake", shake)
         .put("shakeButton", shakeButton)
         .put("shakeSensitivity", shakeSensitivity.toDouble())
+        .put("aim", aim)
+        .put("aimHeld", aimHeld)
+        .put("aimSpeed", aimSpeed.toDouble())
+        .put("aimDeadZone", aimDeadZone.toDouble())
         .put("gyro", gyro)
         .put("gyroMode", gyroMode.name)
         .put("shakeGain", shakeGain.toDouble())
@@ -75,6 +92,8 @@ data class MotionSettings(
 
     companion object {
         const val SHAKE_PRESS_MS = 150L
+        /** How far the left trigger is pulled when it counts as aiming, 0..255. */
+        const val AIM_TRIGGER = 30
         const val DSU_PORT = 26760
 
         /** Unknown or broken JSON gives the defaults: motion stays off. */
@@ -94,6 +113,10 @@ data class MotionSettings(
                     shake = o.optBoolean("shake", d.shake),
                     shakeButton = o.optInt("shakeButton", d.shakeButton),
                     shakeSensitivity = o.optDouble("shakeSensitivity", d.shakeSensitivity.toDouble()).toFloat().coerceIn(0f, 1f),
+                    aim = o.optBoolean("aim", d.aim),
+                    aimHeld = o.optBoolean("aimHeld", d.aimHeld),
+                    aimSpeed = o.optDouble("aimSpeed", d.aimSpeed.toDouble()).toFloat().coerceIn(.25f, 4f),
+                    aimDeadZone = o.optDouble("aimDeadZone", d.aimDeadZone.toDouble()).toFloat().coerceIn(0f, .4f),
                     gyro = o.optBoolean("gyro", d.gyro),
                     gyroMode = runCatching { GyroMode.valueOf(o.optString("gyroMode")) }.getOrDefault(d.gyroMode),
                     shakeGain = o.optDouble("shakeGain", d.shakeGain.toDouble()).toFloat().coerceIn(1f, 5f),

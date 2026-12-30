@@ -53,6 +53,7 @@ Phone → PC, first message on the TCP connection:
 |---|---|
 | u64 (big‑endian) | random device id, stable across launches |
 | `"OGP"` + u8 | *optional* OpenGamepad extension marker and version (1) |
+| u8 | *optional*, after the marker: controller the phone would like, 0 Xbox, 1 PlayStation |
 
 PC → phone reply:
 
@@ -61,6 +62,7 @@ PC → phone reply:
 | u16 | UDP port for controller states (0 = send states over TCP) |
 | u8 | host: 1 Windows, 2 Linux, 3 macOS, 4 Nintendo Switch (OpenGamepad sysmodule) |
 | `"OGP"` + u8 | *optional*, present only when the phone sent the marker |
+| u8 | *optional*, after the marker: controller created, 0 Xbox, 1 PlayStation. Missing: Xbox (or a Switch) |
 
 The PC may send feedback messages before the reply; the phone skips them until it receives type 0.
 
@@ -117,9 +119,9 @@ The companion presses and releases keys according to the difference with the pre
 
 ### 17 – Motion (OpenGamepad extension)
 
-Phone → host over **UDP**, only to hosts that answered the hello with the `"OGP"` marker and only while
-the motion sensor is on in the app (⟲ on the controller screen), at up to ~200 Hz (one packet per
-gyroscope sample, at least 4.5 ms apart). Not sent over USB. 16‑byte payload:
+Phone → host over **UDP**, or over TCP when the host announced UDP port 0 (USB), only to hosts that answered the hello with the `"OGP"` marker and only while
+the motion sensor is on in the app (*Sensor* on the controller screen), at up to ~200 Hz (one packet per
+gyroscope sample, at least 4.5 ms apart). 16‑byte payload:
 
 | Type | Field |
 |---|---|
@@ -134,7 +136,7 @@ rotated to the current screen orientation. Acceleration is proper acceleration a
 rule): +x tilts the top edge towards the player, +y moves the right edge away, +z turns the phone like a
 steering wheel to the left.
 
-The Windows and Linux companions ignore it (Xbox 360 and uinput pads have no gyro).
+The Windows companion puts it in the PlayStation controller. The Xbox 360 and uinput pads have no gyro and ignore it.
 
 ### 18–22 – Amiibo (OpenGamepad extension, Switch sysmodule)
 

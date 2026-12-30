@@ -177,7 +177,7 @@
     <string name="no_sensors">Este telefone não tem sensores de movimento</string>
     <string name="no_gyro">Giroscópio não disponível neste telefone</string>
     <string name="gyro_toggle">Sensor de movimento (como um Joy-Con)</string>
-    <string name="gyro_note">O controle virtual ganha um sensor como o de um Joy-Con (sysmodule por Wi‑Fi, Pro Controller por Bluetooth). Sem efeito no PC/Xbox.</string>
+    <string name="gyro_note">Como em um Joy‑Con: para o Switch e para os jogos de PC que leem o giroscópio de um controle PlayStation.</string>
     <string name="shake_only">Só sacudida</string>
     <string name="full">Completo</string>
     <string name="axes_kart">🏎 Eixos para kart</string>
@@ -437,9 +437,7 @@
     <string name="motion_steer">Volante ligado</string>
     <string name="motion_shake">Sacudida ligada</string>
     <string name="motion_off">Desligado</string>
-    <string name="opt_sensor">Sensor de movimento</string>
-    <string name="opt_sensor_note">Como em um Joy‑Con. Funciona com o Switch</string>
-    <string name="opt_steer">Dirigir inclinando</string>
+    <string name="opt_sensor_note">Como em um Joy‑Con: para o Switch e para os jogos de PC que leem o giroscópio de um controle PlayStation.</string>
     <string name="opt_steer_note">Move o analógico esquerdo, no PC também</string>
     <string name="opt_dsu">Servidor para emuladores</string>
     <string name="opt_dsu_note">Cemu, Dolphin, Ryujinx por Wi‑Fi</string>
@@ -447,7 +445,6 @@
     <string name="axes">Eixos por jogo</string>
     <string name="center_where">“Centralizar” no controle define a posição neutra.</string>
     <string name="center_note_short">O jeito como você segura o telefone agora passa a ser o reto</string>
-    <string name="exclusive">Sensor e volante se excluem: ligar um desliga o outro.</string>
     <string name="shake_button">Botão da sacudida</string>
     <string name="control_dpad">Direcional</string>
     <string name="control_guide">Guia</string>
@@ -587,4 +584,29 @@
     <string name="update_see">Ver</string>
     <string name="update_check">Avisar sobre novas versões</string>
     <string name="update_check_note">Consulta o site do projeto uma vez por dia, sem enviar dados sobre você</string>
+    <string name="fn_aim">Mira</string>
+    <string name="motion_aim">Mira ligada</string>
+    <string name="motion_mode">Ao mover o telefone</string>
+    <string name="opt_aim_note">Move o analógico direito com pequenos giros do telefone, para refinar a mira em jogos de tiro. Funciona em todos os jogos.</string>
+    <string name="aim_held">Só enquanto segura LT</string>
+    <string name="aim_held_note">Desligado: o telefone sempre move a visão</string>
+    <string name="aim_dead">Zona morta a pular</string>
+    <string name="aim_dead_note">Os jogos ignoram o início do curso do analógico. Aumente se movimentos pequenos não fazem nada, diminua se a visão pula.</string>
+    <string name="pad_kind">Os jogos veem um controle</string>
+    <string name="pad_kind_note">PlayStation também leva o giroscópio aos jogos que o leem, com Movimento em Sensor. Jogos mais antigos podem ver só Xbox.</string>
+    <string name="pad_kind_refused">O PC ainda mostra um controle Xbox: PlayStation precisa do companion mais recente para Windows</string>
+    <string name="usb_first">Na primeira vez, no telefone</string>
+    <string name="usb_step1">Abra Configurações, Sobre o telefone, e toque sete vezes em Número da versão: aparecem as Opções do desenvolvedor.</string>
+    <string name="usb_step2">Nas Opções do desenvolvedor, ative a Depuração USB.</string>
+    <string name="usb_step3">Ligue o cabo e, quando o telefone perguntar, permita este computador.</string>
+    <string name="usb_settings">Abrir as configurações do telefone</string>
+    <string name="news_title">Há novidades.</string>
+    <string name="news_1">Controle PlayStation no Windows, com o giroscópio para os jogos que o leem.</string>
+    <string name="news_2">Mire movendo o telefone, em todos os jogos: Controle, Movimento, Mira.</string>
+    <string name="news_3">O cabo USB não precisa de mais nada no Windows: o companion já traz tudo.</string>
+    <string name="news_ask">O OpenGamepad é feito por uma só pessoa. Se você gosta, uma estrela ajuda outros a encontrá-lo.</string>
+    <string name="news_star">Uma estrela no GitHub</string>
+    <string name="news_rate">Avaliar no Google Play</string>
+    <string name="news_coffee">Me pague um café</string>
+    <string name="news_play">Vamos jogar</string>
 </resources>

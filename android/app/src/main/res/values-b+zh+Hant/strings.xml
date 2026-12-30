@@ -178,7 +178,7 @@
     <string name="no_sensors">此手機沒有體感感測器</string>
     <string name="no_gyro">此手機沒有陀螺儀</string>
     <string name="gyro_toggle">體感感測器（如 Joy-Con）</string>
-    <string name="gyro_note">虛擬控制器擁有類似 Joy-Con 的感測器（Wi‑Fi 系統模組、藍牙 Pro 控制器）。在電腦/Xbox 上無效。</string>
+    <string name="gyro_note">如同 Joy‑Con：適用於 Switch，以及讀取 PlayStation 控制器陀螺儀的電腦遊戲。</string>
     <string name="shake_only">僅搖晃</string>
     <string name="full">完整</string>
     <string name="axes_kart">🏎 卡丁車軸向</string>
@@ -438,9 +438,7 @@
     <string name="motion_steer">體感轉向已開啟</string>
     <string name="motion_shake">搖動已開啟</string>
     <string name="motion_off">關閉</string>
-    <string name="opt_sensor">體感感測器</string>
-    <string name="opt_sensor_note">如同 Joy‑Con，適用於 Switch</string>
-    <string name="opt_steer">傾斜轉向</string>
+    <string name="opt_sensor_note">如同 Joy‑Con：適用於 Switch，以及讀取 PlayStation 控制器陀螺儀的電腦遊戲。</string>
     <string name="opt_steer_note">移動左搖桿，電腦上也可用</string>
     <string name="opt_dsu">模擬器伺服器</string>
     <string name="opt_dsu_note">Cemu、Dolphin、Ryujinx，透過 Wi‑Fi</string>
@@ -448,7 +446,6 @@
     <string name="axes">依遊戲選擇軸</string>
     <string name="center_where">控制器上的「置中」用於設定中立位置。</string>
     <string name="center_note_short">目前握持姿勢將成為中心</string>
-    <string name="exclusive">感測器和傾斜轉向互斥：開啟一個會關閉另一個。</string>
     <string name="shake_button">搖動觸發的按鍵</string>
     <string name="control_dpad">方向鍵</string>
     <string name="control_guide">主頁鍵</string>
@@ -588,4 +585,29 @@
     <string name="update_see">查看</string>
     <string name="update_check">有新版本時通知我</string>
     <string name="update_check_note">每天查詢一次專案網站，不傳送任何與你有關的資料</string>
+    <string name="fn_aim">瞄準</string>
+    <string name="motion_aim">體感瞄準已開啟</string>
+    <string name="motion_mode">轉動手機時</string>
+    <string name="opt_aim_note">輕微轉動手機即可移動右搖桿，在射擊遊戲中微調瞄準。適用於所有遊戲。</string>
+    <string name="aim_held">僅在按住 LT 時</string>
+    <string name="aim_held_note">關閉：手機始終移動視角</string>
+    <string name="aim_dead">要跳過的死區</string>
+    <string name="aim_dead_note">遊戲會忽略搖桿的初始行程。細微動作無效時調高，視角跳動時調低。</string>
+    <string name="pad_kind">遊戲識別為</string>
+    <string name="pad_kind_note">選擇 PlayStation 並將體感設為「感測器」，還會把陀螺儀傳給支援的遊戲。較舊的遊戲可能只識別 Xbox。</string>
+    <string name="pad_kind_refused">電腦仍顯示 Xbox 控制器：PlayStation 需要最新的 Windows 伴侶程式</string>
+    <string name="usb_first">首次使用時，在手機上</string>
+    <string name="usb_step1">開啟「設定」>「關於手機」，連續點按「版本號碼」七次，即會出現「開發人員選項」。</string>
+    <string name="usb_step2">在「開發人員選項」中開啟「USB 偵錯」。</string>
+    <string name="usb_step3">插上傳輸線，手機詢問時允許這部電腦。</string>
+    <string name="usb_settings">開啟手機設定</string>
+    <string name="news_title">有新內容。</string>
+    <string name="news_1">Windows 上的 PlayStation 控制器，並為支援的遊戲提供陀螺儀。</string>
+    <string name="news_2">移動手機即可瞄準，適用於所有遊戲：控制器 > 體感 > 瞄準。</string>
+    <string name="news_3">在 Windows 上使用 USB 傳輸線無需再裝其他東西：伴侶程式已全部內建。</string>
+    <string name="news_ask">OpenGamepad 由一個人開發。如果你喜歡，點顆星能幫助更多人發現它。</string>
+    <string name="news_star">在 GitHub 上點星</string>
+    <string name="news_rate">在 Google Play 上評分</string>
+    <string name="news_coffee">請我喝杯咖啡</string>
+    <string name="news_play">開始遊戲</string>
 </resources>

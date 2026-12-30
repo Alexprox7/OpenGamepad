@@ -66,7 +66,7 @@ public sealed class BluetoothPhone(Stream channel, IPlatform platform) : IDispos
             if (_pad is null)
             {
                 // First the controller, then the word to the phone: without a controller it must go on as it is.
-                _pad = platform.CreatePad();
+                _pad = platform.CreatePad(playStation: false);
                 _pad.Feedback += OnFeedback;
                 added = true;
             }

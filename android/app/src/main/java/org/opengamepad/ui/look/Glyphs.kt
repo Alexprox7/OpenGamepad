@@ -27,6 +27,7 @@ object Glyphs {
 
     val gyro = line("""<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/>""")
     val steer = line("""<circle cx="12" cy="12" r="8.5"/><path d="M3.500 12h17M12 12v8.500"/>""")
+    val aim = line("""<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.500"/>""")
     val center = line("""<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>""")
     val rumble = line("""<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/>""")
     val nfc = line("""<path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16"/>""")
@@ -42,6 +43,7 @@ object Glyphs {
     val bin = line("""<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>""")
     val skins = line("""<path d="M12 3a9 9 0 0 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.400.2-2.800 1.800-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12.500h.01M9.500 8h.01M14.500 8h.01"/>""")
     private const val HEART = "M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20z"
+    val cable = line("""<path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>""")
     val heart = line("""<path d="$HEART"/>""")
     val heartFull = Svg("""<path d="$HEART" fill="currentColor"/>""", 24f, 24f)
 

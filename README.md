@@ -62,7 +62,7 @@ layouts first (*Options → Layouts and macros → Save to a file*), uninstall, 
 
 | Device | Wi‑Fi / USB | Bluetooth (nothing to install on the other side) |
 |---|---|---|
-| Windows 10/11 | Companion → Xbox 360 controller (XInput) | Generic gamepad + keyboard; with the companion open, Xbox 360 controller (experimental) |
+| Windows 10/11 | Companion → Xbox 360 controller (XInput), or PlayStation controller with gyroscope | Generic gamepad + keyboard; with the companion open, Xbox 360 controller (experimental) |
 | Linux | Companion → Xbox 360 controller (uinput) | Generic gamepad + keyboard |
 | macOS | – | Generic gamepad + keyboard (SDL/Steam games) |
 | Android phone, tablet, Android TV, Google TV | – | Gamepad + keyboard, recognised natively |
@@ -72,6 +72,12 @@ layouts first (*Options → Layouts and macros → Save to a file*), uninstall, 
 Bluetooth depends on the phone: a few makers turn this feature off.
 
 ## Features
+
+**New in 1.10.0**
+
+- **PlayStation controller on Windows**, with the phone's gyroscope for the games that read it.
+- **Aim by moving the phone**, in any game: small movements move the right stick.
+- **USB cable with nothing to install** on Windows: the companion has everything inside.
 
 **New in 1.9.0**
 
@@ -151,9 +157,12 @@ older versions are in the [Releases](../../releases):
 3. In the app choose *PC*.
    **Wi‑Fi:** tap *Play*, then *Search the network*, or *QR code* to frame the one shown by the companion
    (or type `IP:47800`).
-   **USB:** enable USB debugging on the phone, plug it in and tap *Play*.
-   The companion needs `adb` ([Android platform-tools](https://developer.android.com/tools/releases/platform-tools))
-   in `PATH` or in `C:\platform-tools`.
+   **USB:** enable USB debugging on the phone (the app shows how), plug it in and tap *Play*.
+4. Games see an Xbox 360 controller. For the ones that read a gyroscope choose *PlayStation* where you connect, and
+   *Controller → Motion → Sensor*. Older games may only see the Xbox one.
+
+To aim in any game, whatever the controller, choose *Controller → Motion → Aim*: small movements of the phone move the right
+stick, while LT is held or always.
 
 ### Linux (Wi‑Fi and USB)
 
@@ -184,8 +193,7 @@ Games see a wired Xbox 360 controller (same identity as the kernel `xpad` driver
 
 Open the menu at the top of the controller and tap *Sensor*: the virtual controller gets a motion sensor like a
 Joy-Con, fed by the phone's accelerometer and gyroscope, so games read shakes and rotation natively. *Steering* is a
-different thing: it turns tilting the phone into left-stick input, for games without motion controls; the two
-exclude each other. *Centre* sets the neutral position. *Controller → Motion* has the rest: sensitivity, dead zone
+different thing: it turns tilting the phone into left-stick input, for games without motion controls; one works at a time. *Centre* sets the neutral position. *Controller → Motion* has the rest: sensitivity, dead zone
 and the axis convention, *Kart* for tilt steering or *Throw*. *Vibration* turns the phone's vibration on or off
 (companions and Bluetooth; the Switch does not report rumble for virtual controllers).
 
@@ -322,7 +330,9 @@ tools/            Helper scripts
 
 ## Credits
 
-- [ViGEmBus / ViGEm.Client](https://github.com/nefarius/ViGEmBus) (MIT/BSD‑3) – virtual Xbox controller.
+- [ViGEmBus / ViGEm.Client](https://github.com/nefarius/ViGEmBus) (MIT/BSD‑3) – virtual Xbox and PlayStation controllers.
+- [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (Apache‑2.0) – `adb` for the USB cable, inside
+  the Windows companion with its notices.
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) (Apache‑2.0) – panel off.
 - The panel-off technique follows [scrcpy](https://github.com/Genymobile/scrcpy) (Apache‑2.0).
 - [dadb](https://github.com/mobile-dev-inc/dadb) (Apache‑2.0) – ADB client for the Fire TV mode; the

@@ -177,7 +177,7 @@
     <string name="no_sensors">Ce téléphone n’a pas de capteurs de mouvement</string>
     <string name="no_gyro">Gyroscope non disponible sur ce téléphone</string>
     <string name="gyro_toggle">Capteur de mouvement (comme un Joy-Con)</string>
-    <string name="gyro_note">La manette virtuelle reçoit un capteur comme celui d’un Joy-Con (sysmodule en Wi‑Fi, Pro Controller en Bluetooth). Sans effet sur PC/Xbox.</string>
+    <string name="gyro_note">Comme dans un Joy‑Con : pour Switch, et pour les jeux PC qui lisent le gyroscope d’une manette PlayStation.</string>
     <string name="shake_only">Secousse seule</string>
     <string name="full">Complet</string>
     <string name="axes_kart">🏎 Axes pour le kart</string>
@@ -437,9 +437,7 @@
     <string name="motion_steer">Volant activé</string>
     <string name="motion_shake">Secousse activée</string>
     <string name="motion_off">Éteint</string>
-    <string name="opt_sensor">Capteur de mouvement</string>
-    <string name="opt_sensor_note">Comme dans un Joy‑Con. Fonctionne avec Switch</string>
-    <string name="opt_steer">Diriger en inclinant</string>
+    <string name="opt_sensor_note">Comme dans un Joy‑Con : pour Switch, et pour les jeux PC qui lisent le gyroscope d’une manette PlayStation.</string>
     <string name="opt_steer_note">Déplace le stick gauche, sur PC aussi</string>
     <string name="opt_dsu">Serveur pour émulateurs</string>
     <string name="opt_dsu_note">Cemu, Dolphin, Ryujinx en Wi‑Fi</string>
@@ -447,7 +445,6 @@
     <string name="axes">Axes selon le jeu</string>
     <string name="center_where">« Centrer » sur la manette fixe la position neutre.</string>
     <string name="center_note_short">La façon dont vous tenez le téléphone maintenant devient la position droite</string>
-    <string name="exclusive">Capteur et volant s’excluent : activer l’un éteint l’autre.</string>
     <string name="shake_button">Bouton de la secousse</string>
     <string name="control_dpad">Croix directionnelle</string>
     <string name="control_guide">Guide</string>
@@ -587,4 +584,29 @@
     <string name="update_see">Voir</string>
     <string name="update_check">Signaler les nouvelles versions</string>
     <string name="update_check_note">Consulte le site du projet une fois par jour, sans envoyer de données sur vous</string>
+    <string name="fn_aim">Visée</string>
+    <string name="motion_aim">Visée activée</string>
+    <string name="motion_mode">En bougeant le téléphone</string>
+    <string name="opt_aim_note">Déplace le stick droit avec de petits mouvements du téléphone, pour affiner la visée dans les jeux de tir. Fonctionne dans tous les jeux.</string>
+    <string name="aim_held">Seulement en maintenant LT</string>
+    <string name="aim_held_note">Désactivé : le téléphone déplace toujours la vue</string>
+    <string name="aim_dead">Zone morte à sauter</string>
+    <string name="aim_dead_note">Les jeux ignorent le début de la course du stick. Augmentez-la si les petits mouvements ne font rien, baissez-la si la vue saute.</string>
+    <string name="pad_kind">Les jeux voient une manette</string>
+    <string name="pad_kind_note">PlayStation transmet aussi le gyroscope aux jeux qui le lisent, avec Mouvement sur Capteur. Les jeux plus anciens peuvent ne voir que Xbox.</string>
+    <string name="pad_kind_refused">Le PC montre encore une manette Xbox : PlayStation demande le dernier companion pour Windows</string>
+    <string name="usb_first">La première fois, sur le téléphone</string>
+    <string name="usb_step1">Ouvrez Paramètres, À propos du téléphone, et touchez sept fois Numéro de build : les Options pour les développeurs apparaissent.</string>
+    <string name="usb_step2">Dans les Options pour les développeurs, activez le Débogage USB.</string>
+    <string name="usb_step3">Branchez le câble et, quand le téléphone le demande, autorisez cet ordinateur.</string>
+    <string name="usb_settings">Ouvrir les paramètres du téléphone</string>
+    <string name="news_title">Il y a du nouveau.</string>
+    <string name="news_1">Manette PlayStation sur Windows, avec le gyroscope pour les jeux qui le lisent.</string>
+    <string name="news_2">Visez en bougeant le téléphone, dans tous les jeux : Manette, Mouvement, Visée.</string>
+    <string name="news_3">Le câble USB ne demande rien de plus sur Windows : le companion contient déjà tout.</string>
+    <string name="news_ask">OpenGamepad est fait par une seule personne. Si vous l’aimez, une étoile aide les autres à le trouver.</string>
+    <string name="news_star">Une étoile sur GitHub</string>
+    <string name="news_rate">Noter sur Google Play</string>
+    <string name="news_coffee">Offrez-moi un café</string>
+    <string name="news_play">On joue</string>
 </resources>
