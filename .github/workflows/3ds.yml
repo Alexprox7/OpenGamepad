@@ -19,18 +19,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tools for the fonts and the .cia
         run: |
-          apt-get update -q && apt-get install -yq --no-install-recommends g++ unzip fonts-noto-cjk python3-fonttools
-          get() { curl -sSfL -o "$1" "$2" && echo "$3  $1" | sha256sum -c -; }
+          apt-get update -q && apt-get install -yq --no-install-recommends g++ fonts-noto-cjk python3-fonttools
+          # from their sources: the ready-made programs want a newer Linux than this container
+          get() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "https://github.com/$2" "$3" && git -C "$1" checkout -q FETCH_HEAD; }
           mkdir -p /tmp/tools && cd /tmp/tools
-          get makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip 287b809dec064e0ad597e3d272c49ecb7eed41693d5ee6fef9d8a8aa24c2497e
-          # its ready-made program wants a newer Linux than this container
-          git init -q bannertool-src && cd bannertool-src
-          git fetch -q --depth 1 https://github.com/carstene1ns/3ds-bannertool da573b13418acd0ac1803b43b30e8a155e5f83e2 && git checkout -q FETCH_HEAD
-          g++ -std=c++17 -O2 -w -DVERSION='"1.2.3"' -DSTBI_ONLY_PNG -DSTBI_NO_LINEAR -DSTBI_NO_STDIO -DSTB_VORBIS_NO_PUSHDATA_API -DSTB_VORBIS_NO_STDIO -DDR_WAV_NO_STDIO \
-            -Isource -Isource/pc source/*.cpp source/3ds/*.cpp source/pc/*.cpp -o /usr/local/bin/bannertool && cd ..
-          unzip -q makerom.zip
-          install -m755 "$(find . -name makerom -type f)" /usr/local/bin/
-          makerom -help >/dev/null || true
+          get bannertool carstene1ns/3ds-bannertool da573b13418acd0ac1803b43b30e8a155e5f83e2  # 1.2.3
+          get ctr 3DSGuy/Project_CTR e8f5f529c54ff9b22a2491a480ffa69206bf7b19  # makerom 0.19.0
+          (cd bannertool && g++ -std=c++17 -O2 -w -DVERSION='"1.2.3"' -DSTBI_ONLY_PNG -DSTBI_NO_LINEAR -DSTBI_NO_STDIO -DSTB_VORBIS_NO_PUSHDATA_API \
+            -DSTB_VORBIS_NO_STDIO -DDR_WAV_NO_STDIO -Isource -Isource/pc source/*.cpp source/3ds/*.cpp source/pc/*.cpp -o /usr/local/bin/bannertool)
+          make -s -C ctr/makerom deps >/dev/null 2>&1 && make -s -C ctr/makerom >/dev/null 2>&1
+          install -m755 ctr/makerom/bin/makerom /usr/local/bin/
       - run: make test
       - run: make -k all cia
       - uses: actions/upload-artifact@v4
