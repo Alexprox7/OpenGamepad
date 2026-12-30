@@ -116,6 +116,7 @@ AccessControlInfo:
   ServiceAccessControl:
     - APT:U
     - ac:u
+    - cam:u
     - cfg:u
     - err:f
     - fs:USER

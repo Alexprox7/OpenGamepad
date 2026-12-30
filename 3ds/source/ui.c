@@ -82,10 +82,22 @@ static void testTop(const Ui *u) {
 
 bool uiLowBattery(const Ui *u) { return u->battery <= 10 && !u->charging; }
 
+static void qrTop(const Ui *u) {
+	if (!u->noCamera) gfxCamera();
+	for (int i = 0; i < 4; i++) {
+		float x = i & 1 ? 284 : 116, y = i & 2 ? 204 : 36, dx = i & 1 ? -30 : 0, dy = i & 2 ? -30 : 0;
+		gfxRect(x + dx - 4, y - 4, 38, 8, INK);
+		gfxRect(x - 4, y + dy - 4, 8, 38, INK);
+		gfxRect(x + dx - 2, y - 2, 34, 4, SUN);
+		gfxRect(x - 2, y + dy - 2, 4, 34, SUN);
+	}
+}
+
 void uiTop(const Ui *u) {
 	bool low = uiLowBattery(u);
 	gfxRect(0, 0, 400, 240, low && u->screen != S_TEST ? CORAL : SKY);
 	if (u->screen == S_TEST) { testTop(u); return; }
+	if (u->screen == S_QR) { qrTop(u); return; }
 	if (u->net == NET_LOST) {
 		nub(NUB_SORRY, -12);
 		title(SAY(LOST), 58);
@@ -123,7 +135,7 @@ void uiTop(const Ui *u) {
 
 // --- Lower screen
 
-static const OgBox WIDE = {Z_NONE, 14, 184, 286, 42}, HALF[2] = {{Z_NONE, 14, 184, 138, 42}, {Z_NONE, 162, 184, 138, 42}},
+static const OgBox WIDE = {Z_NONE, 14, 184, 286, 42}, HOME[3] = {{Z_NONE, 14, 184, 58, 42}, {Z_NONE, 82, 184, 128, 42}, {Z_NONE, 220, 184, 80, 42}},
 	THIRD[3] = {{Z_NONE, 10, 192, 92, 36}, {Z_NONE, 111, 192, 92, 36}, {Z_NONE, 212, 192, 94, 36}};
 static OgBox rowBox(int i) { return (OgBox){Z_NONE, 14, 12 + i * 42, 286, 34}; }
 static OgBox optionBox(int i) { return (OgBox){Z_NONE, 10, 8 + i * 36, 296, 29}; }
@@ -191,6 +203,11 @@ void uiBottom(const Ui *u) {
 	gfxRect(0, 0, 320, 240, SKY);
 	if (u->screen == S_OPTIONS) { optionsBottom(u); return; }
 	if (u->screen == S_TEST) { button(&WIDE, PAPER, T_MID, SAY(BACK)); return; }
+	if (u->screen == S_QR) {
+		gfxText(160, 96, T_SMALL, CENTRE, INK, 290, SAY(u->noCamera ? NO_CAMERA : QR_HINT));
+		button(&WIDE, PAPER, T_MID, SAY(BACK));
+		return;
+	}
 	if (u->net == NET_ON) { playBottom(u); return; }
 	if (linked(u)) { button(&WIDE, PAPER, T_MID, SAY(STOP)); return; }
 	for (int i = 0; i < u->hostCount; i++) {
@@ -200,15 +217,17 @@ void uiBottom(const Ui *u) {
 		gfxText(b.x + b.w - 12, b.y + 22, T_SMALL, RIGHT, INK, 104, u->hosts[i].ip);
 	}
 	if (!u->hostCount) gfxText(160, 96, T_SMALL, CENTRE, INK, 280, SAY(EXIT_HINT));
-	button(HALF, PAPER, T_SMALL, SAY(WRITE_ADDRESS));
-	button(HALF + 1, PAPER, T_SMALL, SAY(OPTIONS));
+	button(HOME, PAPER, T_MID, "QR");
+	button(HOME + 1, PAPER, T_SMALL, SAY(WRITE_ADDRESS));
+	button(HOME + 2, PAPER, T_SMALL, SAY(OPTIONS));
 }
 
 // --- Touches and buttons
 
-bool uiMoves(const Ui *u) { return u->screen == S_TEST; }
+bool uiMoves(const Ui *u) { return u->screen == S_TEST || u->screen == S_QR; }
 
 void uiNet(Ui *u) {
+	if (u->screen == S_QR && linked(u)) u->screen = S_HOME;
 	if (u->screen == S_HOME && u->net == NET_ON) u->screen = S_PLAY;
 	if (u->screen == S_PLAY && !linked(u)) u->screen = S_HOME;
 	if (u->screen == S_HOME && u->row >= u->hostCount) u->row = 0;
@@ -240,14 +259,16 @@ Action uiTap(Ui *u, int x, int y) {
 		return ACT_NONE;
 	}
 	if (u->screen == S_TEST) return in(&WIDE, x, y) ? go(u, S_OPTIONS) : ACT_NONE;
+	if (u->screen == S_QR) return in(&WIDE, x, y) ? go(u, S_HOME) : ACT_NONE;
 	if (u->net == NET_ON) return u->finger.zone == Z_MENU ? go(u, S_OPTIONS) : ACT_NONE;
 	if (linked(u)) return in(&WIDE, x, y) ? ACT_STOP : ACT_NONE;
 	for (int i = 0; i < u->hostCount; i++) {
 		OgBox b = rowBox(i);
 		if (in(&b, x, y)) { u->picked = u->row = i; return ACT_CONNECT; }
 	}
-	if (in(HALF, x, y)) return ACT_ADDRESS;
-	return in(HALF + 1, x, y) ? go(u, S_OPTIONS) : ACT_NONE;
+	if (in(HOME, x, y)) return go(u, S_QR);
+	if (in(HOME + 1, x, y)) return ACT_ADDRESS;
+	return in(HOME + 2, x, y) ? go(u, S_OPTIONS) : ACT_NONE;
 }
 
 Action uiKeys(Ui *u, uint32_t down) {
@@ -257,6 +278,7 @@ Action uiKeys(Ui *u, uint32_t down) {
 		u->testAt = u->ms;
 		return ACT_NONE;
 	}
+	if (u->screen == S_QR) return down & K_B ? go(u, S_HOME) : ACT_NONE;
 	int rows = u->screen == S_OPTIONS ? options(u) : linked(u) ? 0 : u->hostCount;
 	if (rows && down & K_DOWN) u->row = (u->row + 1) % rows;
 	if (rows && down & K_UP) u->row = (u->row + rows - 1) % rows;

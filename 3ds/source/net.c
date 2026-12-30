@@ -9,7 +9,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-enum { CALL_MS = 4000, RETRY_MS = 1500, ASK_MS = 1000, SWEEP_AFTER_MS = 2500, REPEAT_MS = 200 };
+enum { CALL_MS = 4000, ONE_OF_MANY_MS = 1500, RETRY_MS = 1500, ASK_MS = 1000, SWEEP_AFTER_MS = 2500, REPEAT_MS = 200 };
 
 static int openSocket(int type) {
 	int s = socket(AF_INET, type, 0);
@@ -38,6 +38,7 @@ static void search(OgNet *n) {
 	n->hostCount = 0;
 	n->asked = n->since = 0;
 	n->sweep = 0;
+	n->met = false;
 }
 
 void ogNetInit(OgNet *n, uint64_t id) {
@@ -55,24 +56,35 @@ void ogNetAddress(OgNet *n, uint32_t ip, uint32_t mask) {
 	if (n->state == NET_ON || n->state == NET_CONNECTING || n->state == NET_LOST) {
 		hangUp(n);
 		n->state = NET_LOST;
+		n->next = 0;
 	} else search(n);
+}
+
+static void call(OgNet *n, uint32_t ms);
+static void lost(OgNet *n, uint32_t ms) {
+	hangUp(n);
+	if (!n->met && n->ip && n->next < n->callCount) { call(n, ms); return; }
+	n->state = NET_LOST;
+	n->next = 0;
+	n->retryAt = ms + RETRY_MS;
 }
 
 static void call(OgNet *n, uint32_t ms) {
 	hangUp(n);
-	if (!n->ip) { n->state = NET_LOST; n->retryAt = ms + RETRY_MS; return; }
+	if (!n->ip) { lost(n, ms); return; }
+	if (!n->met) n->host = n->calls[n->next++];
 	n->tcp = openSocket(SOCK_STREAM);
 	struct sockaddr_in a = to(inet_addr(n->host.ip), n->host.port);
 	n->since = ms;
-	if (n->tcp < 0 || (connect(n->tcp, (struct sockaddr *)&a, sizeof a) < 0 && !wouldWait())) {
-		hangUp(n);
-		n->state = NET_LOST;
-		n->retryAt = ms + RETRY_MS;
-	} else n->state = NET_CONNECTING;
+	if (n->tcp < 0 || (connect(n->tcp, (struct sockaddr *)&a, sizeof a) < 0 && !wouldWait())) lost(n, ms);
+	else n->state = NET_CONNECTING;
 }
 
-void ogNetConnect(OgNet *n, const OgHost *host, bool playStation, uint32_t ms) {
-	n->host = *host;
+void ogNetConnect(OgNet *n, const OgHost *hosts, int count, bool playStation, uint32_t ms) {
+	memcpy(n->calls, hosts, count * sizeof *hosts);
+	n->callCount = count;
+	n->next = 0;
+	n->met = false;
 	n->wantPlayStation = playStation;
 	shut(&n->find);
 	call(n, ms);
@@ -80,14 +92,8 @@ void ogNetConnect(OgNet *n, const OgHost *host, bool playStation, uint32_t ms) {
 
 void ogNetStop(OgNet *n) { search(n); }
 void ogNetAgain(OgNet *n, uint32_t ms) {
-	if (n->state == NET_ON || n->state == NET_CONNECTING || n->state == NET_LOST) call(n, ms);
+	if (n->state == NET_ON || n->state == NET_CONNECTING || n->state == NET_LOST) { n->next = 0; call(n, ms); }
 	else search(n);
-}
-
-static void lost(OgNet *n, uint32_t ms) {
-	hangUp(n);
-	n->state = NET_LOST;
-	n->retryAt = ms + RETRY_MS;
 }
 
 // --- Search: a broadcast every second, then the addresses one by one, for networks that drop broadcasts.
@@ -134,6 +140,7 @@ static bool said(OgNet *n, const OgMessage *m) {
 	memset(&n->last, 0, sizeof n->last);
 	n->sentState = n->sentPad = 0;
 	n->state = NET_ON;
+	n->met = true;
 	return true;
 }
 
@@ -159,7 +166,7 @@ static void talk(OgNet *n, uint32_t ms) {
 		}
 		if (size < 0) return lost(n, ms);
 	}
-	if (n->state == NET_CONNECTING && ms - n->since > CALL_MS) lost(n, ms);
+	if (n->state == NET_CONNECTING && ms - n->since > (n->met || n->callCount == 1 ? CALL_MS : ONE_OF_MANY_MS)) lost(n, ms);
 }
 
 void ogNetStep(OgNet *n, uint32_t ms) {

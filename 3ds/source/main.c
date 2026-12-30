@@ -1,5 +1,6 @@
 // OpenGamepad for Nintendo 3DS: the console as a controller of the OpenGamepad companion.
 // One thread reads the controls and talks to the PC every 4 ms; this one draws, and only when something changes.
+#include "camera.h"
 #include "gfx_3ds.h"
 #include "ui.h"
 #include <3ds.h>
@@ -18,7 +19,8 @@ static struct {
 	LightLock lock;
 	bool quit, playing, suspended, dark;    // playing: the controls go to the PC
 	Order order;
-	OgHost host;
+	OgHost calls[OG_HOSTS];
+	int callCount;
 	OgConfig config;
 	OgNet net;                               // written by the pad thread
 	OgFinger finger;
@@ -45,7 +47,7 @@ static void readInput(OgInput *in) {
 
 static void obey(uint32_t ms) {
 	switch (shared.order) {
-		case DO_CONNECT: ogNetConnect(&shared.net, &shared.host, shared.config.playStation, ms); break;
+		case DO_CONNECT: ogNetConnect(&shared.net, shared.calls, shared.callCount, shared.config.playStation, ms); break;
 		case DO_STOP: ogNetStop(&shared.net); break;
 		case DO_AGAIN: ogNetAgain(&shared.net, ms); break;
 		case DO_NOTHING: break;
@@ -173,10 +175,15 @@ static void light(int want) {
 }
 
 static bool justBack;
+static enum { CAMERA_OFF, CAMERA_ON, CAMERA_FAILED } camera;
 static void onApt(APT_HookType what, void *unused) {
 	(void)unused;
 	bool away = what == APTHOOK_ONSUSPEND || what == APTHOOK_ONSLEEP;
-	if (away || what == APTHOOK_ONEXIT) light(3); // the HOME Menu needs its screens
+	if (away || what == APTHOOK_ONEXIT) { // the HOME Menu needs its screens, and the camera
+		light(3);
+		cameraClose();
+		camera = CAMERA_OFF;
+	}
 	LightLock_Lock(&shared.lock);
 	if (what != APTHOOK_ONEXIT) shared.suspended = away;
 	if (what == APTHOOK_ONWAKEUP) shared.order = DO_AGAIN;
@@ -223,9 +230,10 @@ static bool askAddress(char *ip) {
 	return true;
 }
 
-static void connectTo(const OgHost *h) {
+static void connectTo(const OgHost *h, int count) {
 	LightLock_Lock(&shared.lock);
-	shared.host = *h;
+	memcpy(shared.calls, h, count * sizeof *h);
+	shared.callCount = count;
 	shared.order = DO_CONNECT;
 	LightLock_Unlock(&shared.lock);
 }
@@ -293,7 +301,7 @@ int main(void) {
 
 		uiNet(&u);
 		if (alone && u.net == NET_SEARCH) for (int i = 0; i < u.hostCount; i++)
-			if (!strcmp(u.hosts[i].ip, u.config.host) || (hostName[0] && !strcmp(u.hosts[i].name, hostName))) { connectTo(&u.hosts[i]); alone = false; break; }
+			if (!strcmp(u.hosts[i].ip, u.config.host) || (hostName[0] && !strcmp(u.hosts[i].name, hostName))) { connectTo(&u.hosts[i], 1); alone = false; break; }
 		if (u.net == NET_ON && strcmp(u.config.host, u.host.ip)) {
 			snprintf(u.config.host, sizeof u.config.host, "%s", u.host.ip);
 			snprintf(hostName, sizeof hostName, "%s", u.host.name);
@@ -303,11 +311,11 @@ int main(void) {
 		Action act = tapped ? uiTap(&u, x, y) : ACT_NONE;
 		if (act == ACT_NONE) act = uiKeys(&u, down);
 		switch (act) {
-			case ACT_CONNECT: connectTo(&u.hosts[u.picked]); break;
+			case ACT_CONNECT: connectTo(&u.hosts[u.picked], 1); break;
 			case ACT_ADDRESS: {
 				OgHost h = {.port = OG_PORT};
 				snprintf(h.ip, sizeof h.ip, "%s", u.config.host);
-				if (askAddress(h.ip)) connectTo(&h);
+				if (askAddress(h.ip)) connectTo(&h, 1);
 				drawn = false;
 				break;
 			}
@@ -321,6 +329,21 @@ int main(void) {
 			case ACT_NONE: case ACT_EXIT: break;
 		}
 		if (act == ACT_EXIT) break;
+
+		if (u.screen == S_QR) {
+			OgHost read[OG_HOSTS];
+			alone = false;
+			if (camera == CAMERA_OFF) camera = cameraOpen(priority + 1) ? CAMERA_ON : CAMERA_FAILED;
+			int count = cameraRead(read);
+			if (count) {
+				for (int i = 0; i < count; i++) for (int j = 0; j < u.hostCount; j++)
+					if (!strcmp(read[i].ip, u.hosts[j].ip)) read[i] = u.hosts[j];
+				connectTo(read, count);
+				u.screen = S_HOME;
+			}
+		}
+		if (u.screen != S_QR && camera) cameraClose(), camera = CAMERA_OFF;
+		u.noCamera = camera == CAMERA_FAILED;
 
 		// The screens: off only while playing, and back by themselves when there is something to say.
 		bool trouble = u.net == NET_LOST || uiLowBattery(&u);
@@ -337,7 +360,7 @@ int main(void) {
 		shared.config = u.config;
 		shared.playing = u.screen == S_PLAY && u.net == NET_ON;
 		shared.dark = !(lit & 2);
-		if (act == ACT_CONTROLLER && u.net == NET_ON) shared.host = u.host, shared.order = DO_CONNECT;
+		if (act == ACT_CONTROLLER && u.net == NET_ON) shared.calls[0] = u.host, shared.callCount = 1, shared.order = DO_CONNECT;
 		LightLock_Unlock(&shared.lock);
 
 		// What the eye cannot see is not a change.
@@ -346,6 +369,7 @@ int main(void) {
 		if (!lit || (drawn && !memcmp(&next, &shown, sizeof next))) { gspWaitForVBlank(); continue; }
 		memcpy(&shown, &next, sizeof next);
 		drawn = true;
+		cameraUpload();
 		C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
 		gfxFrame();
 		C2D_TargetClear(top, SKY);
@@ -358,6 +382,7 @@ int main(void) {
 	}
 
 	light(3);
+	cameraClose();
 	if (pad) {
 		LightLock_Lock(&shared.lock);
 		shared.quit = true;

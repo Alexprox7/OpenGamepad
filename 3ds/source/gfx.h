@@ -8,6 +8,8 @@ typedef enum { T_BIG, T_MID, T_SMALL } GfxSize;     // 28, 17 and 14 pixels
 typedef enum { LEFT, CENTRE, RIGHT } GfxAlign;
 typedef enum { NUB_OK, NUB_HAPPY, NUB_SLEEPS, NUB_SORRY, NUB_BASE } GfxSprite;
 
+/** What the camera sees, on the whole upper screen. */
+void gfxCamera(void);
 void gfxRect(float x, float y, float w, float h, uint32_t colour);
 void gfxDisc(float x, float y, float r, uint32_t colour);
 /** [y] is the line the letters stand on. A text wider than [room] gets smaller. */

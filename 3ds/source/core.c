@@ -97,6 +97,22 @@ static void push(OgFinger *f, float x, float y) {
 
 enum { TAP_MS = 220, TAP_PX = 8, CLICK_MS = 90 };
 
+int ogQr(const char *text, char ips[][16], int max, int *port) {
+	static const char HEAD[] = "opengamepad://connect?c=";
+	if (strncmp(text, HEAD, sizeof HEAD - 1)) return 0;
+	int found = 0;
+	for (text += sizeof HEAD - 1;;) {
+		unsigned a, b, c, d;
+		int size = 0;
+		if (sscanf(text, "%3u.%3u.%3u.%3u%n", &a, &b, &c, &d, &size) != 4 || text[size] != '_' || a > 255 || b > 255 || c > 255 || d > 255) break;
+		if (found < max) snprintf(ips[found++], 16, "%u.%u.%u.%u", a, b, c, d);
+		text += size + 1;
+	}
+	int size = 0;
+	if (sscanf(text, "%5d%n", port, &size) != 1 || text[size] || *port < 1 || *port > 65535) return 0;
+	return found;
+}
+
 void ogFinger(OgFinger *f, const OgConfig *c, const OgInput *in, uint32_t ms) {
 	if (!in->touch) {
 		bool tap = f->zone == Z_PAD && c->playStation && ms - f->since < TAP_MS && hypotf(f->x - f->x0, f->y - f->y0) < TAP_PX;

@@ -3,7 +3,7 @@
 #include "lang.h"
 #include "net.h"
 
-typedef enum { S_HOME, S_PLAY, S_OPTIONS, S_TEST } Screen;
+typedef enum { S_HOME, S_PLAY, S_OPTIONS, S_TEST, S_QR } Screen;
 typedef enum { ACT_NONE, ACT_CONNECT, ACT_ADDRESS, ACT_STOP, ACT_CHANGED, ACT_CONTROLLER, ACT_EXIT } Action;
 
 typedef struct {
@@ -25,6 +25,7 @@ typedef struct {
 	OgInput input;
 	// button test
 	uint32_t testKey, testAt, ms;
+	bool noCamera;
 	int picked;              // for ACT_CONNECT
 } Ui;
 

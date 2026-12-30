@@ -24,11 +24,11 @@ int main(int argc, char **argv) {
 		if (n.state != shown) printf("%u ms: state %d\n", ms - start, shown = n.state);
 		if (n.state == NET_SEARCH && n.hostCount) {
 			printf("found %s at %s:%d\n", n.hosts[0].name, n.hosts[0].ip, n.hosts[0].port);
-			ogNetConnect(&n, &n.hosts[0], true, ms);
+			ogNetConnect(&n, &n.hosts[0], 1, true, ms);
 		} else if (n.state == NET_SEARCH && argc > 3 && ms - start > 4500) {
 			OgHost h = {.port = OG_PORT};
 			snprintf(h.ip, sizeof h.ip, "%s", argv[3]);
-			ogNetConnect(&n, &h, true, ms);
+			ogNetConnect(&n, &h, 1, true, ms);
 		}
 		if (n.state == NET_ON) {
 			if (!on) on = ms;

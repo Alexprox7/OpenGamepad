@@ -16,6 +16,8 @@ APP_TITLE       := OpenGamepad
 APP_DESCRIPTION := Your console as a PC controller
 APP_AUTHOR      := Alexprox7
 HOSTCC      ?= cc
+# quirc stays as its author wrote it
+THEIRS      := -Wno-unused-parameter -Wno-sign-compare
 
 ifneq ($(filter test preview,$(MAKECMDGOALS)),)
 
@@ -26,6 +28,10 @@ test:
 	$(BUILD)/test_core
 	$(HOSTCC) -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined tests/test_ui.c source/ui.c source/lang.c source/core.c -lm -o $(BUILD)/test_ui
 	$(BUILD)/test_ui
+	$(HOSTCC) -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined tests/test_net.c source/net.c source/core.c -lm -o $(BUILD)/test_net
+	$(BUILD)/test_net
+	$(HOSTCC) -std=gnu11 -Wall -Wextra -Werror -fsanitize=address,undefined $(THEIRS) -Iquirc tests/test_qr.c quirc/*.c source/core.c -lm -o $(BUILD)/test_qr
+	$(BUILD)/test_qr tests/qr.pgm
 	$(HOSTCC) -std=gnu11 -Wall -Wextra -Werror tests/client.c source/net.c source/core.c -lm -o $(BUILD)/client
 preview:
 	@mkdir -p $(BUILD)
@@ -41,10 +47,10 @@ export APP_ICON := $(CURDIR)/meta/icon.png
 include $(DEVKITARM)/3ds_rules
 
 ARCH    := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
-CFLAGS  := -g -std=gnu11 -Wall -Wextra -O2 -mword-relocations -ffunction-sections $(ARCH) -D__3DS__ -I$(CTRULIB)/include -MMD -MP
+CFLAGS  := -g -std=gnu11 -Wall -Wextra -O2 -mword-relocations -ffunction-sections $(ARCH) -D__3DS__ -Iquirc -I$(CTRULIB)/include -MMD -MP
 LDFLAGS  = -specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(BUILD)/$(TARGET).map -L$(CTRULIB)/lib
 LIBS    := -lcitro2d -lcitro3d -lctru -lm
-OFILES  := $(patsubst source/%.c,$(BUILD)/%.o,$(wildcard source/*.c))
+OFILES  := $(patsubst source/%.c,$(BUILD)/%.o,$(wildcard source/*.c)) $(patsubst quirc/%.c,$(BUILD)/quirc_%.o,$(wildcard quirc/*.c))
 DATA    := $(ROMFS)/nub.t3x $(ROMFS)/ready
 
 .PHONY: all cia clean
@@ -54,6 +60,9 @@ cia: $(TARGET).cia
 $(BUILD)/%.o: source/%.c
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/quirc_%.o: quirc/%.c
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(THEIRS) -c $< -o $@
 $(BUILD)/$(TARGET).elf: $(OFILES)
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
 

@@ -3,3 +3,4 @@
 Makefile eol=lf
 *.t3s eol=lf
 *.rsf eol=lf
+*.pgm binary

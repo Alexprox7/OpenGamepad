@@ -17,6 +17,8 @@ void gfxNub(GfxSprite s, float x, float y, float sx, float sy, float deg) {
 	printf("<image href=\"%s/nub_%s.png\" x=\"-81\" y=\"-135\" width=\"162\" height=\"168\" transform=\"translate(%g %g) rotate(%g) scale(%g %g)\"/>\n", folder, NAME[s], x, y, deg, sx, sy);
 }
 
+void gfxCamera(void) { gfxRect(0, 0, 400, 240, RGB(0x777777)); }
+
 static const char *CODE[] = {"en", "it", "es", "pt", "fr", "zh-Hans", "zh-Hant", "ja"};
 static void show(const char *what, Ui u, Lang l) {
 	u.lang = l;
@@ -41,7 +43,7 @@ int main(int argc, char **argv) {
 	play.net = NET_ON;
 	play.player = 0;
 	play.screen = S_PLAY;
-	Ui sony = play, old = play, lost = play, low = play, opt = play, test = play, oldOpt, off = home;
+	Ui sony = play, old = play, lost = play, low = play, opt = play, test = play, oldOpt, off = home, qr = home;
 	sony.playStation = true;
 	old.host = found.hosts[1];
 	old.config.isNew = false;
@@ -56,6 +58,7 @@ int main(int argc, char **argv) {
 	test.screen = S_TEST;
 	test.ms = 225;
 	test.testKey = K_A;
+	qr.screen = S_QR;
 	off.net = NET_NO_WIFI;
 	for (Lang l = 0; l < LANGS; l++) {
 		show("home", home, l);
@@ -69,6 +72,7 @@ int main(int argc, char **argv) {
 		show("options, old console", oldOpt, l);
 		show("test", test, l);
 		show("no Wi-Fi", off, l);
+		show("QR code", qr, l);
 		static const uint32_t KEYS[] = {K_A, K_B, K_X, K_Y, K_L, K_START, K_UP, 0};
 		test.testKey = KEYS[l];
 		show("test", test, l);

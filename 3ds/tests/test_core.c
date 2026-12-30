@@ -54,6 +54,14 @@ int main(void) {
 	check(!ogHere("OGP-HERE 99999 X", 16, &port, name, sizeof name) && !ogHere("OGP-DISCOVER", 12, &port, name, sizeof name)
 		&& !ogHere("OGP-HERE 47800", 14, &port, name, sizeof name), "other packets are not answers");
 
+	char ips[4][16];
+	check(ogQr("opengamepad://connect?c=192.168.1.20_10.0.0.5_47800", ips, 4, &port) == 2 && port == 47800 && !strcmp(ips[0], "192.168.1.20")
+		&& !strcmp(ips[1], "10.0.0.5"), "the companion's QR code: every address, then the port");
+	check(ogQr("opengamepad://connect?c=1.1.1.1_2.2.2.2_3.3.3.3_4.4.4.4_5.5.5.5_80", ips, 4, &port) == 4 && port == 80, "no more than there is room for");
+	const char *const wrong[] = {"https://example.com", "opengamepad://connect?c=47800", "opengamepad://connect?c=pc.local_47800", "opengamepad://connect?c=1.2.3.4_0",
+		"opengamepad://connect?c=1.2.3.400_47800", "opengamepad://connect?c=1.2.3.4_47800x", "opengamepad://connect?c=1.2.3.4", "opengamepad://connect?c=", ""};
+	for (size_t i = 0; i < sizeof wrong / sizeof *wrong; i++) check(ogQr(wrong[i], ips, 4, &port) == 0, "any other code is refused");
+
 	OgConfig old = {0}, new3 = {.isNew = true};
 	s = map(old, (OgInput){.keys = K_B | K_UP | K_START | K_L}, 0, 0);
 	check(s.buttons == (X_A | X_UP | X_START | X_LB) && !s.lt, "the lower button is A");

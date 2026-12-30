@@ -54,6 +54,9 @@ int ogRead(const uint8_t *buf, size_t n, OgMessage *m);
 /** The answer to OGP-DISCOVER. */
 bool ogHere(const char *buf, size_t n, int *port, char *name, size_t nameSize);
 
+/** The text of the companion's QR code, opengamepad://connect?c=<address>_<address>_<port>: how many addresses, 0 when it is another code. */
+int ogQr(const char *text, char ips[][16], int max, int *port);
+
 // --- The lower screen while playing.
 typedef enum { Z_NONE, Z_L2, Z_R2, Z_L3, Z_R3, Z_GUIDE, Z_MENU, Z_STICK, Z_PAD } OgZone;
 typedef struct { OgZone zone; int x, y, w, h; } OgBox;

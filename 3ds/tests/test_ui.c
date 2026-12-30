@@ -9,6 +9,7 @@ static char drawn[4096];
 void gfxRect(float x, float y, float w, float h, uint32_t c) { (void)x, (void)y, (void)w, (void)h, (void)c; }
 void gfxDisc(float x, float y, float r, uint32_t c) { (void)x, (void)y, (void)r, (void)c; }
 void gfxNub(GfxSprite s, float x, float y, float sx, float sy, float d) { (void)s, (void)x, (void)y, (void)sx, (void)sy, (void)d; }
+void gfxCamera(void) { }
 void gfxText(float x, float y, GfxSize s, GfxAlign a, uint32_t c, float room, const char *t) {
 	(void)x, (void)y, (void)s, (void)a, (void)c, (void)room;
 	strncat(strncat(drawn, t, sizeof drawn - strlen(drawn) - 2), "|", 2);
@@ -27,7 +28,15 @@ int main(void) {
 	uiKeys(&u, K_DOWN);
 	check(uiKeys(&u, K_A) == ACT_CONNECT && u.picked == 1, "chosen with the D-pad");
 	check(uiTap(&u, 100, 30) == ACT_CONNECT && u.picked == 0, "or with a finger");
-	check(uiTap(&u, 60, 200) == ACT_ADDRESS, "or written");
+	check(uiTap(&u, 160, 200) == ACT_ADDRESS, "or written");
+	uiTap(&u, 50, 200);
+	check(u.screen == S_QR && uiMoves(&u) && shows(&u, "QR code on the PC"), "or read from the PC's screen");
+	check(uiKeys(&u, K_START) == ACT_NONE && uiKeys(&u, K_B) == ACT_NONE && u.screen == S_HOME, "B goes back");
+	uiTap(&u, 50, 200);
+	u.net = NET_CONNECTING;
+	uiNet(&u);
+	check(u.screen == S_HOME, "and it closes once the call starts");
+	u.net = NET_SEARCH;
 
 	u.net = NET_ON;
 	u.player = 1;

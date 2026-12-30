@@ -7,7 +7,8 @@ same [companion](../pc-companion) as the phone. It needs a console that runs hom
 - `OpenGamepad.cia`: install it with FBI; it stays in the HOME Menu.
 
 Open the companion on the PC, on the same network (the console only sees 2.4 GHz Wi‑Fi), then the app: the PC appears on
-the lower screen. From the second time it connects by itself.
+the lower screen. If the network hides it, *QR* reads the code that the companion shows, with the outer camera, or type the
+address. From the second time it connects by itself.
 
 | | New 3DS, New 2DS | 3DS, 2DS |
 |---|---|---|
@@ -31,7 +32,8 @@ With any C compiler, `make test` checks the logic and `make preview` draws every
 `tests/client.c` is the app's network code on a PC, to try against a companion.
 
 - `core.c` messages, buttons, touch, motion; `net.c` search and connection; `ui.c` the screens. None of them needs the console.
-- `main.c` and `gfx_3ds.c` are the console's part.
+- `main.c`, `camera.c` and `gfx_3ds.c` are the console's part.
 
-Uses [libctru, citro3d and citro2d](https://github.com/devkitPro) (zlib), [Archivo](https://github.com/Omnibus-Type/Archivo)
+Uses [libctru, citro3d and citro2d](https://github.com/devkitPro) (zlib), [Archivo](https://github.com/Omnibus-Type/Archivo),
+[quirc](https://github.com/dlbeer/quirc) by Daniel Beer (ISC, in `quirc/`)
 and [Noto Sans CJK](https://github.com/notofonts/noto-cjk) (OFL).
