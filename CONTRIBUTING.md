@@ -2,6 +2,23 @@
 
 Thanks for helping! Issues and pull requests are welcome, in English or Italian.
 
+## License of contributions
+
+By opening a pull request, or by sending code, translations, graphics or other material for the project in any other
+way, you agree to the following:
+
+- You keep the copyright on your contribution.
+- Your contribution is published under the license of this repository, [AGPL-3.0-or-later](LICENSE).
+- You also grant Alexprox7, the author of OpenGamepad, a perpetual, worldwide, non-exclusive, royalty-free,
+  irrevocable and transferable license, with the right to sublicense, to use, modify, distribute and relicense your
+  contribution under any other terms, including commercial and closed-source ones, and to use any patents of yours
+  that it needs. In practice, it can also become part of editions such as the Google Play one, which may offer paid
+  features.
+- The contribution is your own work, or you have the right to submit it under these terms. If it contains third-party
+  material, say so in the pull request, with its source and license.
+
+If you do not agree, please open an issue to describe your idea instead of sending the material.
+
 ## Development setup
 
 ### Android app (`android/`)
