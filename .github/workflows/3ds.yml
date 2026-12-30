@@ -1,0 +1,60 @@
+name: Nintendo 3DS
+
+on:
+  push:
+    paths: ["3ds/**", ".github/workflows/3ds.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 3ds
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools for the fonts and the .cia
+        run: |
+          apt-get update -q && apt-get install -yq --no-install-recommends gcc libc6-dev unzip fonts-noto-cjk python3-fonttools
+          get() { curl -sSfL -o "$1" "$2" && echo "$3  $1" | sha256sum -c -; }
+          mkdir -p /tmp/tools && cd /tmp/tools
+          get makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip 287b809dec064e0ad597e3d272c49ecb7eed41693d5ee6fef9d8a8aa24c2497e
+          get bannertool.tgz https://github.com/carstene1ns/3ds-bannertool/releases/download/1.2.3/bannertool-1.2.3-linux.tar.gz 748519d200519db18e9fd00c332ac32f5411e41230258291e89953a76c1f7155
+          unzip -q makerom.zip && tar xzf bannertool.tgz
+          install -m755 "$(find . -name makerom -type f)" "$(find . -name bannertool -type f)" /usr/local/bin/
+      - run: make test
+      - run: make all cia
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenGamepad-3ds
+          path: |
+            3ds/OpenGamepad.3dsx
+            3ds/OpenGamepad.cia
+
+  # The real program in an emulator, talking to a stand-in for the companion: screenshots and what the PC heard.
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpenGamepad-3ds
+          path: 3ds
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb xdotool imagemagick openbox libegl1 libgl1-mesa-dri libopengl0 libxcb-cursor0
+      - name: Azahar
+        run: |
+          curl -sSfL -o /tmp/azahar.AppImage https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar.AppImage
+          echo "0338235f2391744ec4ce11b624e5d4b1ff59b344175f91d5e7d7c2c65fd59641  /tmp/azahar.AppImage" | sha256sum -c -
+          chmod +x /tmp/azahar.AppImage && cd /tmp && ./azahar.AppImage --appimage-extract >/dev/null
+      - run: xvfb-run -a -s "-screen 0 1000x1100x24" bash 3ds/tests/emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: shots/

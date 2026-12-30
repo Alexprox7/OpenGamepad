@@ -76,5 +76,11 @@ internal sealed class PlayStationPad : IVirtualPad
         _pad.SubmitRawReport(_report.Bytes);
     }
 
+    public void Touch(TouchSample sample)
+    {
+        _report.Set(sample);
+        _pad.SubmitRawReport(_report.Bytes);
+    }
+
     public void Dispose() => _pad.Disconnect();
 }

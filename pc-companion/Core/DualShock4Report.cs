@@ -36,7 +36,7 @@ public sealed class DualShock4Report
         Bytes[4] = (byte)(Direction(On(1), On(2), On(4), On(8)) | Bit(0x4000, 0x10) | Bit(0x1000, 0x20) | Bit(0x2000, 0x40) | Bit(0x8000, 0x80));
         Bytes[5] = (byte)(Bit(0x0100, 0x01) | Bit(0x0200, 0x02) | (s.LeftTrigger > 0 ? 0x04 : 0) | (s.RightTrigger > 0 ? 0x08 : 0) |
                           Bit(0x0020, 0x10) | Bit(0x0010, 0x20) | Bit(0x0040, 0x40) | Bit(0x0080, 0x80));
-        Bytes[6] = Bit(0x0400, 0x01);
+        Bytes[6] = (byte)(Bytes[6] & 0x02 | Bit(0x0400, 0x01)); // 2 is the touchpad's
         Bytes[7] = s.LeftTrigger;
         Bytes[8] = s.RightTrigger;
 
@@ -57,6 +57,21 @@ public sealed class DualShock4Report
         Write(18, m.AccelX * 8.192);
         Write(20, m.AccelZ * 8.192);
         Write(22, -m.AccelY * 8.192);
+    }
+
+    /// <summary>The first touch packet: a finger has a number, new at every touch, with the high bit set once it is up.</summary>
+    public void Set(TouchSample t)
+    {
+        Bytes[6] = (byte)(Bytes[6] & ~0x02 | (t.Click ? 0x02 : 0));
+        bool wasDown = (Bytes[34] & 0x80) == 0;
+        if (!t.Down && !wasDown) return;
+        Bytes[32] = 1;
+        Bytes[33]++;
+        if (t.Down && !wasDown) Bytes[34] = (byte)(Bytes[34] + 1 & 0x7F);
+        if (!t.Down) { Bytes[34] |= 0x80; return; }
+        Bytes[35] = (byte)t.X;
+        Bytes[36] = (byte)(t.X >> 8 | (t.Y & 15) << 4);
+        Bytes[37] = (byte)(t.Y >> 4);
     }
 
     private void Write(int at, double value) =>

@@ -8,6 +8,9 @@ public interface IVirtualPad : IDisposable
     /// <summary>The phone's motion sensors, for the controllers that have them.</summary>
     void Move(MotionSample sample) { }
 
+    /// <summary>A finger on the touchpad, for the controllers that have one.</summary>
+    void Touch(TouchSample sample) { }
+
     bool IsPlayStation => false;
 
     /// <summary>Rumble (large, small motor) and player LED from games, when the platform reports them.</summary>

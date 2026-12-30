@@ -138,6 +138,8 @@ public sealed class PhoneSession : IDisposable
         if (_pad is null) return;
         if (message.Type == Protocol.TypeMotion && IsOpenGamepad && MotionSample.TryDecode(message.Payload, out var moved))
             lock (_pad) _pad.Move(moved);
+        if (message.Type == Protocol.TypeTouch && IsOpenGamepad && TouchSample.TryDecode(message.Payload, out var touched))
+            lock (_pad) _pad.Touch(touched);
         // Everything else is ignored.
         if (message.Type != Protocol.TypeState) return;
         if (!ControllerState.TryDecode(message.Payload, out var s)) return;

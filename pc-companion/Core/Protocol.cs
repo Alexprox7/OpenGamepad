@@ -22,6 +22,8 @@ public static class Protocol
     public const byte TypeKeyboard = 16;
     /// <summary>OpenGamepad extension: phone motion sample, see <see cref="MotionSample"/>. Only the PlayStation controller uses it.</summary>
     public const byte TypeMotion = 17;
+    /// <summary>OpenGamepad extension: finger on the touchpad, see <see cref="TouchSample"/>. Only the PlayStation controller uses it.</summary>
+    public const byte TypeTouch = 24;
 
     public const byte OsWindows = 1;
     public const byte OsLinux = 2;
@@ -75,6 +77,21 @@ public readonly record struct MotionSample(
             BinaryPrimitives.ReadInt16LittleEndian(p[10..]),
             BinaryPrimitives.ReadInt16LittleEndian(p[12..]),
             BinaryPrimitives.ReadInt16LittleEndian(p[14..]));
+        return true;
+    }
+}
+
+/// <summary>One finger on a PlayStation touchpad, 1920 × 942 points, and whether the touchpad is pressed.</summary>
+public readonly record struct TouchSample(bool Down, bool Click, ushort X, ushort Y)
+{
+    public static bool TryDecode(ReadOnlySpan<byte> p, out TouchSample sample)
+    {
+        sample = default;
+        if (p.Length < 5) return false;
+        sample = new TouchSample(
+            (p[0] & 1) != 0, (p[0] & 2) != 0,
+            Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(p[1..]), (ushort)1919),
+            Math.Min(BinaryPrimitives.ReadUInt16LittleEndian(p[3..]), (ushort)941));
         return true;
     }
 }

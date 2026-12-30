@@ -71,6 +71,21 @@ Check(At(12) == 16, "a press does not stop the motion");
 ds4.Set(new ControllerState(), 1400);
 Check(At(12) == 0 && At(14) == 0 && At(16) == 0 && At(20) == 8192, "a phone that went quiet does not keep turning the camera");
 
+// The touchpad: one finger, and the press.
+Check(TouchSample.TryDecode([3, 0x7F, 0x07, 0xAD, 0x03], out var finger) && finger is { Down: true, Click: true, X: 1919, Y: 941 } && !TouchSample.TryDecode(new byte[4], out _), "a touch message is read, a short one is not");
+Check(TouchSample.TryDecode([1, 0xFF, 0xFF, 0xFF, 0xFF], out var outside) && outside is { X: 1919, Y: 941 }, "a finger never leaves the touchpad");
+ds4.Set(finger);
+Check(ds4.Bytes[32] == 1 && (ds4.Bytes[34] & 0x80) == 0 && ds4.Bytes[35] == 0x7F && ds4.Bytes[36] == 0xD7 && ds4.Bytes[37] == 0x3A && ds4.Bytes[38] == 0x80, "one finger, twelve bits for each side");
+int touchId = ds4.Bytes[34], clock = ds4.Bytes[33];
+ds4.Set(new ControllerState(0x0400, 0, 0, 0, 0, 0, 0), 1500);
+Check((ds4.Bytes[6] & 3) == 3, "the press of the touchpad survives the buttons");
+ds4.Set(finger with { X = 5, Click = false });
+Check(ds4.Bytes[34] == touchId && ds4.Bytes[33] != clock && (ds4.Bytes[6] & 3) == 1, "the same finger keeps its number while it moves");
+ds4.Set(new TouchSample());
+Check(ds4.Bytes[34] == (touchId | 0x80), "lifted");
+ds4.Set(finger);
+Check(ds4.Bytes[34] == touchId + 1, "the next touch is another finger");
+
 // A phone over the network asks for the controller it wants.
 async Task<(byte[] Reply, FakePlatform Seen)> Hello(byte[] payload)
 {
@@ -86,6 +101,7 @@ async Task<(byte[] Reply, FakePlatform Seen)> Hello(byte[] payload)
     {
         byte[] motion = [23, 0, 1, 9, 1, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0];
         await s.WriteAsync(motion);
+        await s.WriteAsync(new byte[] { 12, 0, 1, 9, 2, 0, 24, 1, 7, 0, 9, 0 });
         await Until(() => seen.Pads[0].Moved.GyroX != 0);
     }
     return (reply[..n], seen);
@@ -96,6 +112,7 @@ Check(!xbox.PlayStation && old[^1] == 0, "a phone that asks nothing gets the Xbo
 var (answer, sony) = await Hello([.. id, .. "OGP"u8, 1, 1]);
 Check(sony.PlayStation && answer[^1] == 1, "a phone can ask for the PlayStation one, and is told it got it");
 Check(sony.Pads[0].Moved.GyroX == 5, "and its motion arrives, over the cable too");
+Check(await Until(() => sony.Pads[0].Touched is { Down: true, X: 7, Y: 9 }), "and its touchpad");
 
 // The adb inside the Windows companion is put where it can run.
 var place = Path.Combine(Path.GetTempPath(), "ogp-test-" + Guid.NewGuid());
@@ -125,9 +142,11 @@ sealed class FakePad : IVirtualPad
     public event Action<byte, byte, byte>? Feedback;
     public void Say(byte large, byte small, byte led) => Feedback?.Invoke(large, small, led);
     public MotionSample Moved;
+    public TouchSample Touched;
     public bool IsPlayStation { get; init; }
     public void Update(ControllerState state) => Last = state;
     public void Move(MotionSample sample) => Moved = sample;
+    public void Touch(TouchSample sample) => Touched = sample;
     public void Dispose() => Gone = true;
 }
 

@@ -164,6 +164,17 @@ Phone → console over TCP, no payload, sent by ◎ while the motion sensor is o
 integrated from the position the phone had when the controller was created and games read it as the
 controller's orientation; this message resets it, so the current position becomes neutral.
 
+### 24 – Touchpad (OpenGamepad extension)
+
+Phone → PC over UDP, or TCP when the UDP port is 0, only to a companion that answered with the PlayStation controller. Sent on
+every change and repeated every 200 ms:
+
+| Type | Field |
+|---|---|
+| u8 | bit 0: a finger is on the touchpad, bit 1: the touchpad is pressed |
+| u16 | x, 0–1919 from the left |
+| u16 | y, 0–941 from the top |
+
 ## LAN discovery
 
 The phone sends the ASCII datagram `OGP-DISCOVER` to UDP port **47801**, both to the subnet broadcast

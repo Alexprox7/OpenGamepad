@@ -1,0 +1,6 @@
+--atlas -f rgba8888 -z auto
+nub_ok.png
+nub_happy.png
+nub_sleeps.png
+nub_sorry.png
+nub_base.png

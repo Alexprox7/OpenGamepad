@@ -1,0 +1,5 @@
+* text=auto
+*.sh eol=lf
+Makefile eol=lf
+*.t3s eol=lf
+*.rsf eol=lf
