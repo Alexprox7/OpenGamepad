@@ -27,7 +27,7 @@ jobs:
           unzip -q makerom.zip && tar xzf bannertool.tgz
           install -m755 "$(find . -name makerom -type f)" "$(find . -name bannertool -type f)" /usr/local/bin/
       - run: make test
-      - run: make all cia
+      - run: make -k all cia
       - uses: actions/upload-artifact@v4
         with:
           name: OpenGamepad-3ds

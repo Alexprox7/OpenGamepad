@@ -1,11 +1,14 @@
 // OpenGamepad for Nintendo 3DS: the console as a controller of the OpenGamepad companion.
 // One thread reads the controls and talks to the PC every 4 ms; this one draws, and only when something changes.
 #include "camera.h"
+#include "gfx.h"
 #include "gfx_3ds.h"
 #include "ui.h"
 #include <3ds.h>
 #include <arpa/inet.h>
 #include <malloc.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
