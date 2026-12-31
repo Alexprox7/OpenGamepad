@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.11.0 – 2026-12-31
+
+The Android and iOS apps are the ones of the previous releases: only the companion and the Nintendo 3DS app are new.
+
+### Nintendo 3DS app (new)
+- **A Nintendo 3DS as a controller for the PC**, over Wi‑Fi, on consoles that run homebrew (tried on a New 3DS XL): Circle Pad, C‑Stick, buttons,
+  touch screen and gyroscope, as an Xbox 360 or a PlayStation controller. `OpenGamepad.cia` for FBI, `OpenGamepad.3dsx` for the
+  Homebrew Launcher.
+- It finds the PC by itself, or reads the companion's QR code with the camera, and connects again after the console was closed.
+- Up to three macros, also with the buttons the console does not have.
+- Aiming by turning the console, screens that can stay off while playing, a button test with sounds. Eight languages.
+
+### Windows and Linux companions
+- **The touchpad of the PlayStation controller** (Windows), from a New 3DS.
+- A device that connects again takes its own place back, instead of appearing as one more player.
+
+### Website
+- The [controller test](https://alexprox7.github.io/opengamepad/test) draws the touchpad of a PlayStation controller, in Chrome and Edge.
+
 ## 1.10.0 – 2026-12-30
 
 ### PC

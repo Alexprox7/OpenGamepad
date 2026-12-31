@@ -4,7 +4,8 @@ The console as a controller for the PC: Circle Pad, buttons, C‑Stick, touch sc
 same [companion](../pc-companion) as the phone. It needs a console that runs homebrew.
 
 - `OpenGamepad.3dsx`: copy it to `/3ds/OpenGamepad/` on the SD card and open it from the Homebrew Launcher.
-- `OpenGamepad.cia`: install it with FBI; it stays in the HOME Menu.
+- `OpenGamepad.cia`: install it with FBI; it stays in the HOME Menu. *Remote Install → Scan QR Code* also takes it from the
+  latest release, with [this code](../docs/images/3ds-fbi.png).
 
 Open the companion on the PC, on the same network (the console only sees 2.4 GHz Wi‑Fi), then the app: the PC appears on
 the lower screen. If the network hides it, *QR* reads the code that the companion shows, with the outer camera, or type the

@@ -1,6 +1,7 @@
 name: Nintendo 3DS
 
 on:
+  workflow_call: # from release.yml
   push:
     paths: ["3ds/**", ".github/workflows/3ds.yml"]
 
@@ -41,6 +42,7 @@ jobs:
   # The real program in an emulator, talking to a stand-in for the companion: screenshots and what the PC heard.
   emulator:
     needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

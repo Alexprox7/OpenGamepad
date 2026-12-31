@@ -108,6 +108,9 @@ jobs:
           name: switch-sysmodule
           path: switch-sysmodule/OpenGamepad-Switch.zip
 
+  nintendo-3ds:
+    uses: ./.github/workflows/3ds.yml
+
   ios:
     runs-on: macos-latest
     defaults:
@@ -131,7 +134,7 @@ jobs:
           path: OpenGamepad.ipa
 
   release:
-    needs: [android, companion-windows, companion-linux, switch-sysmodule, ios]
+    needs: [android, companion-windows, companion-linux, switch-sysmodule, nintendo-3ds, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -6,7 +6,7 @@
 
 <p align="center">
   Il telefono Android diventa un controller per Windows, Linux, macOS, telefoni, tablet e TV Android,
-  Fire TV e Nintendo Switch.<br>
+  Fire TV e Nintendo Switch. Anche un Nintendo 3DS, per il PC.<br>
   Bluetooth, Wi‑Fi o USB. Gratis, a codice aperto, senza pubblicità e senza account.
 </p>
 
@@ -69,9 +69,16 @@ Usi già la versione di GitHub? Le due non si installano una sopra l'altra. Prim
 | Fire TV / Fire TV Stick | Wi‑Fi tramite debug ADB → gamepad virtuale, nulla da installare sulla TV | gamepad + tastiera |
 | Nintendo Switch con Atmosphère (CFW) | Sysmodule → Pro Controller | – |
 
+Un [Nintendo 3DS](#nintendo-3ds-come-controller-per-il-pc) con homebrew può prendere il posto del telefono, in Wi‑Fi, con i companion per PC.
+
 Il Bluetooth dipende dal telefono: alcuni produttori disattivano questa funzione.
 
 ## Funzioni
+
+**Novità della 1.11.0**
+
+- **Un Nintendo 3DS come controller per il PC**: pulsanti, Pad scorrevole, C‑Stick, touch screen e giroscopio, con le macro.
+- **Il touchpad del controller PlayStation**, per ora da un New 3DS. La [prova del controller](https://alexprox7.github.io/opengamepad/test) lo disegna.
 
 **Novità della 1.10.0**
 
@@ -140,6 +147,7 @@ le versioni precedenti sono nelle [Releases](../../releases):
 - [`OpenGamepadCompanion-windows.exe`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-windows.exe) – il companion per Windows 10/11.
 - [`OpenGamepadCompanion-linux-x64.tar.gz`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-x64.tar.gz) / [`-linux-arm64.tar.gz`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepadCompanion-linux-arm64.tar.gz) – il companion per Linux.
 - [`OpenGamepad-Switch.zip`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad-Switch.zip) – il sysmodule per Switch con Atmosphère.
+- [`OpenGamepad.cia`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.cia) / [`OpenGamepad.3dsx`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.3dsx) – l'app per Nintendo 3DS, per FBI o per l'Homebrew Launcher.
 - [`OpenGamepad.ipa`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.ipa) – app iOS/iPadOS (16+) non firmata da installare con SideStore o AltStore:
   Wi‑Fi verso companion e Switch, comandi touch e controller fisici ([ios/README.md](ios/README.md)).
 
@@ -175,6 +183,25 @@ muovono la levetta destra, tenendo premuto LT oppure sempre.
    e UDP 47800–47801.
 
 I giochi vedono un controller Xbox 360 cablato (stessa identità del driver `xpad` del kernel), con vibrazione.
+
+### Nintendo 3DS, come controller per il PC
+
+<p align="center"><img src="docs/images/3ds.png" width="100%" alt="L'app sui due schermi della console: collegata come controller PlayStation, la prova dei tasti con Nub, una macro in registrazione"></p>
+
+Serve una console che esegue homebrew. L'ho provata su un New 3DS XL; è pensata anche
+per i modelli precedenti, dove i pulsanti che mancano sono sullo schermo inferiore: se ne hai uno, dimmi come va nelle
+[issue](https://github.com/Alexprox7/OpenGamepad/issues).
+
+<img src="docs/images/3ds-fbi.png" width="180" align="right" alt="Codice QR con l'indirizzo di OpenGamepad.cia">
+
+1. In FBI scegli *Remote Install → Scan QR Code* e inquadra questo codice: installa l'ultima versione. Oppure copia
+   [`OpenGamepad.cia`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.cia) sulla scheda SD e installalo da lì;
+   [`OpenGamepad.3dsx`](https://github.com/Alexprox7/OpenGamepad/releases/latest/download/OpenGamepad.3dsx) va in `/3ds/OpenGamepad/`, per l'Homebrew Launcher.
+2. Apri il companion sul PC, versione 1.11.0 o successiva, sulla stessa rete. La console vede solo il Wi‑Fi a 2,4 GHz.
+3. Apri l'app e tocca il PC, oppure *QR* per inquadrare il codice mostrato dal companion. Dalla seconda volta si collega da sola.
+
+Comandi, macro e opzioni sono in [3ds/README.md](3ds/README.md) (in inglese).
+<br clear="right">
 
 ### Nintendo Switch (Atmosphère)
 
@@ -309,6 +336,7 @@ o [segnalare un problema](../../issues).
 | Companion Windows | .NET 8 SDK | `cd pc-companion/Windows && dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o ../publish/win-x64` |
 | Companion Linux | .NET 8 SDK | `cd pc-companion/Linux && dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o ../publish/linux-x64` |
 | App iOS | macOS, Xcode 15+, XcodeGen | `cd ios && xcodegen generate` (vedi [ios/README.md](ios/README.md)) |
+| App Nintendo 3DS | [devkitPro](https://devkitpro.org/wiki/Getting_Started) `3ds-dev` | `cd 3ds && make` (vedi [3ds/README.md](3ds/README.md)) |
 | Sysmodule Switch | [devkitPro](https://devkitpro.org/wiki/Getting_Started) `switch-dev` | `cd switch-sysmodule && make dist` |
 
 L'APK di release viene firmato con la chiave indicata in `android/keystore.properties`
@@ -324,6 +352,7 @@ pc-companion/     Companion per PC (C#, .NET 8)
   Windows/        app WinForms, controller ViGEmBus, tastiera SendInput
   Linux/          app da terminale, controller e tastiera uinput
 switch-sysmodule/ sysmodule Atmosphère (C, libnx): Pro Controller virtuale via Wi‑Fi
+3ds/              app Nintendo 3DS (C, libctru), Wi‑Fi verso i companion per PC
 ios/              app iPhone/iPad (SwiftUI), solo Wi‑Fi
 docs/             Specifica del protocollo e immagini
 tools/            Script di supporto
@@ -346,6 +375,8 @@ tools/            Script di supporto
 - [QRCoder](https://github.com/codebude/QRCoder) (MIT) – codice QR del companion.
 - [emuiibo](https://github.com/XorTroll/emuiibo) (usato tramite il suo servizio IPC, non incluso) –
   emulazione amiibo sulla Switch.
+- [libctru, citro3d e citro2d](https://github.com/devkitPro) (zlib), [quirc](https://github.com/dlbeer/quirc) (ISC) e
+  [Noto Sans CJK](https://github.com/notofonts/noto-cjk) (SIL OFL) – app Nintendo 3DS.
 - [libnx](https://github.com/switchbrew/libnx) (ISC) – sysmodule Switch; il controller virtuale HDLS
   segue l'approccio di [sys-botbase](https://github.com/olliz0r/sys-botbase) e
   [MissionControl](https://github.com/ndeadly/MissionControl).
@@ -357,5 +388,5 @@ Claude di Anthropic.
 
 [AGPL-3.0-or-later](LICENSE) per il codice dalla versione 1.3.0; le versioni fino alla 1.2.1 restano
 disponibili con licenza MIT. La licenza non riguarda il nome e il logo di OpenGamepad.
-Nintendo Switch, Joy-Con e amiibo sono marchi di Nintendo; Xbox è un marchio di Microsoft; gli altri
+Nintendo Switch, Nintendo 3DS, Joy-Con e amiibo sono marchi di Nintendo; Xbox è un marchio di Microsoft; gli altri
 nomi appartengono ai rispettivi proprietari. OpenGamepad non è affiliato né approvato da loro.
