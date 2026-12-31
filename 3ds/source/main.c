@@ -131,6 +131,9 @@ static void padThread(void *unused) {
 
 // --- Settings, one "name value" for each line
 
+static int language = -1;                // written by hand in the file, for consoles that do not have it
+static const char *const LANGUAGE[LANGS] = {"en", "it", "es", "pt", "fr", "zh-Hans", "zh-Hant", "ja"};
+
 static OgConfig loadConfig(char *hostName, size_t size) {
 	OgConfig c = {.port = OG_PORT};
 	char name[24], value[40];
@@ -142,6 +145,7 @@ static OgConfig loadConfig(char *hostName, size_t size) {
 		else if (!strcmp(name, "shoulders")) c.shouldersAreTriggers = n == 1;
 		else if (!strcmp(name, "motion")) c.motion = n > 0 && n < 3 ? n : 0;
 		else if (!strcmp(name, "screens")) c.screens = n > 0 && n < 3 ? n : 0;
+		else if (!strcmp(name, "language")) { for (int i = 0; i < LANGS; i++) if (!strcmp(value, LANGUAGE[i])) language = i; }
 		else if (!strcmp(name, "host")) snprintf(c.host, sizeof c.host, "%.15s", value);
 		else if (!strcmp(name, "name")) snprintf(hostName, size, "%.31s", value);
 		else if (!strcmp(name, "id")) c.id = strtoull(value, NULL, 16);
@@ -159,6 +163,7 @@ static void saveConfig(const OgConfig *c, const char *hostName) {
 	if (!f) return;
 	fprintf(f, "id %016llX\nplaystation %d\nletters %d\nshoulders %d\nmotion %d\nscreens %d\n", (unsigned long long)c->id, c->playStation, c->byLetter,
 		c->shouldersAreTriggers, c->motion, c->screens);
+	if (language >= 0) fprintf(f, "language %s\n", LANGUAGE[language]);
 	if (c->host[0]) fprintf(f, "host %s\n", c->host);
 	if (hostName[0]) fprintf(f, "name %s\n", hostName);
 	fclose(f);
@@ -256,8 +261,8 @@ int main(void) {
 	C2D_Prepare();
 	C3D_RenderTarget *top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT), *bottom = C2D_CreateScreenTarget(GFX_BOTTOM, GFX_LEFT);
 
-	u.lang = systemLanguage();
 	u.config = loadConfig(hostName, sizeof hostName);
+	u.lang = language < 0 ? systemLanguage() : language;
 	u.player = -1;
 	socMemory = memalign(0x1000, SOC_SIZE);
 	bool ready = gfxLoad(u.lang) && socMemory && R_SUCCEEDED(socInit(socMemory, SOC_SIZE));

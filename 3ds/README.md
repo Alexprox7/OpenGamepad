@@ -23,6 +23,9 @@ button works.
 
 The touchpad needs a companion with message 24 of the [protocol](../docs/PROTOCOL.md).
 
+The language is the one of the console. To choose another, add a line such as `language ja` to
+`/3ds/OpenGamepad/settings.txt` (`en`, `it`, `es`, `pt`, `fr`, `zh-Hans`, `zh-Hant`, `ja`).
+
 ## Build
 
 [devkitPro](https://devkitpro.org/wiki/Getting_Started) with `3ds-dev`, Python 3 with `fonttools`, and Noto Sans CJK
