@@ -49,12 +49,13 @@ jobs:
         with:
           name: OpenGamepad-3ds
           path: 3ds
-      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb xdotool imagemagick openbox libegl1 libgl1-mesa-dri libopengl0 libxcb-cursor0
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends xvfb xdotool imagemagick openbox libegl1 libgl1-mesa-dri libopengl0 libxcb-cursor0 libjack-jackd2-0 libpulse0 libasound2t64
       - name: Azahar
         run: |
           curl -sSfL -o /tmp/azahar.AppImage https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar.AppImage
           echo "0338235f2391744ec4ce11b624e5d4b1ff59b344175f91d5e7d7c2c65fd59641  /tmp/azahar.AppImage" | sha256sum -c -
           chmod +x /tmp/azahar.AppImage && cd /tmp && ./azahar.AppImage --appimage-extract >/dev/null
+          LD_LIBRARY_PATH=/tmp/squashfs-root/usr/lib ldd /tmp/squashfs-root/AppRun.wrapped | grep "not found" || true
       - run: xvfb-run -a -s "-screen 0 1000x1100x24" bash 3ds/tests/emulator.sh
       - uses: actions/upload-artifact@v4
         if: always()
