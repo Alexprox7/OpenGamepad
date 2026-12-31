@@ -19,7 +19,12 @@ address. From the second time it connects by itself.
 
 The lower screen feels one finger at a time. *Options* also has the PlayStation controller, aiming by turning the console while
 L2 is held, the gyroscope for games that read it, and the screens, which can be off while you play. *Button test* shows that every
-button works.
+button works, with a sound for each; the volume slider turns the sounds off.
+
+START + SELECT, while playing, turns the screens off and on; the game does not get either button. A touch turns them on too.
+
+*Options → Macros* records up to three, from the buttons and the Circle Pad: they appear as M1, M2 and M3 on the lower screen and
+repeat while they are held. They are saved in `/3ds/OpenGamepad/macros.txt`.
 
 The touchpad needs a companion with message 24 of the [protocol](../docs/PROTOCOL.md).
 
@@ -35,7 +40,7 @@ With any C compiler, `make test` checks the logic and `make preview` draws every
 `tests/client.c` is the app's network code on a PC, to try against a companion.
 
 - `core.c` messages, buttons, touch, motion; `net.c` search and connection; `ui.c` the screens. None of them needs the console.
-- `main.c`, `camera.c` and `gfx_3ds.c` are the console's part.
+- `main.c`, `camera.c`, `sound.c` and `gfx_3ds.c` are the console's part.
 
 Uses [libctru, citro3d and citro2d](https://github.com/devkitPro) (zlib), [Archivo](https://github.com/Omnibus-Type/Archivo),
 [quirc](https://github.com/dlbeer/quirc) by Daniel Beer (ISC, in `quirc/`)

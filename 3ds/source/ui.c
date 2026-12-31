@@ -199,7 +199,7 @@ static void optionsBottom(const Ui *u) {
 }
 
 static void macrosBottom(const Ui *u) {
-	char text[80];
+	char text[48];
 	if (u->screen == S_RECORD) {
 		spell(&u->recording, text, sizeof text);
 		box(14, 60, 286, 60, u->recording.count ? SUN : PAPER);
