@@ -3,6 +3,7 @@
 #include "camera.h"
 #include "gfx.h"
 #include "gfx_3ds.h"
+#include "sound.h"
 #include "ui.h"
 #include <3ds.h>
 #include <arpa/inet.h>
@@ -13,7 +14,7 @@
 #include <sys/stat.h>
 
 #define FOLDER "sdmc:/3ds/OpenGamepad"
-enum { STEP_MS = 4, AWAKE_MS = 8000, SOC_SIZE = 0x100000 };
+enum { STEP_MS = 4, ALERT_MS = 8000, SOC_SIZE = 0x100000 };
 
 typedef enum { DO_NOTHING, DO_CONNECT, DO_STOP, DO_AGAIN } Order;
 
@@ -29,7 +30,9 @@ static struct {
 	OgFinger finger;
 	OgInput input;
 	uint32_t down;
-	bool tapped, woken;
+	bool tapped, woken, combo, recording;
+	OgMacro macros[OG_MACROS];
+	OgRecorder recorder;
 	int tapX, tapY;
 } shared;
 
@@ -61,6 +64,8 @@ static void obey(uint32_t ms) {
 static void padThread(void *unused) {
 	(void)unused;
 	OgGyro gyro = {0};
+	OgCombo combo = {0};
+	OgPlayer player = {0};
 	OgVec turn = {0}, pull = {0};
 	float rawPerDps = 14.375f;
 	OgMotionMode sensors = MOTION_OFF;
@@ -96,6 +101,8 @@ static void padThread(void *unused) {
 		if (!touched) ignored = false;
 		if (ignored) in.touch = false;
 		if (shared.suspended) in = (OgInput){0};
+		if (shared.playing) shared.combo |= ogCombo(&combo, &in, ms);
+		else combo = (OgCombo){0};
 
 		bool landed = in.touch && shared.finger.zone == Z_NONE && !shared.input.touch;
 		ogFinger(&shared.finger, &shared.config, &in, ms);
@@ -103,12 +110,15 @@ static void padThread(void *unused) {
 		shared.down |= in.keys & ~keys;
 		keys = in.keys;
 		shared.input = in;
+		if (shared.recording) ogRecord(&shared.recorder, &in, ms);
+		if (!shared.playing || shared.suspended) player = (OgPlayer){0};
 
 		OgState state = {0};
 		OgPad pad = {0};
 		if (shared.playing && !shared.suspended) {
+			ogPlay(&player, shared.macros, &shared.finger, &in, ms);
 			ogMap(&shared.config, &in, &shared.finger, &state);
-			if (shared.config.playStation && shared.config.isNew) ogTouchpad(&shared.finger, ms, &pad);
+			if (shared.config.playStation && shared.config.isNew) ogTouchpad(&shared.config, &shared.finger, ms, &pad);
 		}
 		if (sensors && ++step % 2) {
 			accelVector a;
@@ -169,28 +179,35 @@ static void saveConfig(const OgConfig *c, const char *hostName) {
 	fclose(f);
 }
 
+static void saveMacros(const OgMacro macros[OG_MACROS]) {
+	mkdir("sdmc:/3ds", 0777);
+	mkdir(FOLDER, 0777);
+	FILE *f = fopen(FOLDER "/macros.txt", "w");
+	if (!f) return;
+	ogMacrosSave(f, macros);
+	fclose(f);
+}
+
 // --- Backlights
 
 static int lit = 3;    // bit 0 upper, bit 1 lower
 static void light(int want) {
 	if (want == lit || R_FAILED(gspLcdInit())) return;
-	for (int i = 0; i < 2; i++) {
-		u32 screen = i ? GSPLCD_SCREEN_BOTTOM : GSPLCD_SCREEN_TOP;
-		if ((want ^ lit) >> i & 1) (want >> i & 1 ? GSPLCD_PowerOnBacklight : GSPLCD_PowerOffBacklight)(screen);
-	}
+	// The bits are the ones of GSPLCD_SCREEN_*. Both screens in one call, and what fails is asked again.
+	if (lit & ~want && R_SUCCEEDED(GSPLCD_PowerOffBacklight(~want & 3))) lit &= want;
+	if (want & ~lit && R_SUCCEEDED(GSPLCD_PowerOnBacklight(want))) lit |= want;
 	gspLcdExit();
-	lit = want;
 }
 
 static bool justBack;
-static enum { CAMERA_OFF, CAMERA_ON, CAMERA_FAILED } camera;
+static bool camera;
 static void onApt(APT_HookType what, void *unused) {
 	(void)unused;
 	bool away = what == APTHOOK_ONSUSPEND || what == APTHOOK_ONSLEEP;
 	if (away || what == APTHOOK_ONEXIT) { // the HOME Menu needs its screens, and the camera
 		light(3);
 		cameraClose();
-		camera = CAMERA_OFF;
+		camera = false;
 	}
 	LightLock_Lock(&shared.lock);
 	if (what != APTHOOK_ONEXIT) shared.suspended = away;
@@ -264,11 +281,15 @@ int main(void) {
 	u.config = loadConfig(hostName, sizeof hostName);
 	u.lang = language < 0 ? systemLanguage() : language;
 	u.player = -1;
+	FILE *saved = fopen(FOLDER "/macros.txt", "r");
+	if (saved) u.config.macros = ogMacrosLoad(saved, u.macros), fclose(saved);
+	soundOpen();
 	socMemory = memalign(0x1000, SOC_SIZE);
 	bool ready = gfxLoad(u.lang) && socMemory && R_SUCCEEDED(socInit(socMemory, SOC_SIZE));
 
 	LightLock_Init(&shared.lock);
 	shared.config = u.config;
+	memcpy(shared.macros, u.macros, sizeof shared.macros);
 	ogNetInit(&shared.net, u.config.id);
 	aptHookCookie cookie;
 	aptHook(&cookie, onApt, NULL);
@@ -284,8 +305,10 @@ int main(void) {
 	}
 
 	bool alone = true, drawn = false;       // alone: the PC used last time is called as soon as it answers
-	uint32_t batteryAt = 0, touchedAt = now(), alertAt = 0;
+	uint32_t batteryAt = 0, alertAt = 0;
 	bool alert = false;
+	OgLight lights = {.since = now()};
+	OgNetState before = NET_NO_WIFI;
 	while (pad && aptMainLoop()) {
 		u.ms = now();
 		if (!batteryAt || u.ms - batteryAt > 5000) readBattery(&u), batteryAt = u.ms;
@@ -301,12 +324,16 @@ int main(void) {
 		u.finger = shared.finger;
 		u.input = shared.input;
 		uint32_t down = shared.down;
-		bool tapped = shared.tapped, woken = shared.woken, touching = shared.input.touch;
+		bool tapped = shared.tapped, woken = shared.woken, combo = shared.combo, touching = shared.input.touch;
 		int x = shared.tapX, y = shared.tapY;
 		shared.down = 0;
-		shared.tapped = shared.woken = false;
+		shared.tapped = shared.woken = shared.combo = false;
+		if (u.screen == S_RECORD) u.recording = shared.recorder.made;
 		LightLock_Unlock(&shared.lock);
 
+		if (u.net == NET_ON && before != NET_ON) soundPlay(SND_CONNECTED);
+		if (u.net == NET_LOST && before == NET_ON) soundPlay(SND_LOST);
+		before = u.net;
 		uiNet(&u);
 		if (alone && u.net == NET_SEARCH) for (int i = 0; i < u.hostCount; i++)
 			if (!strcmp(u.hosts[i].ip, u.config.host) || (hostName[0] && !strcmp(u.hosts[i].name, hostName))) { connectTo(&u.hosts[i], 1); alone = false; break; }
@@ -316,8 +343,13 @@ int main(void) {
 			saveConfig(&u.config, hostName);
 		}
 
+		Screen from = u.screen;
+		int row = u.row;
 		Action act = tapped ? uiTap(&u, x, y) : ACT_NONE;
 		if (act == ACT_NONE) act = uiKeys(&u, down);
+		if (u.screen == S_TEST && down && from == S_TEST) soundKey(u.testKey);
+		else if (act != ACT_NONE || u.screen != from) soundPlay(SND_TAP);
+		else if (u.row != row) soundPlay(SND_MOVE);
 		switch (act) {
 			case ACT_CONNECT: connectTo(&u.hosts[u.picked], 1); break;
 			case ACT_ADDRESS: {
@@ -334,6 +366,18 @@ int main(void) {
 				LightLock_Unlock(&shared.lock);
 				break;
 			case ACT_CONTROLLER: case ACT_CHANGED: saveConfig(&u.config, hostName); break;
+			case ACT_RECORD:
+				LightLock_Lock(&shared.lock);
+				memset(&shared.recorder, 0, sizeof shared.recorder);
+				LightLock_Unlock(&shared.lock);
+				break;
+			case ACT_SAVE:
+				LightLock_Lock(&shared.lock);
+				u.macros[u.picked] = shared.macros[u.picked] = *ogRecorded(&shared.recorder, now());
+				LightLock_Unlock(&shared.lock);
+				u.config.macros = (u.config.macros & ~(1 << u.picked)) | !!u.macros[u.picked].count << u.picked;
+				saveMacros(u.macros);
+				break;
 			case ACT_NONE: case ACT_EXIT: break;
 		}
 		if (act == ACT_EXIT) break;
@@ -341,7 +385,7 @@ int main(void) {
 		if (u.screen == S_QR) {
 			OgHost read[OG_HOSTS];
 			alone = false;
-			if (camera == CAMERA_OFF) camera = cameraOpen(priority + 1) ? CAMERA_ON : CAMERA_FAILED;
+			if (!camera) cameraOpen(priority + 1), camera = true;
 			int count = cameraRead(read);
 			if (count) {
 				for (int i = 0; i < count; i++) for (int j = 0; j < u.hostCount; j++)
@@ -350,23 +394,21 @@ int main(void) {
 				u.screen = S_HOME;
 			}
 		}
-		if (u.screen != S_QR && camera) cameraClose(), camera = CAMERA_OFF;
-		u.noCamera = camera == CAMERA_FAILED;
+		if (u.screen != S_QR && camera) cameraClose(), camera = false;
+		u.cameraError = cameraError();
 
 		// The screens: off only while playing, and back by themselves when there is something to say.
 		bool trouble = u.net == NET_LOST || uiLowBattery(&u);
 		if (trouble && !alert) alertAt = u.ms;
 		alert = trouble;
-		if (touching || woken || u.screen != S_PLAY) touchedAt = u.ms;
-		bool awake = u.ms - touchedAt < AWAKE_MS, say = alert && (u.net == NET_LOST || u.ms - alertAt < AWAKE_MS);
-		OgScreens s = u.screen == S_PLAY ? u.config.screens : SCREENS_ON;
-		int want = s == SCREENS_ON ? 3 : s == SCREENS_BOTTOM ? 2 | say : awake ? 3 : say;
+		bool say = alert && (u.net == NET_LOST || u.ms - alertAt < ALERT_MS);
 		if (justBack) justBack = false, drawn = false;
-		light(want);
+		light(ogLight(&lights, &u.config, u.screen == S_PLAY, touching || woken, combo, say, u.ms));
 
 		LightLock_Lock(&shared.lock);
 		shared.config = u.config;
 		shared.playing = u.screen == S_PLAY && u.net == NET_ON;
+		shared.recording = u.screen == S_RECORD;
 		shared.dark = !(lit & 2);
 		if (act == ACT_CONTROLLER && u.net == NET_ON) shared.calls[0] = u.host, shared.callCount = 1, shared.order = DO_CONNECT;
 		LightLock_Unlock(&shared.lock);
@@ -399,6 +441,7 @@ int main(void) {
 		threadFree(pad);
 	}
 	aptUnhook(&cookie);
+	soundClose();
 	if (ready) socExit();
 	free(socMemory);
 	gfxFree();

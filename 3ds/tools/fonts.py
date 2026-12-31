@@ -11,7 +11,7 @@ SIZES = {'big': 21, 'mid': 12.75, 'small': 10.5}  # points at 96 dpi: 28, 17 and
 rows = re.findall(r'^\s*\[\w+\] = \{(.*)\},$', (here / 'source/lang.c').read_text('utf-8'), re.M)
 words = [[bytes(w, 'utf-8').decode('utf-8').replace('\\n', '') for w in re.findall(r'"((?:[^"\\]|\\.)*)"', r)] for r in rows]
 assert words and all(len(w) == 8 for w in words), 'lang.c does not have eight languages everywhere'
-ASCII = {chr(c) for c in range(32, 127)} | set('↑↓←→')
+ASCII = {chr(c) for c in range(32, 127)} | set('↑↓←→↖↗↘↙…')
 
 
 def cut(font, chars, path):

@@ -1,6 +1,7 @@
 #include "core.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 // --- Messages
@@ -76,14 +77,26 @@ static const OgBox NEW[] = {
 	{Z_PAD, 12, 12, 292, 150}, {Z_L3, 12, 180, 62, 44}, {Z_GUIDE, 88, 180, 62, 44}, {Z_R3, 164, 180, 62, 44}, {Z_MENU, 240, 180, 64, 44},
 };
 
-const OgBox *ogBoxes(bool isNew, int *count) {
-	*count = isNew ? sizeof NEW / sizeof *NEW : sizeof OLD / sizeof *OLD;
-	return isNew ? NEW : OLD;
+static const OgBox OLD_MACROS[] = {
+	{Z_L2, 10, 10, 76, 46}, {Z_R2, 234, 10, 76, 46}, {Z_M1, 94, 10, 42, 46}, {Z_M2, 139, 10, 42, 46}, {Z_M3, 184, 10, 42, 46},
+	{Z_L3, 14, 84, 52, 52}, {Z_R3, 14, 154, 52, 52}, {Z_GUIDE, 78, 88, 44, 44}, {Z_MENU, 74, 164, 56, 36}, {Z_STICK, 138, 74, 144, 144},
+};
+static const OgBox NEW_MACROS[] = {
+	{Z_PAD, 12, 12, 292, 100}, {Z_M1, 12, 124, 90, 44}, {Z_M2, 113, 124, 90, 44}, {Z_M3, 214, 124, 90, 44},
+	{Z_L3, 12, 180, 62, 44}, {Z_GUIDE, 88, 180, 62, 44}, {Z_R3, 164, 180, 62, 44}, {Z_MENU, 240, 180, 64, 44},
+};
+
+const OgBox *ogBoxes(const OgConfig *c, int *count) {
+#define TABLE(t) (*count = sizeof t / sizeof *t, t)
+	if (c->macros) return c->isNew ? TABLE(NEW_MACROS) : TABLE(OLD_MACROS);
+	return c->isNew ? TABLE(NEW) : TABLE(OLD);
 }
 
-static const OgBox *boxOf(bool isNew, OgZone zone) {
+bool ogShown(const OgConfig *c, OgZone zone) { return zone < Z_M1 || c->macros >> (zone - Z_M1) & 1; }
+
+static const OgBox *boxOf(const OgConfig *c, OgZone zone) {
 	int n;
-	const OgBox *b = ogBoxes(isNew, &n);
+	const OgBox *b = ogBoxes(c, &n);
 	for (int i = 0; i < n; i++) if (b[i].zone == zone) return b + i;
 	return NULL;
 }
@@ -125,24 +138,24 @@ void ogFinger(OgFinger *f, const OgConfig *c, const OgInput *in, uint32_t ms) {
 	f->y = in->ty;
 	if (f->zone == Z_NONE) {
 		int n;
-		const OgBox *b = ogBoxes(c->isNew, &n);
+		const OgBox *b = ogBoxes(c, &n);
 		for (int i = 0; i < n; i++)
-			if (f->x >= b[i].x && f->x < b[i].x + b[i].w && f->y >= b[i].y && f->y < b[i].y + b[i].h) f->zone = b[i].zone;
+			if (ogShown(c, b[i].zone) && f->x >= b[i].x && f->x < b[i].x + b[i].w && f->y >= b[i].y && f->y < b[i].y + b[i].h) f->zone = b[i].zone;
 		f->x0 = f->x;
 		f->y0 = f->y;
 		f->since = ms;
 		f->clickUntil = 0;
 	}
 	if (f->zone == Z_STICK) {
-		const OgBox *b = boxOf(c->isNew, Z_STICK);
+		const OgBox *b = boxOf(c, Z_STICK);
 		push(f, (f->x - b->x - b->w / 2) / 60.f, (f->y - b->y - b->h / 2) / 60.f);
 	} else if (f->zone == Z_PAD && !c->playStation) {
 		push(f, (f->x - f->x0) / 45.f, (f->y - f->y0) / 45.f);
 	}
 }
 
-void ogTouchpad(const OgFinger *f, uint32_t ms, OgPad *out) {
-	const OgBox *b = boxOf(true, Z_PAD);
+void ogTouchpad(const OgConfig *c, const OgFinger *f, uint32_t ms, OgPad *out) {
+	const OgBox *b = boxOf(c, Z_PAD);
 	bool click = f->zone == Z_NONE && f->clickUntil && (int32_t)(f->clickUntil - ms) > 0;
 	float x = (f->x - b->x) / (float)(b->w - 1), y = (f->y - b->y) / (float)(b->h - 1);
 	*out = (OgPad){f->zone == Z_PAD || click, click, fminf(fmaxf(x, 0), 1) * 1919, fminf(fmaxf(y, 0), 1) * 941};
@@ -181,6 +194,120 @@ void ogMap(const OgConfig *c, const OgInput *in, const OgFinger *f, OgState *out
 	stick(in->sx, in->sy, &s.rx, &s.ry);
 	if (f->rx || f->ry) s.rx = f->rx * 32767, s.ry = f->ry * 32767;
 	*out = s;
+}
+
+// --- START + SELECT
+
+enum { TOGETHER_MS = 60, AGAIN_MS = 50 };
+
+bool ogCombo(OgCombo *k, OgInput *in, uint32_t ms) {
+	const uint32_t two = K_START | K_SELECT;
+	uint32_t held = in->keys & two;
+	bool now = false;
+	in->keys &= ~two;
+	if (held == two) {
+		now = !k->both;
+		k->both = true;
+		k->alone = 0;
+	} else if (!held) {
+		if (k->alone && !k->sent) k->tapped = k->alone, k->until = ms + AGAIN_MS; // too short to have been sent: it goes now
+		*k = (OgCombo){.tapped = k->tapped, .until = k->until};
+	} else if (!k->both) {
+		if (!k->alone) k->alone = held, k->since = ms;
+		k->sent |= ms - k->since >= TOGETHER_MS;
+		if (k->sent) in->keys |= held;
+	}
+	if (k->tapped && (int32_t)(k->until - ms) > 0) in->keys |= k->tapped;
+	else k->tapped = 0;
+	return now;
+}
+
+// --- Backlights
+
+enum { AWAKE_MS = 5000 };
+
+int ogLight(OgLight *l, const OgConfig *c, bool playing, bool touch, bool combo, bool say, uint32_t ms) {
+	if (touch || !playing) l->dark = false, l->since = ms;
+	else if (combo) l->dark = !l->dark, l->since = ms;
+	else if (c->screens == SCREENS_OFF && ms - l->since >= AWAKE_MS) l->dark = true;
+	return (l->dark ? 0 : playing && c->screens == SCREENS_BOTTOM ? 2 : 3) | say;
+}
+
+// --- Macros
+
+enum { MACRO_KEYS = 0xCFFF, STICK_REST = 14, STICK_MOVE = 14, GAP_MS = 40, LONGEST_MS = 60000 };
+
+static int eighths(int v) { int e = (abs(v) * 8 + 77) / 155; return v < 0 ? -(e > 8 ? 8 : e) : e > 8 ? 8 : e; }
+
+void ogRecord(OgRecorder *r, const OgInput *in, uint32_t ms) {
+	OgMacro *m = &r->made;
+	OgStep s = {.keys = in->keys & MACRO_KEYS};
+	bool rest = hypotf(in->cx, in->cy) <= STICK_REST;
+	// A stick held still trembles: only a real move is a new step.
+	if (rest) r->cx = r->cy = 0;
+	else if (abs(in->cx - r->cx) > STICK_MOVE || abs(in->cy - r->cy) > STICK_MOVE) r->cx = in->cx, r->cy = in->cy;
+	s.x = eighths(r->cx);
+	s.y = eighths(r->cy);
+	if (!m->count) {
+		bool nothing = !s.keys && !s.x && !s.y;
+		r->ready |= nothing;
+		if (nothing || !r->ready) return;
+	} else {
+		OgStep *last = &m->steps[m->count - 1];
+		if (last->ms) return; // full
+		if (last->keys == s.keys && last->x == s.x && last->y == s.y) return;
+		uint32_t lasted = ms - r->at;
+		last->ms = lasted < 1 ? 1 : lasted > LONGEST_MS ? LONGEST_MS : lasted;
+		if (m->count == OG_STEPS) return;
+	}
+	m->steps[m->count++] = s;
+	r->at = ms;
+}
+
+const OgMacro *ogRecorded(OgRecorder *r, uint32_t ms) {
+	OgMacro *m = &r->made;
+	if (!m->count) return m;
+	OgStep *last = &m->steps[m->count - 1];
+	if (!last->keys && !last->x && !last->y) m->count--;
+	else if (!last->ms) last->ms = ms - r->at < 1 ? 1 : ms - r->at > LONGEST_MS ? LONGEST_MS : ms - r->at;
+	return m;
+}
+
+void ogPlay(OgPlayer *p, const OgMacro macros[OG_MACROS], const OgFinger *f, OgInput *in, uint32_t ms) {
+	bool asked = f->zone >= Z_M1 && f->zone <= Z_M3 && macros[f->zone - Z_M1].count;
+	if (asked && (!p->macro || p->zone != f->zone)) *p = (OgPlayer){&macros[f->zone - Z_M1], f->zone, 0, ms};
+	if (!p->macro) return;
+	while (p->step < p->macro->count && ms - p->at >= p->macro->steps[p->step].ms) p->at += p->macro->steps[p->step++].ms;
+	if (p->step == p->macro->count) {
+		// At the end everything is let go for a moment, or a repeated button would look like a held one.
+		if (ms - p->at >= GAP_MS) *p = (OgPlayer){0};
+		return;
+	}
+	const OgStep *s = &p->macro->steps[p->step];
+	in->keys |= s->keys;
+	if (s->x || s->y) in->cx = s->x * 155 / 8, in->cy = s->y * 155 / 8;
+}
+
+void ogMacrosSave(FILE *f, const OgMacro macros[OG_MACROS]) {
+	for (int i = 0; i < OG_MACROS; i++) for (int j = 0; j < macros[i].count; j++) {
+		const OgStep *s = &macros[i].steps[j];
+		fprintf(f, "%d %x %d %d %u\n", i + 1, s->keys, s->x, s->y, s->ms);
+	}
+}
+
+uint8_t ogMacrosLoad(FILE *f, OgMacro macros[OG_MACROS]) {
+	int which, x, y;
+	unsigned keys, ms;
+	uint8_t bits = 0;
+	memset(macros, 0, sizeof *macros * OG_MACROS);
+	while (fscanf(f, "%1d %4x %2d %2d %5u", &which, &keys, &x, &y, &ms) == 5) {
+		if (which < 1 || which > OG_MACROS || abs(x) > 8 || abs(y) > 8 || !ms || ms > LONGEST_MS) continue;
+		OgMacro *m = &macros[which - 1];
+		if (m->count == OG_STEPS) continue;
+		m->steps[m->count++] = (OgStep){keys & MACRO_KEYS, x, y, ms};
+		bits |= 1 << (which - 1);
+	}
+	return bits;
 }
 
 // --- Motion. The console's axes are x left, y out of the lower screen, z up, and its accelerometer reads where

@@ -84,21 +84,22 @@ int main(void) {
 	check(s.ry == 32767, "C-Stick, up is positive");
 
 	int count;
-	for (int k = 0; k < 2; k++) {
-		const OgBox *b = ogBoxes(k, &count);
+	for (int k = 0; k < 4; k++) {
+		OgConfig c = {.isNew = k & 1, .macros = k & 2 ? 7 : 0};
+		const OgBox *b = ogBoxes(&c, &count);
 		for (int i = 0; i < count; i++) {
 			check(b[i].x >= 0 && b[i].y >= 0 && b[i].x + b[i].w <= 320 && b[i].y + b[i].h <= 240, "boxes are on the screen");
 			check(b[i].w >= 36 && b[i].h >= 32, "and wide enough for a thumb");
 			for (int j = 0; j < i; j++)
 				check(b[i].x >= b[j].x + b[j].w || b[j].x >= b[i].x + b[i].w || b[i].y >= b[j].y + b[j].h || b[j].y >= b[i].y + b[i].h, "never one over another");
-			s = map((OgConfig){.isNew = k}, (OgInput){0}, b[i].x + b[i].w / 2, b[i].y + b[i].h / 2);
+			s = map(c, (OgInput){0}, b[i].x + b[i].w / 2, b[i].y + b[i].h / 2);
 			OgZone z = b[i].zone;
 			check((z == Z_L3) == !!(s.buttons & X_L3) && (z == Z_R3) == !!(s.buttons & X_R3) && (z == Z_GUIDE) == !!(s.buttons & X_GUIDE)
 				&& (z == Z_L2) == (s.lt == 255) && (z == Z_R2) == (s.rt == 255), "each box does its own thing");
 		}
 	}
 
-	const OgBox *b = ogBoxes(false, &count);
+	const OgBox *b = ogBoxes(&old, &count);
 	while (b->zone != Z_STICK) b++;
 	OgFinger f = {0};
 	OgInput in = {.touch = true, .tx = b->x + b->w - 2, .ty = b->y + b->h / 2};
@@ -122,14 +123,14 @@ int main(void) {
 	check(f.ry > .5f, "and goes up with it");
 	f = (OgFinger){0};
 	ogFinger(&f, &ps, &in, 100);
-	ogTouchpad(&f, 100, &t);
+	ogTouchpad(&ps, &f, 100, &t);
 	ogMap(&ps, &in, &f, &s);
 	check(t.down && !t.click && abs(t.x - 960) < 20 && !s.rx && !s.ry, "with a PlayStation controller it is the touchpad");
 	in.touch = false;
 	ogFinger(&f, &ps, &in, 200);
-	ogTouchpad(&f, 200, &t);
+	ogTouchpad(&ps, &f, 200, &t);
 	check(t.down && t.click, "a tap presses it");
-	ogTouchpad(&f, 400, &t);
+	ogTouchpad(&ps, &f, 400, &t);
 	check(!t.down && !t.click, "for a moment");
 	in = (OgInput){.touch = true, .tx = 60, .ty = 87};
 	ogFinger(&f, &ps, &in, 1000);
@@ -137,7 +138,7 @@ int main(void) {
 	ogFinger(&f, &ps, &in, 1050);
 	in.touch = false;
 	ogFinger(&f, &ps, &in, 1100);
-	ogTouchpad(&f, 1100, &t);
+	ogTouchpad(&ps, &f, 1100, &t);
 	check(!t.down && !t.click, "a swipe does not");
 
 	OgVec a = ogAccel(0, -512, 0);
@@ -166,6 +167,80 @@ int main(void) {
 	s = (OgState){.lt = 255, .rx = 32767};
 	ogAim(&s, (OgVec){500, 0, -500}, (OgVec){0, 0, 1});
 	check(s.rx == 32767 && s.ry > 15000, "added to the stick, never past its end");
+
+	// START + SELECT
+	OgCombo k = {0};
+	uint32_t got = 0;
+	int combos = 0;
+#define KEYS(from, to, held) for (uint32_t ms = from; ms < to; ms += 4) { in = (OgInput){.keys = held}; combos += ogCombo(&k, &in, ms); got |= in.keys; }
+	KEYS(1000, 1030, K_START) KEYS(1030, 1300, K_START | K_SELECT | K_A) KEYS(1300, 1400, K_SELECT) KEYS(1400, 1600, 0)
+	check(combos == 1 && got == K_A, "START + SELECT is for the app, once: the game sees neither");
+	got = 0;
+	KEYS(2000, 2040, K_START)
+	check(!got, "START alone waits a moment");
+	KEYS(2040, 2070, 0)
+	check(got == K_START, "a quick tap is not lost");
+	KEYS(2070, 2120, 0)
+	check(!in.keys, "nor held");
+	KEYS(3000, 3100, K_SELECT)
+	check(in.keys == K_SELECT, "a long one arrives while it is held");
+	KEYS(3100, 3200, K_SELECT | K_START)
+	check(combos == 2 && !in.keys, "START can come later than SELECT");
+
+	// Backlights
+	OgLight l = {0};
+	OgConfig dim = {.screens = SCREENS_OFF}, low = {.screens = SCREENS_BOTTOM}, on = {0};
+	check(ogLight(&l, &dim, false, false, false, false, 90000) == 3, "in the menus always on");
+	check(ogLight(&l, &dim, true, false, false, false, 94000) == 3 && ogLight(&l, &dim, true, false, false, false, 95000) == 0, "off after five seconds of play");
+	check(ogLight(&l, &dim, true, true, false, false, 96000) == 3 && ogLight(&l, &dim, true, false, false, false, 100000) == 3, "a touch lights them");
+	check(ogLight(&l, &dim, true, false, true, false, 100100) == 0 && ogLight(&l, &dim, true, false, true, false, 100200) == 3, "START + SELECT off, and on");
+	check(ogLight(&l, &on, true, false, true, false, 200000) == 0 && ogLight(&l, &on, true, false, false, false, 900000) == 0, "whatever the setting, until asked again");
+	check(ogLight(&l, &on, true, false, false, true, 900000) == 1, "the upper one alone when there is something to say");
+	check(ogLight(&l, &low, true, true, false, false, 900001) == 2, "only the lower one");
+
+	// Macros
+	OgRecorder r = {0};
+	ogRecord(&r, &(OgInput){0}, 1000);
+	check(!ogRecorded(&r, 1500)->count, "nothing pressed, nothing recorded");
+	ogRecord(&r, &(OgInput){.cy = -150, .keys = 1u << 20}, 2000);
+	ogRecord(&r, &(OgInput){.cy = -146}, 2050);
+	ogRecord(&r, &(OgInput){.cx = 110, .cy = -110}, 2100);
+	ogRecord(&r, &(OgInput){.cx = 150, .keys = K_Y}, 2150);
+	ogRecord(&r, &(OgInput){0}, 2230);
+	OgMacro ms3[OG_MACROS] = {[1] = *ogRecorded(&r, 9000)};
+	check(ms3[1].count == 3 && ms3[1].steps[0].y == -8 && ms3[1].steps[0].ms == 100 && !ms3[1].steps[0].keys && ms3[1].steps[2].keys == K_Y && ms3[1].steps[2].ms == 80,
+		"a quarter circle and Y, with their times, without the wait before and after");
+	FILE *file = tmpfile();
+	ogMacrosSave(file, ms3);
+	fputs("4 1 0 0 10\n1 1 9 0 10\n1 1 0 0 0\n", file);
+	rewind(file);
+	OgMacro back[OG_MACROS];
+	check(ogMacrosLoad(file, back) == 2 && !memcmp(back[1].steps, ms3[1].steps, 3 * sizeof(OgStep)) && back[1].count == 3 && !back[0].count, "saved and read again, nonsense refused");
+	fclose(file);
+	OgPlayer play = {0};
+	f = (OgFinger){.zone = Z_M2};
+#define AT(ms) (in = (OgInput){.keys = K_L}, ogPlay(&play, back, &f, &in, ms), in)
+	check(AT(5000).cy == -155 && AT(5099).keys == K_L && AT(5100).cx > 90, "played with the same times, together with what is held");
+	f.zone = Z_NONE;
+	check(AT(5160).keys == (K_L | K_Y) && AT(5160).cx == 155, "to the end even if the finger leaves");
+	check(AT(5231).keys == K_L && AT(5280).keys == K_L && !play.macro, "then it stops");
+	f.zone = Z_M2;
+	(void)AT(6000), (void)AT(6235);
+	check(AT(6250).keys == K_L && !AT(6250).cy && ((void)AT(6271), AT(6275).cy == -155), "again and again under the finger, letting go in between");
+	f.zone = Z_M1;
+	play = (OgPlayer){0};
+	check(AT(7000).keys == K_L && !play.macro, "an empty one does nothing");
+	r = (OgRecorder){0};
+	ogRecord(&r, &(OgInput){.keys = K_A}, 100);
+	ogRecord(&r, &(OgInput){0}, 200);
+	check(!r.made.count, "the button that opened the recording is not part of it");
+	for (int i = 0; i < 300; i++) ogRecord(&r, &(OgInput){.keys = i & 1 ? K_A : K_B}, 1000 + i * 10);
+	check(ogRecorded(&r, 9000)->count == OG_STEPS && r.made.steps[OG_STEPS - 1].ms == 10, "a long one stops at its limit");
+	OgConfig one = {.isNew = true, .macros = 2};
+	check(ogShown(&one, Z_M2) && !ogShown(&one, Z_M1) && ogShown(&one, Z_PAD), "only the macros that exist have a button");
+	f = (OgFinger){0};
+	ogFinger(&f, &one, &(OgInput){.touch = true, .tx = 50, .ty = 140}, 0);
+	check(f.zone == Z_NONE, "and only they answer");
 
 	printf("ok, %d checks\n", done);
 	return 0;

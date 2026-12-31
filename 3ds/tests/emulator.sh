@@ -36,7 +36,7 @@ tap() {
 	xdotool mousedown 1; sleep .15; xdotool mouseup 1; sleep .3
 }
 openbox > /dev/null 2>&1 &
-python3 3ds/tests/fake_pc.py > shots/pc.txt &
+python3 3ds/tests/fake_pc.py >> shots/pc.txt &
 pc=$!
 
 azahar "$PWD/3ds/OpenGamepad.3dsx"
@@ -51,11 +51,21 @@ tap 270 200                      # Menu
 tap 150 22                       # PlayStation controller
 tap 150 94; tap 150 94           # the gyroscope for the games
 shot 04-options 2
+tap 150 165; tap 150 28          # macros, M1
+key a; key s
+shot 04-record 1
+tap 230 205; shot 04-macros 1
+tap 150 205                      # saved, back
 tap 150 210                      # button test
 xdotool keydown a; shot 05-test .2; xdotool keyup a
 tap 150 205; tap 50 210          # back, back
 tap 150 80                       # the touchpad
 shot 06-playstation
+echo "--- macro M1" >> shots/pc.txt
+tap 57 146
+echo "--- START + SELECT" >> shots/pc.txt
+xdotool keydown m keydown n; sleep .3; xdotool keyup m keyup n; sleep .5
+echo "--- end" >> shots/pc.txt
 kill $pc
 shot 07-lost 2
 tap 150 205                      # stop

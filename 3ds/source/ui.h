@@ -3,8 +3,8 @@
 #include "lang.h"
 #include "net.h"
 
-typedef enum { S_HOME, S_PLAY, S_OPTIONS, S_TEST, S_QR } Screen;
-typedef enum { ACT_NONE, ACT_CONNECT, ACT_ADDRESS, ACT_STOP, ACT_CHANGED, ACT_CONTROLLER, ACT_EXIT } Action;
+typedef enum { S_HOME, S_PLAY, S_OPTIONS, S_TEST, S_QR, S_MACROS, S_RECORD } Screen;
+typedef enum { ACT_NONE, ACT_CONNECT, ACT_ADDRESS, ACT_STOP, ACT_CHANGED, ACT_CONTROLLER, ACT_RECORD, ACT_SAVE, ACT_EXIT } Action;
 
 typedef struct {
 	Lang lang;
@@ -25,8 +25,9 @@ typedef struct {
 	OgInput input;
 	// button test
 	uint32_t testKey, testAt, ms;
-	bool noCamera;
-	int picked;              // for ACT_CONNECT
+	uint32_t cameraError;
+	OgMacro macros[OG_MACROS], recording;
+	int picked;              // for ACT_CONNECT, ACT_RECORD and ACT_SAVE
 } Ui;
 
 void uiTop(const Ui *u);

@@ -2,7 +2,9 @@
 #pragma once
 #include "net.h"
 
-bool cameraOpen(int priority);
+void cameraOpen(int priority);
+/** Why there is no picture, 0 while all goes well. */
+uint32_t cameraError(void);
 void cameraClose(void);
 /** The addresses of the code, once it has been read: how many. */
 int cameraRead(OgHost hosts[OG_HOSTS]);

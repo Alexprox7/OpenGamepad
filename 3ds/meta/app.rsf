@@ -118,6 +118,7 @@ AccessControlInfo:
     - ac:u
     - cam:u
     - cfg:u
+    - csnd:SND
     - err:f
     - fs:USER
     - gsp::Gpu

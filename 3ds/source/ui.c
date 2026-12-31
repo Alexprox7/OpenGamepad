@@ -2,6 +2,7 @@
 #include "gfx.h"
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #define SAY(w) WORD[w][u->lang]
 
@@ -50,11 +51,30 @@ static void nub(GfxSprite mood, float lean) {
 
 static uint32_t testColour(uint32_t key) { return key & (K_A | K_B | K_X | K_Y) ? SUN : PAPER; }
 
-static void testTop(const Ui *u) {
-	static const struct { uint32_t key; const char *name; int word; } KEYS[] = {
+static const struct { uint32_t key; const char *name; int word; } KEYS[] = {
 		{K_A, "A", JUMP}, {K_B, "B", DODGE}, {K_X, "X", HEADBUTT}, {K_Y, "Y", SPIN}, {K_L, "L", -1}, {K_R, "R", -1}, {K_ZL, "ZL", -1}, {K_ZR, "ZR", -1},
 		{K_START, "START", -1}, {K_SELECT, "SELECT", -1}, {K_UP, "↑", -1}, {K_DOWN, "↓", -1}, {K_LEFT, "←", -1}, {K_RIGHT, "→", -1},
-	};
+};
+
+/** What a macro presses, one after the other. */
+static void spell(const OgMacro *m, char *out, size_t size) {
+	static const char *const WAY[3][3] = {{"↙", "↓", "↘"}, {"←", "", "→"}, {"↖", "↑", "↗"}};
+	OgStep before = {0};
+	const char *way = "";
+	size_t at = 0;
+	out[0] = 0;
+	for (int i = 0; i < m->count; before = m->steps[i++]) {
+		const OgStep *s = &m->steps[i];
+		const char *now = WAY[(s->y > 2) - (s->y < -2) + 1][(s->x > 2) - (s->x < -2) + 1];
+		if (at + 24 > size) { strcpy(out + at, "…"); return; }
+		if (now != way && *now) at += sprintf(out + at, "%s ", now);
+		way = now;
+		for (size_t k = 0; k < sizeof KEYS / sizeof *KEYS; k++)
+			if (s->keys & ~before.keys & KEYS[k].key && at + 12 <= size) at += sprintf(out + at, "%s ", KEYS[k].name);
+	}
+}
+
+static void testTop(const Ui *u) {
 	gfxRect(0, 196, 400, 44, SAND);
 	gfxRect(0, 194, 400, 3, INK);
 	float t = u->testKey ? (u->ms - u->testAt) / 450.f : 1, x = 246, y = 206, sx = .85f, sy = .85f;
@@ -83,7 +103,7 @@ static void testTop(const Ui *u) {
 bool uiLowBattery(const Ui *u) { return u->battery <= 10 && !u->charging; }
 
 static void qrTop(const Ui *u) {
-	if (!u->noCamera) gfxCamera();
+	if (!u->cameraError) gfxCamera();
 	for (int i = 0; i < 4; i++) {
 		float x = i & 1 ? 284 : 116, y = i & 2 ? 204 : 36, dx = i & 1 ? -30 : 0, dy = i & 2 ? -30 : 0;
 		gfxRect(x + dx - 4, y - 4, 38, 8, INK);
@@ -98,6 +118,16 @@ void uiTop(const Ui *u) {
 	gfxRect(0, 0, 400, 240, low && u->screen != S_TEST ? CORAL : SKY);
 	if (u->screen == S_TEST) { testTop(u); return; }
 	if (u->screen == S_QR) { qrTop(u); return; }
+	if (u->screen == S_MACROS || u->screen == S_RECORD) {
+		char name[4] = {'M', '1' + u->picked, 0};
+		bool record = u->screen == S_RECORD;
+		nub(u->recording.count && record ? NUB_HAPPY : NUB_OK, 0);
+		title(record ? name : SAY(MACRO), 58);
+		gfxText(24, 122, T_SMALL, LEFT, INK, 222, SAY(record ? RECORD : MACRO_HINT));
+		if (record) gfxText(24, 142, T_SMALL, LEFT, INK, 222, SAY(RECORD_EMPTY));
+		battery(u);
+		return;
+	}
 	if (u->net == NET_LOST) {
 		nub(NUB_SORRY, -12);
 		title(SAY(LOST), 58);
@@ -130,6 +160,7 @@ void uiTop(const Ui *u) {
 			gfxText(24, 142, T_SMALL, LEFT, INK, 222, SAY(SAME_NETWORK));
 		}
 	}
+	if (u->screen == S_OPTIONS) gfxText(24, 178, T_SMALL, LEFT, INK, 222, SAY(SCREENS_KEYS));
 	battery(u);
 }
 
@@ -138,35 +169,61 @@ void uiTop(const Ui *u) {
 static const OgBox WIDE = {Z_NONE, 14, 184, 286, 42}, HOME[3] = {{Z_NONE, 12, 184, 50, 42}, {Z_NONE, 71, 184, 146, 42}, {Z_NONE, 226, 184, 78, 42}},
 	THIRD[3] = {{Z_NONE, 10, 192, 74, 36}, {Z_NONE, 93, 192, 104, 36}, {Z_NONE, 206, 192, 100, 36}};
 static OgBox rowBox(int i) { return (OgBox){Z_NONE, 14, 12 + i * 42, 286, 34}; }
-static OgBox optionBox(int i) { return (OgBox){Z_NONE, 10, 8 + i * 36, 296, 29}; }
+static const OgBox HALF[2] = {{Z_NONE, 14, 184, 138, 42}, {Z_NONE, 162, 184, 138, 42}};
+static OgBox optionBox(int i, int n) { return n > 5 ? (OgBox){Z_NONE, 10, 6 + i * 30, 296, 25} : (OgBox){Z_NONE, 10, 8 + i * 36, 296, 29}; }
 static bool in(const OgBox *b, int x, int y) { return x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h; }
 
-enum { O_CONTROLLER, O_LETTERS, O_MOTION, O_SCREENS, O_SHOULDERS };   // the last one only without ZL and ZR
-static int options(const Ui *u) { return u->config.isNew ? 4 : 5; }
+enum { O_CONTROLLER, O_LETTERS, O_MOTION, O_SCREENS, O_MACROS, O_SHOULDERS };   // the last one only without ZL and ZR
+static int options(const Ui *u) { return u->config.isNew ? 5 : 6; }
 static bool linked(const Ui *u) { return u->net == NET_ON || u->net == NET_LOST || u->net == NET_CONNECTING; }
 
 static void optionsBottom(const Ui *u) {
 	const OgConfig *c = &u->config;
-	const char *name[] = {SAY(CONTROLLER), SAY(LETTERS), SAY(MOTION), SAY(SCREENS), SAY(SHOULDERS)};
+	const char *name[] = {SAY(CONTROLLER), SAY(LETTERS), SAY(MOTION), SAY(SCREENS), SAY(MACRO), SAY(SHOULDERS)};
+	char macros[12] = "";
+	for (int i = 0; i < OG_MACROS; i++) if (c->macros >> i & 1) sprintf(macros + strlen(macros), " M%d", i + 1);
 	const char *value[] = {
 		c->playStation ? "PlayStation" : "Xbox", SAY(c->byLetter ? BY_LETTER : BY_POSITION), SAY(MOTION_NO + c->motion),
-		SAY(SCREENS_ALL + c->screens), c->shouldersAreTriggers ? "L2, R2" : "L1, R1",
+		SAY(SCREENS_ALL + c->screens), c->macros ? macros + 1 : SAY(EMPTY), c->shouldersAreTriggers ? "L2, R2" : "L1, R1",
 	};
 	for (int i = 0; i < options(u); i++) {
-		OgBox b = optionBox(i);
+		OgBox b = optionBox(i, options(u));
+		int y = b.y + b.h / 2 + 6;
 		box(b.x, b.y, b.w, b.h, u->row == i ? SUN : PAPER);
-		gfxText(b.x + 10, b.y + 20, T_SMALL, LEFT, INK, 96, name[i]);
-		gfxText(b.x + b.w - 10, b.y + 20, T_SMALL, RIGHT, INK, 176, value[i]);
+		gfxText(b.x + 10, y, T_SMALL, LEFT, INK, 96, name[i]);
+		gfxText(b.x + b.w - 10, y, T_SMALL, RIGHT, INK, 176, value[i]);
 	}
 	button(THIRD, PAPER, T_SMALL, SAY(BACK));
 	button(THIRD + 1, PAPER, T_SMALL, SAY(TEST));
 	if (linked(u)) button(THIRD + 2, CORAL, T_SMALL, SAY(DISCONNECT));
 }
 
+static void macrosBottom(const Ui *u) {
+	char text[80];
+	if (u->screen == S_RECORD) {
+		spell(&u->recording, text, sizeof text);
+		box(14, 60, 286, 60, u->recording.count ? SUN : PAPER);
+		gfxText(157, 96, T_MID, CENTRE, INK, 266, text);
+		button(HALF, PAPER, T_MID, SAY(CANCEL));
+		button(HALF + 1, SUN, T_MID, SAY(SAVE));
+		return;
+	}
+	for (int i = 0; i < OG_MACROS; i++) {
+		OgBox b = rowBox(i);
+		char name[4] = {'M', '1' + i, 0};
+		spell(&u->macros[i], text, sizeof text);
+		box(b.x, b.y, b.w, b.h, u->row == i ? SUN : PAPER);
+		gfxText(b.x + 12, b.y + 23, T_MID, LEFT, INK, 40, name);
+		gfxText(b.x + b.w - 12, b.y + 22, T_SMALL, RIGHT, INK, 216, *text ? text : SAY(EMPTY));
+	}
+	button(&WIDE, PAPER, T_MID, SAY(BACK));
+}
+
 static void playBottom(const Ui *u) {
 	int n;
-	const OgBox *b = ogBoxes(u->config.isNew, &n);
+	const OgBox *b = ogBoxes(&u->config, &n);
 	for (int i = 0; i < n; i++, b++) {
+		if (!ogShown(&u->config, b->zone)) continue;
 		bool held = u->finger.zone == b->zone;
 		uint32_t fill = held ? SUN : PAPER;
 		float cx = b->x + b->w / 2.f, cy = b->y + b->h / 2.f;
@@ -194,6 +251,9 @@ static void playBottom(const Ui *u) {
 				box(b->x, b->y, b->w, b->h, held ? SUN : PAPER);
 				gfxText(cx, cy + 6, T_MID, CENTRE, INK, 260, SAY(u->playStation ? TOUCHPAD : RIGHT_STICK));
 				break;
+			case Z_M1: button(b, fill, T_MID, "M1"); break;
+			case Z_M2: button(b, fill, T_MID, "M2"); break;
+			case Z_M3: button(b, fill, T_MID, "M3"); break;
 			case Z_NONE: break;
 		}
 	}
@@ -202,9 +262,13 @@ static void playBottom(const Ui *u) {
 void uiBottom(const Ui *u) {
 	gfxRect(0, 0, 320, 240, SKY);
 	if (u->screen == S_OPTIONS) { optionsBottom(u); return; }
+	if (u->screen == S_MACROS || u->screen == S_RECORD) { macrosBottom(u); return; }
 	if (u->screen == S_TEST) { button(&WIDE, PAPER, T_MID, SAY(BACK)); return; }
 	if (u->screen == S_QR) {
-		gfxText(160, 96, T_SMALL, CENTRE, INK, 290, SAY(u->noCamera ? NO_CAMERA : QR_HINT));
+		gfxText(160, 96, T_SMALL, CENTRE, INK, 290, SAY(u->cameraError ? NO_CAMERA : QR_HINT));
+		char code[12];
+		snprintf(code, sizeof code, "%08lX", (unsigned long)u->cameraError);
+		if (u->cameraError) gfxText(160, 122, T_SMALL, CENTRE, INK, 290, code);
 		button(&WIDE, PAPER, T_MID, SAY(BACK));
 		return;
 	}
@@ -238,19 +302,47 @@ static Action go(Ui *u, Screen s) { u->screen = s; u->row = 0; u->testKey = 0; u
 static Action change(Ui *u, int option) {
 	OgConfig *c = &u->config;
 	switch (option) {
-		case O_CONTROLLER: c->playStation = !c->playStation; return ACT_CONTROLLER;
+		case O_CONTROLLER:
+			c->playStation = !c->playStation;
+			if (!c->playStation && c->motion == MOTION_SENSOR) c->motion = MOTION_OFF; // an Xbox controller has none
+			return ACT_CONTROLLER;
 		case O_LETTERS: c->byLetter = !c->byLetter; break;
-		case O_MOTION: c->motion = (c->motion + 1) % 3; break;
+		case O_MOTION:
+			c->motion = (c->motion + 1) % 3;
+			if (c->motion == MOTION_SENSOR && !c->playStation) { c->playStation = true; return ACT_CONTROLLER; }
+			break;
 		case O_SCREENS: c->screens = (c->screens + 1) % 3; break;
+		case O_MACROS: return go(u, S_MACROS);
 		case O_SHOULDERS: c->shouldersAreTriggers = !c->shouldersAreTriggers; break;
 	}
 	return ACT_CHANGED;
 }
 
+static Action record(Ui *u, int which) {
+	u->picked = which;
+	u->screen = S_RECORD;
+	memset(&u->recording, 0, sizeof u->recording);
+	return ACT_RECORD;
+}
+
 Action uiTap(Ui *u, int x, int y) {
+	if (u->screen == S_MACROS) {
+		for (int i = 0; i < OG_MACROS; i++) {
+			OgBox b = rowBox(i);
+			if (in(&b, x, y)) return record(u, i);
+		}
+		return in(&WIDE, x, y) ? go(u, S_OPTIONS) : ACT_NONE;
+	}
+	if (u->screen == S_RECORD) {
+		bool save = in(HALF + 1, x, y);
+		if (!save && !in(HALF, x, y)) return ACT_NONE;
+		go(u, S_MACROS);
+		u->row = u->picked;
+		return save ? ACT_SAVE : ACT_NONE;
+	}
 	if (u->screen == S_OPTIONS) {
 		for (int i = 0; i < options(u); i++) {
-			OgBox b = optionBox(i);
+			OgBox b = optionBox(i, options(u));
 			if (in(&b, x, y)) { u->row = i; return change(u, i); }
 		}
 		if (in(THIRD, x, y)) return go(u, S_HOME);
@@ -279,13 +371,15 @@ Action uiKeys(Ui *u, uint32_t down) {
 		return ACT_NONE;
 	}
 	if (u->screen == S_QR) return down & K_B ? go(u, S_HOME) : ACT_NONE;
-	int rows = u->screen == S_OPTIONS ? options(u) : linked(u) ? 0 : u->hostCount;
+	if (u->screen == S_RECORD) return ACT_NONE; // they are being recorded
+	int rows = u->screen == S_OPTIONS ? options(u) : u->screen == S_MACROS ? OG_MACROS : linked(u) ? 0 : u->hostCount;
 	if (rows && down & K_DOWN) u->row = (u->row + 1) % rows;
 	if (rows && down & K_UP) u->row = (u->row + rows - 1) % rows;
 	if (u->screen == S_OPTIONS) {
 		if (down & K_B) return go(u, S_HOME);
 		return down & (K_A | K_LEFT | K_RIGHT) ? change(u, u->row) : ACT_NONE;
 	}
+	if (u->screen == S_MACROS) return down & K_B ? go(u, S_OPTIONS) : down & K_A ? record(u, u->row) : ACT_NONE;
 	if (u->net == NET_ON) return ACT_NONE; // they belong to the game
 	if (linked(u)) return down & K_B ? ACT_STOP : ACT_NONE;
 	if (down & K_START) return ACT_EXIT;

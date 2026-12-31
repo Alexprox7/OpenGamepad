@@ -43,7 +43,7 @@ int main(int argc, char **argv) {
 	play.net = NET_ON;
 	play.player = 0;
 	play.screen = S_PLAY;
-	Ui sony = play, old = play, lost = play, low = play, opt = play, test = play, oldOpt, off = home, qr = home;
+	Ui sony = play, old = play, lost = play, low = play, opt = play, test = play, oldOpt, off = home, qr = home, blind, macro = play, list, rec, oldMacro = old;
 	sony.playStation = true;
 	old.host = found.hosts[1];
 	old.config.isNew = false;
@@ -59,6 +59,17 @@ int main(int argc, char **argv) {
 	test.ms = 225;
 	test.testKey = K_A;
 	qr.screen = S_QR;
+	blind = qr;
+	blind.cameraError = 0xD8E0806A;
+	macro.config.macros = 7;
+	oldMacro.config.macros = 5;
+	list = macro;
+	list.screen = S_MACROS;
+	list.macros[0] = (OgMacro){4, {{0, 0, -8, 50}, {0, 6, -6, 50}, {0, 8, 0, 50}, {K_Y, 8, 0, 80}}};
+	for (int i = 0; i < 40; i++) list.macros[1].steps[list.macros[1].count++] = (OgStep){i & 1 ? 0 : i & 2 ? K_A : K_ZR, 0, 0, 50};
+	rec = list;
+	rec.screen = S_RECORD;
+	rec.recording = list.macros[0];
 	off.net = NET_NO_WIFI;
 	for (Lang l = 0; l < LANGS; l++) {
 		show("home", home, l);
@@ -73,6 +84,11 @@ int main(int argc, char **argv) {
 		show("test", test, l);
 		show("no Wi-Fi", off, l);
 		show("QR code", qr, l);
+		show("no camera", blind, l);
+		show("play, macros", macro, l);
+		show("play, old console, macros", oldMacro, l);
+		show("macros", list, l);
+		show("recording", rec, l);
 		static const uint32_t KEYS[] = {K_A, K_B, K_X, K_Y, K_L, K_START, K_UP, 0};
 		test.testKey = KEYS[l];
 		show("test", test, l);

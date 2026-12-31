@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #define OG_PORT 47800
 #define OG_DISCOVERY_PORT 47801
@@ -30,6 +31,7 @@ typedef struct {
 	bool shouldersAreTriggers; // L and R are L2 and R2 (consoles without ZL and ZR)
 	OgMotionMode motion;
 	OgScreens screens;
+	uint8_t macros;      // bit 0 is M1: the ones that exist
 	char host[16];       // the last one that worked
 	int port;
 	uint64_t id;
@@ -58,9 +60,11 @@ bool ogHere(const char *buf, size_t n, int *port, char *name, size_t nameSize);
 int ogQr(const char *text, char ips[][16], int max, int *port);
 
 // --- The lower screen while playing.
-typedef enum { Z_NONE, Z_L2, Z_R2, Z_L3, Z_R3, Z_GUIDE, Z_MENU, Z_STICK, Z_PAD } OgZone;
+typedef enum { Z_NONE, Z_L2, Z_R2, Z_L3, Z_R3, Z_GUIDE, Z_MENU, Z_STICK, Z_PAD, Z_M1, Z_M2, Z_M3 } OgZone;
 typedef struct { OgZone zone; int x, y, w, h; } OgBox;
-const OgBox *ogBoxes(bool isNew, int *count);
+const OgBox *ogBoxes(const OgConfig *c, int *count);
+/** Every box but those of the macros that do not exist. */
+bool ogShown(const OgConfig *c, OgZone zone);
 
 typedef struct {
 	OgZone zone;         // taken when the finger lands, kept until it leaves
@@ -71,7 +75,31 @@ typedef struct {
 void ogFinger(OgFinger *f, const OgConfig *c, const OgInput *in, uint32_t ms);
 
 void ogMap(const OgConfig *c, const OgInput *in, const OgFinger *f, OgState *out);
-void ogTouchpad(const OgFinger *f, uint32_t ms, OgPad *out);
+void ogTouchpad(const OgConfig *c, const OgFinger *f, uint32_t ms, OgPad *out);
+
+// --- START + SELECT, which belongs to the app while playing: each of the two reaches the game only when the other does not follow.
+typedef struct { uint32_t alone, since, tapped, until; bool both, sent; } OgCombo;
+bool ogCombo(OgCombo *k, OgInput *in, uint32_t ms);
+
+// --- Backlights
+typedef struct { bool dark; uint32_t since; } OgLight;
+/** What to light: bit 0 the upper screen, bit 1 the lower one. [say]: something the player must see. */
+int ogLight(OgLight *l, const OgConfig *c, bool playing, bool touch, bool combo, bool say, uint32_t ms);
+
+// --- Macros: buttons and Circle Pad with their times, played while the finger is on M1, M2 or M3.
+#define OG_MACROS 3
+#define OG_STEPS 96
+typedef struct { uint16_t keys; int8_t x, y; uint16_t ms; } OgStep;    // x and y are eighths of the way
+typedef struct { int count; OgStep steps[OG_STEPS]; } OgMacro;
+typedef struct { OgMacro made; int cx, cy; uint32_t at; bool ready; } OgRecorder;   // ready: everything was let go once
+void ogRecord(OgRecorder *r, const OgInput *in, uint32_t ms);
+/** The recording without the wait at its end; empty when nothing was pressed. */
+const OgMacro *ogRecorded(OgRecorder *r, uint32_t ms);
+typedef struct { const OgMacro *macro; OgZone zone; int step; uint32_t at; } OgPlayer;
+void ogPlay(OgPlayer *p, const OgMacro macros[OG_MACROS], const OgFinger *f, OgInput *in, uint32_t ms);
+void ogMacrosSave(FILE *f, const OgMacro macros[OG_MACROS]);
+/** Refuses what the console could not have written. Returns the bits for [OgConfig.macros]. */
+uint8_t ogMacrosLoad(FILE *f, OgMacro macros[OG_MACROS]);
 
 // --- Motion, in the axes of the protocol: x right, y to the top edge, z out of the lower screen.
 typedef struct { OgVec bias, mean; float still; } OgGyro;
