@@ -65,6 +65,12 @@ int main(void) {
 	uiTap(&u, 150, 94), check(uiTap(&u, 150, 94) == ACT_CONTROLLER && u.config.motion == MOTION_SENSOR && u.config.playStation, "the sensor brings the controller that has it");
 	check(uiTap(&u, 150, 22) == ACT_CONTROLLER && !u.config.playStation && u.config.motion == MOTION_OFF, "and leaves with it");
 
+	uiTap(&u, 150, 94);
+	check(u.config.motion == MOTION_AIM && shows(&u, "it moves the right stick."), "the upper screen explains the aim");
+	uiTap(&u, 150, 94);
+	check(shows(&u, "The game reads the gyroscope"), "and the sensor");
+	uiTap(&u, 150, 22);
+
 	uiTap(&u, 150, 165);
 	check(u.screen == S_MACROS && shows(&u, "empty"), "the macros");
 	check(uiTap(&u, 150, 70) == ACT_RECORD && u.screen == S_RECORD && u.picked == 1 && shows(&u, "M2|"), "one is recorded");
@@ -74,6 +80,9 @@ int main(void) {
 	for (int i = 0; i < OG_STEPS; i++) u.recording.steps[i] = (OgStep){i & 1 ? 0xCFFF : 0, 0, 0, 9};
 	u.recording.count = OG_STEPS;
 	check(shows(&u, "…"), "as much as there is room for");
+	u.recording = (OgMacro){1, {{K_L3 | K_ZL, 0, 0, 0}}};
+	check(shows(&u, "L3") && shows(&u, "R3") && shows(&u, "ZL L3 "), "the buttons the console does not have are there to touch");
+	check(uiTap(&u, 60, 110) == ACT_NONE && u.screen == S_RECORD, "touching them is part of the recording");
 	check(uiTap(&u, 60, 200) == ACT_NONE && u.screen == S_MACROS, "cancelled");
 	uiTap(&u, 150, 70);
 	check(uiTap(&u, 230, 200) == ACT_SAVE && u.picked == 1 && u.screen == S_MACROS, "or saved");

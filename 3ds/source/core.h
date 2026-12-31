@@ -12,6 +12,7 @@
 enum {
 	K_A = 1 << 0, K_B = 1 << 1, K_SELECT = 1 << 2, K_START = 1 << 3, K_RIGHT = 1 << 4, K_LEFT = 1 << 5, K_UP = 1 << 6,
 	K_DOWN = 1 << 7, K_R = 1 << 8, K_L = 1 << 9, K_X = 1 << 10, K_Y = 1 << 11, K_ZL = 1 << 14, K_ZR = 1 << 15,
+	K_L3 = 1 << 16, K_R3 = 1 << 17, K_GUIDE = 1 << 18, K_PAD = 1 << 19,   // not on the console: only macros have them
 };
 enum {
 	X_UP = 1, X_DOWN = 2, X_LEFT = 4, X_RIGHT = 8, X_START = 0x10, X_BACK = 0x20, X_L3 = 0x40, X_R3 = 0x80,
@@ -75,7 +76,8 @@ typedef struct {
 void ogFinger(OgFinger *f, const OgConfig *c, const OgInput *in, uint32_t ms);
 
 void ogMap(const OgConfig *c, const OgInput *in, const OgFinger *f, OgState *out);
-void ogTouchpad(const OgConfig *c, const OgFinger *f, uint32_t ms, OgPad *out);
+/** [click]: pressed by a macro. */
+void ogTouchpad(const OgConfig *c, const OgFinger *f, bool click, uint32_t ms, OgPad *out);
 
 // --- START + SELECT, which belongs to the app while playing: each of the two reaches the game only when the other does not follow.
 typedef struct { uint32_t alone, since, tapped, until; bool both, sent; } OgCombo;
@@ -86,16 +88,20 @@ typedef struct { bool dark; uint32_t since; } OgLight;
 /** What to light: bit 0 the upper screen, bit 1 the lower one. [say]: something the player must see. */
 int ogLight(OgLight *l, const OgConfig *c, bool playing, bool touch, bool combo, bool say, uint32_t ms);
 
-// --- Macros: buttons and Circle Pad with their times, played while the finger is on M1, M2 or M3.
+// --- Macros: buttons and Circle Pad with their times, played at a tap on M1, M2 or M3, again and again if the finger stays.
 #define OG_MACROS 3
 #define OG_STEPS 96
-typedef struct { uint16_t keys; int8_t x, y; uint16_t ms; } OgStep;    // x and y are eighths of the way
+typedef struct { uint32_t keys; int8_t x, y; uint16_t ms; } OgStep;    // x and y are eighths of the way
 typedef struct { int count; OgStep steps[OG_STEPS]; } OgMacro;
 typedef struct { OgMacro made; int cx, cy; uint32_t at; bool ready; } OgRecorder;   // ready: everything was let go once
+/** While recording, the buttons the console does not have, and what the finger presses of them. */
+const OgBox *ogExtras(const OgConfig *c, int *count);
+uint32_t ogExtra(const OgConfig *c, const OgInput *in);
+uint32_t ogZoneKey(OgZone zone);
 void ogRecord(OgRecorder *r, const OgInput *in, uint32_t ms);
 /** The recording without the wait at its end; empty when nothing was pressed. */
 const OgMacro *ogRecorded(OgRecorder *r, uint32_t ms);
-typedef struct { const OgMacro *macro; OgZone zone; int step; uint32_t at; } OgPlayer;
+typedef struct { const OgMacro *macro; OgZone zone; int step; uint32_t at, touch; } OgPlayer;      // touch: when the finger that started it landed
 void ogPlay(OgPlayer *p, const OgMacro macros[OG_MACROS], const OgFinger *f, OgInput *in, uint32_t ms);
 void ogMacrosSave(FILE *f, const OgMacro macros[OG_MACROS]);
 /** Refuses what the console could not have written. Returns the bits for [OgConfig.macros]. */

@@ -30,7 +30,7 @@ int main(void) {
 	listen(door, 2);
 	ogNetInit(&n, 7);
 	check(n.state == NET_NO_WIFI, "no address, no network");
-	ogNetAddress(&n, inet_addr("127.0.0.1"), inet_addr("255.255.255.0"));
+	ogNetAddress(&n, inet_addr("127.0.0.1"), inet_addr("255.255.255.0"), now());
 	check(n.state == NET_SEARCH, "then the search");
 
 	// Nobody listens at the first two addresses.
@@ -52,9 +52,49 @@ int main(void) {
 	uint8_t got[64];
 	check(recv(udp, got, sizeof got, 0) == 19 && got[8] == 0x10, "A arrives");
 
+	// The console's clock is past half of its 32 bits: the network goes, and comes back.
+	uint32_t late = 0xC0000000u;
+	n.retryAt = 0;
+	ogNetAddress(&n, 0, 0, late);
+	ogNetStep(&n, late);
+	check(n.state == NET_LOST, "no network: lost");
+	ogNetAddress(&n, inet_addr("127.0.0.1"), inet_addr("255.255.255.0"), late);
+	ogNetStep(&n, late + 4);
+	check(n.state == NET_CONNECTING, "the network is back: called at once, whatever the time");
+	close(phone);
+	phone = accept(door, NULL, NULL);
+	n.since = now();
+	ogNetStep(&n, now());
+	recv(phone, hello, sizeof hello, 0);
+	send(phone, reply, sizeof reply, 0);
+	check(until(NET_ON, 500), "connected again");
+
 	close(phone);
 	check(until(NET_LOST, 500), "the PC closes: lost");
 	check(until(NET_CONNECTING, 2500) && !strcmp(n.host.ip, "127.0.0.1"), "and called again, at the address that worked");
+	// Its calls go nowhere, but the PC answers the search: it is called again without waiting for the player.
+	n.host = (OgHost){"127.0.0.9", port, "PC-SALA"};
+	check(until(NET_LOST, 5000), "called at an address it no longer has");
+	int found, here = bound(SOCK_DGRAM, &found);
+	char reply2[40];
+	n.retryAt = now() + 60000;
+	usleep(600000);
+	for (int i = 0; i < 5 && n.find < 0; i++) ogNetStep(&n, now());
+	check(n.find >= 0, "it searches while it is lost");
+	struct sockaddr_in seeker;
+	socklen_t seekerSize = sizeof seeker;
+	getsockname(n.find, (struct sockaddr *)&seeker, &seekerSize);
+	seeker.sin_addr.s_addr = inet_addr("127.0.0.1");
+	n.retryAt = now() + 900;
+	sendto(here, reply2, sprintf(reply2, "OGP-HERE %d OTHER", port), 0, (struct sockaddr *)&seeker, sizeof seeker);
+	usleep(20000);
+	ogNetStep(&n, now());
+	check(n.state == NET_LOST, "another PC is not taken for it");
+	n.hostCount = 0;
+	sendto(here, reply2, sprintf(reply2, "OGP-HERE %d PC-SALA", port), 0, (struct sockaddr *)&seeker, sizeof seeker);
+	usleep(20000);
+	ogNetStep(&n, now());
+	check(n.state == NET_CONNECTING && !strcmp(n.host.ip, "127.0.0.1"), "the same PC, by name, at its new address");
 	ogNetStop(&n);
 	check(n.state == NET_SEARCH && !n.met, "stopped");
 

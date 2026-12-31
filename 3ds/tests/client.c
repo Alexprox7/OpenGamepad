@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
 	uint32_t start = now(), on = 0;
 	if (argc < 3) return 2;
 	ogNetInit(&n, 0x3D53);
-	ogNetAddress(&n, inet_addr(argv[1]), inet_addr(argv[2]));
+	ogNetAddress(&n, inet_addr(argv[1]), inet_addr(argv[2]), start);
 	while (now() - start < 9000) {
 		uint32_t ms = now();
 		ogNetStep(&n, ms);

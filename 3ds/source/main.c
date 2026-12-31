@@ -82,7 +82,7 @@ static void padThread(void *unused) {
 			u32 wifi = 0;
 			addressAt = ms;
 			if (R_FAILED(ACU_GetWifiStatus(&wifi)) || !wifi || SOCU_GetIPInfo(&ip, &mask, &all)) ip.s_addr = 0;
-			ogNetAddress(&shared.net, ip.s_addr, mask.s_addr);
+			ogNetAddress(&shared.net, ip.s_addr, mask.s_addr, ms);
 		}
 		obey(ms);
 		ogNetStep(&shared.net, ms);
@@ -110,7 +110,7 @@ static void padThread(void *unused) {
 		shared.down |= in.keys & ~keys;
 		keys = in.keys;
 		shared.input = in;
-		if (shared.recording) ogRecord(&shared.recorder, &in, ms);
+		if (shared.recording) in.keys |= ogExtra(&shared.config, &in), ogRecord(&shared.recorder, &in, ms);
 		if (!shared.playing || shared.suspended) player = (OgPlayer){0};
 
 		OgState state = {0};
@@ -118,7 +118,7 @@ static void padThread(void *unused) {
 		if (shared.playing && !shared.suspended) {
 			ogPlay(&player, shared.macros, &shared.finger, &in, ms);
 			ogMap(&shared.config, &in, &shared.finger, &state);
-			if (shared.config.playStation && shared.config.isNew) ogTouchpad(&shared.config, &shared.finger, ms, &pad);
+			if (shared.config.playStation && shared.config.isNew) ogTouchpad(&shared.config, &shared.finger, in.keys & K_PAD, ms, &pad);
 		}
 		if (sensors && ++step % 2) {
 			accelVector a;

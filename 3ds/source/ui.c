@@ -49,15 +49,36 @@ static void nub(GfxSprite mood, float lean) {
 	gfxNub(mood, 306, 196, 1, 1, lean);
 }
 
+enum { O_CONTROLLER, O_LETTERS, O_MOTION, O_SCREENS, O_MACROS, O_SHOULDERS };   // the last one only without ZL and ZR
+static int options(const Ui *u) { return u->config.isNew ? 5 : 6; }
+
+/** The option under the cursor, in plain words. */
+static void hintTop(const Ui *u) {
+	const OgConfig *c = &u->config;
+	const int name[] = {CONTROLLER, LETTERS, MOTION, SCREENS, MACRO, SHOULDERS}, hint[] = {H_XBOX + c->playStation, H_POSITION + c->byLetter, H_STILL + c->motion, H_SCREENS_ALL + c->screens, H_MACRO, H_SHOULDERS};
+	nub(NUB_OK, 0);
+	title(SAY(name[u->row]), 58);
+	const char *text = SAY(hint[u->row]);
+	for (int y = 98; *text; y += 22) {
+		char line[96];
+		size_t size = strcspn(text, "\n");
+		snprintf(line, sizeof line, "%.*s", (int)size, text);
+		gfxText(24, y, T_SMALL, LEFT, INK, 222, line);
+		text += size + (text[size] == '\n');
+	}
+	battery(u);
+}
+
 static uint32_t testColour(uint32_t key) { return key & (K_A | K_B | K_X | K_Y) ? SUN : PAPER; }
 
 static const struct { uint32_t key; const char *name; int word; } KEYS[] = {
 		{K_A, "A", JUMP}, {K_B, "B", DODGE}, {K_X, "X", HEADBUTT}, {K_Y, "Y", SPIN}, {K_L, "L", -1}, {K_R, "R", -1}, {K_ZL, "ZL", -1}, {K_ZR, "ZR", -1},
 		{K_START, "START", -1}, {K_SELECT, "SELECT", -1}, {K_UP, "↑", -1}, {K_DOWN, "↓", -1}, {K_LEFT, "←", -1}, {K_RIGHT, "→", -1},
+		{K_L3, "L3", -1}, {K_R3, "R3", -1}, {K_GUIDE, "Guide", -1}, {K_PAD, "Pad", -1},
 };
 
 /** What a macro presses, one after the other. */
-static void spell(const OgMacro *m, char *out, size_t size) {
+static void spell(const OgMacro *m, bool isNew, char *out, size_t size) {
 	static const char *const WAY[3][3] = {{"↙", "↓", "↘"}, {"←", "", "→"}, {"↖", "↑", "↗"}};
 	OgStep before = {0};
 	const char *way = "";
@@ -66,11 +87,11 @@ static void spell(const OgMacro *m, char *out, size_t size) {
 	for (int i = 0; i < m->count; before = m->steps[i++]) {
 		const OgStep *s = &m->steps[i];
 		const char *now = WAY[(s->y > 2) - (s->y < -2) + 1][(s->x > 2) - (s->x < -2) + 1];
-		if (at + 24 > size) { strcpy(out + at, "…"); return; }
+		if (at + 28 > size) { strcpy(out + at, "…"); return; }
 		if (now != way && *now) at += sprintf(out + at, "%s ", now);
 		way = now;
 		for (size_t k = 0; k < sizeof KEYS / sizeof *KEYS; k++)
-			if (s->keys & ~before.keys & KEYS[k].key && at + 12 <= size) at += sprintf(out + at, "%s ", KEYS[k].name);
+			if (s->keys & ~before.keys & KEYS[k].key && at + 12 <= size) at += sprintf(out + at, "%s ", isNew || !(KEYS[k].key & (K_ZL | K_ZR)) ? KEYS[k].name : KEYS[k].key == K_ZL ? "L2" : "R2");
 	}
 }
 
@@ -118,6 +139,7 @@ void uiTop(const Ui *u) {
 	gfxRect(0, 0, 400, 240, low && u->screen != S_TEST ? CORAL : SKY);
 	if (u->screen == S_TEST) { testTop(u); return; }
 	if (u->screen == S_QR) { qrTop(u); return; }
+	if (u->screen == S_OPTIONS && u->net != NET_LOST) { hintTop(u); return; }
 	if (u->screen == S_MACROS || u->screen == S_RECORD) {
 		char name[4] = {'M', '1' + u->picked, 0};
 		bool record = u->screen == S_RECORD;
@@ -160,7 +182,6 @@ void uiTop(const Ui *u) {
 			gfxText(24, 142, T_SMALL, LEFT, INK, 222, SAY(SAME_NETWORK));
 		}
 	}
-	if (u->screen == S_OPTIONS) gfxText(24, 178, T_SMALL, LEFT, INK, 222, SAY(SCREENS_KEYS));
 	battery(u);
 }
 
@@ -173,8 +194,6 @@ static const OgBox HALF[2] = {{Z_NONE, 14, 184, 138, 42}, {Z_NONE, 162, 184, 138
 static OgBox optionBox(int i, int n) { return n > 5 ? (OgBox){Z_NONE, 10, 6 + i * 30, 296, 25} : (OgBox){Z_NONE, 10, 8 + i * 36, 296, 29}; }
 static bool in(const OgBox *b, int x, int y) { return x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h; }
 
-enum { O_CONTROLLER, O_LETTERS, O_MOTION, O_SCREENS, O_MACROS, O_SHOULDERS };   // the last one only without ZL and ZR
-static int options(const Ui *u) { return u->config.isNew ? 5 : 6; }
 static bool linked(const Ui *u) { return u->net == NET_ON || u->net == NET_LOST || u->net == NET_CONNECTING; }
 
 static void optionsBottom(const Ui *u) {
@@ -198,12 +217,27 @@ static void optionsBottom(const Ui *u) {
 	if (linked(u)) button(THIRD + 2, CORAL, T_SMALL, SAY(DISCONNECT));
 }
 
+static void ring(float x, float y, uint32_t fill) {
+	gfxDisc(x, y, 10, INK);
+	gfxDisc(x, y, 7, fill);
+	gfxDisc(x, y, 4, INK);
+}
+
 static void macrosBottom(const Ui *u) {
 	char text[48];
 	if (u->screen == S_RECORD) {
-		spell(&u->recording, text, sizeof text);
-		box(14, 60, 286, 60, u->recording.count ? SUN : PAPER);
-		gfxText(157, 96, T_MID, CENTRE, INK, 266, text);
+		spell(&u->recording, u->config.isNew, text, sizeof text);
+		box(14, 20, 286, 54, u->recording.count ? SUN : PAPER);
+		gfxText(157, 53, T_MID, CENTRE, INK, 266, text);
+		int n;
+		const OgBox *b = ogExtras(&u->config, &n);
+		const OgStep *last = u->recording.count ? &u->recording.steps[u->recording.count - 1] : NULL;
+		for (int i = 0; i < n; i++, b++) {
+			uint32_t fill = last && !last->ms && last->keys & ogZoneKey(b->zone) ? SUN : PAPER;
+			const char *name = b->zone == Z_L2 ? "L2" : b->zone == Z_R2 ? "R2" : b->zone == Z_L3 ? "L3" : b->zone == Z_R3 ? "R3" : b->zone == Z_PAD ? SAY(TOUCHPAD) : "";
+			button(b, fill, b->zone == Z_PAD ? T_SMALL : T_MID, name);
+			if (b->zone == Z_GUIDE) ring(b->x + b->w / 2.f, b->y + b->h / 2.f, fill);
+		}
 		button(HALF, PAPER, T_MID, SAY(CANCEL));
 		button(HALF + 1, SUN, T_MID, SAY(SAVE));
 		return;
@@ -211,7 +245,7 @@ static void macrosBottom(const Ui *u) {
 	for (int i = 0; i < OG_MACROS; i++) {
 		OgBox b = rowBox(i);
 		char name[4] = {'M', '1' + i, 0};
-		spell(&u->macros[i], text, sizeof text);
+		spell(&u->macros[i], u->config.isNew, text, sizeof text);
 		box(b.x, b.y, b.w, b.h, u->row == i ? SUN : PAPER);
 		gfxText(b.x + 12, b.y + 23, T_MID, LEFT, INK, 40, name);
 		gfxText(b.x + b.w - 12, b.y + 22, T_SMALL, RIGHT, INK, 216, *text ? text : SAY(EMPTY));
@@ -239,9 +273,7 @@ static void playBottom(const Ui *u) {
 			case Z_GUIDE:
 				if (u->config.isNew) box(b->x, b->y, b->w, b->h, fill);
 				else disc(cx, cy, b->w / 2.f, fill);
-				gfxDisc(cx, cy, 10, INK);
-				gfxDisc(cx, cy, 7, fill);
-				gfxDisc(cx, cy, 4, INK);
+				ring(cx, cy, fill);
 				break;
 			case Z_STICK:
 				gfxDisc(cx, cy, b->w / 2.f, INK);

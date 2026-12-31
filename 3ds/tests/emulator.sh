@@ -52,7 +52,7 @@ tap 150 22                       # PlayStation controller
 tap 150 94; tap 150 94           # the gyroscope for the games
 shot 04-options 2
 tap 150 165; tap 150 28          # macros, M1
-key a; key s
+key a; key s; tap 42 116         # A, B, L3
 shot 04-record 1
 tap 230 205; shot 04-macros 1
 tap 150 205                      # saved, back

@@ -23,8 +23,9 @@ button works, with a sound for each; the volume slider turns the sounds off.
 
 START + SELECT, while playing, turns the screens off and on; the game does not get either button. A touch turns them on too.
 
-*Options → Macros* records up to three, from the buttons and the Circle Pad: they appear as M1, M2 and M3 on the lower screen and
-repeat while they are held. They are saved in `/3ds/OpenGamepad/macros.txt`.
+*Options → Macros* records up to three, from the buttons, the Circle Pad and, on the lower screen, the buttons the console does not
+have. They appear as M1, M2 and M3 on the lower screen: a tap plays one once, a finger that stays repeats it. The other controls go on
+working in the meantime. They are saved in `/3ds/OpenGamepad/macros.txt`.
 
 The touchpad needs a companion with message 24 of the [protocol](../docs/PROTOCOL.md).
 

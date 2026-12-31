@@ -9,7 +9,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-enum { CALL_MS = 4000, ONE_OF_MANY_MS = 1500, RETRY_MS = 1500, ASK_MS = 1000, SWEEP_AFTER_MS = 2500, REPEAT_MS = 200 };
+enum { CALL_MS = 4000, CALL_AGAIN_MS = 2500, ONE_OF_MANY_MS = 1500, RETRY_MS = 1500, ASK_MS = 1000, SOONEST_MS = 1000, SWEEP_AFTER_MS = 2500, REPEAT_MS = 200 };
 
 static int openSocket(int type) {
 	int s = socket(AF_INET, type, 0);
@@ -48,21 +48,25 @@ void ogNetInit(OgNet *n, uint64_t id) {
 	search(n);
 }
 
-void ogNetAddress(OgNet *n, uint32_t ip, uint32_t mask) {
+static void call(OgNet *n, uint32_t ms);
+static void lost(OgNet *n, uint32_t ms);
+void ogNetAddress(OgNet *n, uint32_t ip, uint32_t mask, uint32_t ms) {
 	if (n->ip == ip && n->mask == mask) return;
 	n->ip = ip;
 	n->mask = mask;
 	// A PC that was being used is called again as soon as the network is back.
 	if (n->state == NET_ON || n->state == NET_CONNECTING || n->state == NET_LOST) {
-		hangUp(n);
-		n->state = NET_LOST;
+		lost(n, ms);
 		n->next = 0;
+		n->retryAt = ms;
 	} else search(n);
 }
 
-static void call(OgNet *n, uint32_t ms);
 static void lost(OgNet *n, uint32_t ms) {
 	hangUp(n);
+	shut(&n->find);
+	n->hostCount = 0;
+	n->sweep = 0;
 	if (!n->met && n->ip && n->next < n->callCount) { call(n, ms); return; }
 	n->state = NET_LOST;
 	n->next = 0;
@@ -71,6 +75,7 @@ static void lost(OgNet *n, uint32_t ms) {
 
 static void call(OgNet *n, uint32_t ms) {
 	hangUp(n);
+	shut(&n->find);
 	if (!n->ip) { lost(n, ms); return; }
 	if (!n->met) n->host = n->calls[n->next++];
 	n->tcp = openSocket(SOCK_STREAM);
@@ -86,7 +91,6 @@ void ogNetConnect(OgNet *n, const OgHost *hosts, int count, bool playStation, ui
 	n->next = 0;
 	n->met = false;
 	n->wantPlayStation = playStation;
-	shut(&n->find);
 	call(n, ms);
 }
 
@@ -166,7 +170,20 @@ static void talk(OgNet *n, uint32_t ms) {
 		}
 		if (size < 0) return lost(n, ms);
 	}
-	if (n->state == NET_CONNECTING && ms - n->since > (n->met || n->callCount == 1 ? CALL_MS : ONE_OF_MANY_MS)) lost(n, ms);
+	if (n->state == NET_CONNECTING && ms - n->since > (n->met ? CALL_AGAIN_MS : n->callCount == 1 ? CALL_MS : ONE_OF_MANY_MS)) lost(n, ms);
+}
+
+/** Lost: calls again now and then, and at once when the PC answers the search, even from another address. */
+static void again(OgNet *n, uint32_t ms) {
+	if ((int32_t)(ms - n->retryAt) >= 0) { call(n, ms); return; }
+	if (!n->ip || !n->met) return;
+	look(n, ms);
+	if ((int32_t)(n->retryAt - ms) > SOONEST_MS) return; // it has just failed there
+	for (int i = 0; i < n->hostCount; i++) if (!strcmp(n->hosts[i].ip, n->host.ip) || (n->host.name[0] && !strcmp(n->hosts[i].name, n->host.name))) {
+		n->host = n->hosts[i];
+		call(n, ms);
+		return;
+	}
 }
 
 void ogNetStep(OgNet *n, uint32_t ms) {
@@ -174,7 +191,7 @@ void ogNetStep(OgNet *n, uint32_t ms) {
 		case NET_NO_WIFI: break;
 		case NET_SEARCH: look(n, ms); break;
 		case NET_CONNECTING: case NET_ON: talk(n, ms); break;
-		case NET_LOST: if ((int32_t)(ms - n->retryAt) >= 0) call(n, ms); break;
+		case NET_LOST: again(n, ms); break;
 	}
 }
 

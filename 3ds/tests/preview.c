@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
 	blind = qr;
 	blind.cameraError = 0xD8E0806A;
 	macro.config.macros = 7;
-	oldMacro.config.macros = 5;
+	oldMacro.config = (OgConfig){.macros = 5};
 	list = macro;
 	list.screen = S_MACROS;
 	list.macros[0] = (OgMacro){4, {{0, 0, -8, 50}, {0, 6, -6, 50}, {0, 8, 0, 50}, {K_Y, 8, 0, 80}}};
@@ -70,6 +70,21 @@ int main(int argc, char **argv) {
 	rec = list;
 	rec.screen = S_RECORD;
 	rec.recording = list.macros[0];
+	OgConfig sonyConfig = rec.config;
+	sonyConfig.playStation = true;
+	Ui recSony = rec, recOld = rec, hints[8];
+	recSony.config = sonyConfig;
+	recSony.recording = (OgMacro){2, {{K_PAD | K_GUIDE, 0, 0, 50}, {K_L3, 0, 0, 0}}};
+	recOld.config.isNew = false;
+	for (int i = 0; i < 8; i++) {
+		static const int ROW[] = {0, 1, 1, 2, 2, 2, 3, 4};
+		hints[i] = opt;
+		hints[i].row = ROW[i];
+		hints[i].config.playStation = !i;
+		hints[i].config.byLetter = i == 2;
+		hints[i].config.motion = i == 4 ? MOTION_AIM : i == 5 ? MOTION_SENSOR : MOTION_OFF;
+		hints[i].config.screens = SCREENS_OFF;
+	}
 	off.net = NET_NO_WIFI;
 	for (Lang l = 0; l < LANGS; l++) {
 		show("home", home, l);
@@ -89,6 +104,9 @@ int main(int argc, char **argv) {
 		show("play, old console, macros", oldMacro, l);
 		show("macros", list, l);
 		show("recording", rec, l);
+		show("recording, PlayStation", recSony, l);
+		show("recording, old console", recOld, l);
+		for (int i = 0; i < 8; i++) show("hint", hints[i], l);
 		static const uint32_t KEYS[] = {K_A, K_B, K_X, K_Y, K_L, K_START, K_UP, 0};
 		test.testKey = KEYS[l];
 		show("test", test, l);

@@ -123,14 +123,14 @@ int main(void) {
 	check(f.ry > .5f, "and goes up with it");
 	f = (OgFinger){0};
 	ogFinger(&f, &ps, &in, 100);
-	ogTouchpad(&ps, &f, 100, &t);
+	ogTouchpad(&ps, &f, false, 100, &t);
 	ogMap(&ps, &in, &f, &s);
 	check(t.down && !t.click && abs(t.x - 960) < 20 && !s.rx && !s.ry, "with a PlayStation controller it is the touchpad");
 	in.touch = false;
 	ogFinger(&f, &ps, &in, 200);
-	ogTouchpad(&ps, &f, 200, &t);
+	ogTouchpad(&ps, &f, false, 200, &t);
 	check(t.down && t.click, "a tap presses it");
-	ogTouchpad(&ps, &f, 400, &t);
+	ogTouchpad(&ps, &f, false, 400, &t);
 	check(!t.down && !t.click, "for a moment");
 	in = (OgInput){.touch = true, .tx = 60, .ty = 87};
 	ogFinger(&f, &ps, &in, 1000);
@@ -138,7 +138,7 @@ int main(void) {
 	ogFinger(&f, &ps, &in, 1050);
 	in.touch = false;
 	ogFinger(&f, &ps, &in, 1100);
-	ogTouchpad(&ps, &f, 1100, &t);
+	ogTouchpad(&ps, &f, false, 1100, &t);
 	check(!t.down && !t.click, "a swipe does not");
 
 	OgVec a = ogAccel(0, -512, 0);
@@ -218,15 +218,27 @@ int main(void) {
 	check(ogMacrosLoad(file, back) == 2 && !memcmp(back[1].steps, ms3[1].steps, 3 * sizeof(OgStep)) && back[1].count == 3 && !back[0].count, "saved and read again, nonsense refused");
 	fclose(file);
 	OgPlayer play = {0};
-	f = (OgFinger){.zone = Z_M2};
+	f = (OgFinger){.zone = Z_M2, .since = 5000};
 #define AT(ms) (in = (OgInput){.keys = K_L}, ogPlay(&play, back, &f, &in, ms), in)
 	check(AT(5000).cy == -155 && AT(5099).keys == K_L && AT(5100).cx > 90, "played with the same times, together with what is held");
 	f.zone = Z_NONE;
 	check(AT(5160).keys == (K_L | K_Y) && AT(5160).cx == 155, "to the end even if the finger leaves");
 	check(AT(5231).keys == K_L && AT(5280).keys == K_L && !play.macro, "then it stops");
-	f.zone = Z_M2;
+	f = (OgFinger){.zone = Z_M2, .since = 6000};
 	(void)AT(6000), (void)AT(6235);
-	check(AT(6250).keys == K_L && !AT(6250).cy && ((void)AT(6271), AT(6275).cy == -155), "again and again under the finger, letting go in between");
+	check(AT(6275).keys == K_L && !AT(6300).cy && !play.macro, "a tap plays it once, even if the finger is slow to leave");
+	check(AT(6500).cy == -155, "again and again under a finger that stays");
+	play = (OgPlayer){0};
+	f.since = 8000;
+	in = (OgInput){.cx = 120, .keys = K_B};
+	ogPlay(&play, back, &f, &in, 8000);
+	check(in.cx == 120 && !in.cy && in.keys == K_B, "the player's own stick comes first");
+	in = (OgInput){.cx = 120, .keys = K_B};
+	ogPlay(&play, back, &f, &in, 8160);
+	check(in.cx == 120 && in.keys == (K_B | K_Y), "and buttons are added to the player's");
+	in = (OgInput){.cx = -9, .cy = 5};
+	ogPlay(&play, back, &f, &in, 8170);
+	check(in.cx == 155, "a stick at rest leaves it to the macro");
 	f.zone = Z_M1;
 	play = (OgPlayer){0};
 	check(AT(7000).keys == K_L && !play.macro, "an empty one does nothing");
@@ -241,6 +253,37 @@ int main(void) {
 	f = (OgFinger){0};
 	ogFinger(&f, &one, &(OgInput){.touch = true, .tx = 50, .ty = 140}, 0);
 	check(f.zone == Z_NONE, "and only they answer");
+
+	// A worn stick that rests off its centre is not a step that lasts until Save.
+	r = (OgRecorder){0};
+	ogRecord(&r, &(OgInput){.cx = 18}, 100);
+	ogRecord(&r, &(OgInput){.cx = 18, .keys = K_A}, 200);
+	ogRecord(&r, &(OgInput){.cx = 18}, 250);
+	check(ogRecorded(&r, 4000)->count == 1 && r.made.steps[0].ms == 50 && !r.made.steps[0].x, "only what was pressed is recorded");
+
+	// The buttons the console does not have
+	OgConfig sony = {.isNew = true, .playStation = true};
+	int extras;
+	ogExtras(&old, &extras), check(extras == 5, "five on a 3DS: L2, L3, Guide, R3, R2");
+	ogExtras(&new3, &extras), check(extras == 3, "ZL and ZR exist on the New one");
+	const OgBox *x = ogExtras(&sony, &extras);
+	check(extras == 4 && x[3].zone == Z_PAD, "the press of the touchpad with the PlayStation controller");
+	check(ogExtra(&sony, &(OgInput){.touch = true, .tx = x[0].x + 5, .ty = x[0].y + 5}) == K_L3 && !ogExtra(&sony, &(OgInput){.tx = x[0].x + 5, .ty = x[0].y + 5})
+		&& !ogExtra(&sony, &(OgInput){.touch = true, .tx = 160, .ty = 230}), "under the finger, and only there");
+	s = map(new3, (OgInput){.keys = K_L3 | K_GUIDE}, 0, 0);
+	check(s.buttons == (X_L3 | X_GUIDE), "from a macro they reach the game");
+	s = map((OgConfig){.shouldersAreTriggers = true}, (OgInput){.keys = K_R3 | K_ZL}, 0, 0);
+	check(s.buttons == X_R3 && s.lt == 255 && !s.rt, "L2 too on a 3DS, however L and R are set");
+	ogTouchpad(&sony, &(OgFinger){0}, true, 100, &t);
+	check(t.down && t.click && abs(t.x - 960) < 20, "the touchpad is pressed in its middle");
+	ogTouchpad(&sony, &(OgFinger){0}, false, 100, &t);
+	check(!t.down && !t.click, "and only then");
+	OgMacro wide[OG_MACROS] = {{1, {{K_PAD | K_GUIDE | K_ZR, 0, 0, 30}}}};
+	file = tmpfile();
+	ogMacrosSave(file, wide);
+	rewind(file);
+	check(ogMacrosLoad(file, back) == 1 && back[0].steps[0].keys == (K_PAD | K_GUIDE | K_ZR), "saved with the others");
+	fclose(file);
 
 	printf("ok, %d checks\n", done);
 	return 0;

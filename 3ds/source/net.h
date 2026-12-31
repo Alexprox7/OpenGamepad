@@ -20,7 +20,7 @@ typedef struct {
 	bool greeted, marker, wantPlayStation, met;   // met: the PC answered, it is called again only there
 	OgHost calls[OG_HOSTS];
 	int callCount, next;
-	uint32_t since, asked, retryAt, heard;
+	uint32_t since, asked, retryAt;
 	uint32_t sweep;
 	uint16_t seq;
 	uint64_t id;
@@ -33,7 +33,7 @@ typedef struct {
 
 void ogNetInit(OgNet *n, uint64_t id);
 /** The console's address, 0 without Wi-Fi: everything starts again when it changes. Network byte order. */
-void ogNetAddress(OgNet *n, uint32_t ip, uint32_t mask);
+void ogNetAddress(OgNet *n, uint32_t ip, uint32_t mask, uint32_t ms);
 /** Calls the addresses in turn, all of the same PC, until one answers. */
 void ogNetConnect(OgNet *n, const OgHost *hosts, int count, bool playStation, uint32_t ms);
 /** Back to the search. */
