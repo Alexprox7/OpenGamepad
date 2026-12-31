@@ -29,6 +29,8 @@ public sealed class PhoneSession : IDisposable
     public int PlayerIndex { get; private set; } = -1;
     public DateTime LastInput { get; private set; } = DateTime.Now;
 
+    /// <summary>The device said who it is; its controller does not exist yet.</summary>
+    public event Action<PhoneSession>? Named;
     public event Action<PhoneSession>? Closed;
     public event Action<PhoneSession>? Changed;
 
@@ -36,6 +38,11 @@ public sealed class PhoneSession : IDisposable
     {
         _tcp = tcp;
         _tcp.NoDelay = true;
+        // A device that vanishes says nothing: without this its controller would stay forever.
+        _tcp.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+        _tcp.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 10);
+        _tcp.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 5);
+        _tcp.Client.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 4);
         _stream = tcp.GetStream();
         _platform = platform;
         _keyboard = platform.CreateKeyboard();
@@ -59,6 +66,8 @@ public sealed class PhoneSession : IDisposable
             var payload = hello.Value.Payload;
             DeviceId = BinaryPrimitives.ReadUInt64BigEndian(payload);
             IsOpenGamepad = payload.Length >= 11 && payload.AsSpan(8, 3).SequenceEqual(Protocol.ExtensionMagic);
+
+            Named?.Invoke(this);
 
             // After the marker and its version, the controller the phone would like: 1 is the PlayStation one.
             _pad = _platform.CreatePad(IsOpenGamepad && payload.Length >= 13 && payload[12] == 1);

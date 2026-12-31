@@ -85,6 +85,12 @@ public sealed class CompanionServer : IDisposable
 
             var session = new PhoneSession(client, _platform);
             _sessions[session] = 0;
+            // The same device calling again: the old call is dead, even if nobody hung up.
+            session.Named += s =>
+            {
+                foreach (var old in _sessions.Keys)
+                    if (old != s && old.DeviceId == s.DeviceId && s.DeviceId != 0) old.Dispose();
+            };
             session.Changed += _ => SessionsChanged?.Invoke();
             session.Closed += s =>
             {

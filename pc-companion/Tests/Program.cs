@@ -107,6 +107,25 @@ async Task<(byte[] Reply, FakePlatform Seen)> Hello(byte[] payload)
     return (reply[..n], seen);
 }
 byte[] id = [1, 2, 3, 4, 5, 6, 7, 8];
+// The console closes its lid without a goodbye, then calls again: one player, not two.
+{
+    var twice = new FakePlatform();
+    using var one = new CompanionServer(twice);
+    async Task<System.Net.Sockets.TcpClient> Call(byte who)
+    {
+        var tcp = new System.Net.Sockets.TcpClient("127.0.0.1", one.Port);
+        await tcp.GetStream().WriteAsync(new byte[] { 19, 0, 1, 9, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, who, (byte)'O', (byte)'G', (byte)'P', 1 });
+        return tcp;
+    }
+    using var asleep = await Call(8);
+    await Until(() => twice.Pads.Count == 1);
+    using var other = await Call(9);
+    await Until(() => twice.Pads.Count == 2);
+    using var back = await Call(8);
+    Check(await Until(() => twice.Pads.Count == 3 && one.Sessions.Count == 2) && twice.Pads[0].Gone && !twice.Pads[1].Gone && !twice.Pads[2].Gone,
+        "a device that comes back takes its own place, the others stay");
+}
+
 var (old, xbox) = await Hello([.. id, .. "OGP"u8, 1]);
 Check(!xbox.PlayStation && old[^1] == 0, "a phone that asks nothing gets the Xbox controller");
 var (answer, sony) = await Hello([.. id, .. "OGP"u8, 1, 1]);
