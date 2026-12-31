@@ -23,8 +23,8 @@ azahar() { /tmp/squashfs-root/AppRun "$@" >> shots/azahar.txt 2>&1 & }
 shot() { sleep "${2:-1}"; import -window root "shots/$1.png"; }
 key() { xdotool keydown "$1"; sleep .3; xdotool keyup "$1"; sleep .2; }
 window() {
-	win=$(xdotool search --sync --name -- "Azahar.*OpenGamepad" | tail -1)
-	xdotool windowsize --sync "$win" 820 1010 windowmove "$win" 0 0
+	win=$(timeout 25 xdotool search --sync --name -- "Azahar.*OpenGamepad" | tail -1)
+	timeout 5 xdotool windowsize "$win" 820 1010 windowmove "$win" 0 0
 	sleep "$1"
 }
 # The lower screen is under the upper one, both as big as the window lets them, between the menu bar and the status bar.
@@ -35,7 +35,7 @@ tap() {
 	xdotool mousemove "$(awk "BEGIN {print int($X + $WIDTH / 2 + ($1 - 160) * $scale)}")" "$(awk "BEGIN {print int($Y + 25 + $high / 2 + $2 * $scale)}")"
 	xdotool mousedown 1; sleep .15; xdotool mouseup 1; sleep .3
 }
-openbox &
+openbox > /dev/null 2>&1 &
 python3 3ds/tests/fake_pc.py > shots/pc.txt &
 pc=$!
 
@@ -66,14 +66,17 @@ pkill -9 -f squashfs-root; sleep 1
 sd=~/.local/share/azahar-emu/sdmc
 cp $sd/3ds/OpenGamepad/settings.txt shots/
 echo "language ja" >> $sd/3ds/OpenGamepad/settings.txt
-app_file="$sd/Nintendo 3DS/00000000000000000000000000000000/00000000000000000000000000000000/title/00040000/0f475000/content/00000000.app"
-azahar -i "$PWD/3ds/OpenGamepad.cia" "$app_file"
+azahar -i "$PWD/3ds/OpenGamepad.cia"
+sleep 5
+pkill -9 -f squashfs-root; sleep 1
+find "$sd" -name "*.app" | tee shots/installed.txt
+azahar "$(head -1 shots/installed.txt)"
 window 5
 shot 09-cia
 tap 260 205
 shot 10-cia-options
 pkill -9 -f squashfs-root; sleep 1
-find "$sd" -name "*.app" > shots/installed.txt
 cp ~/.local/share/azahar-emu/log/*.txt shots/ 2>/dev/null
 cat shots/pc.txt
+pkill openbox
 grep -q "type 24" shots/pc.txt && [ -s shots/10-cia-options.png ] && [ -s shots/installed.txt ]
