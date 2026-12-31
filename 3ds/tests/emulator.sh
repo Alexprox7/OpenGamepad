@@ -19,7 +19,7 @@ camera_outer_right_name\\default=false
 camera_outer_right_config=$PWD/3ds/tests/qr.pgm
 camera_outer_right_config\\default=false
 I
-azahar() { /tmp/squashfs-root/AppRun "$@" >> shots/azahar.txt 2>&1 & app=$!; }
+azahar() { /tmp/squashfs-root/AppRun "$@" >> shots/azahar.txt 2>&1 & }
 shot() { sleep "${2:-1}"; import -window root "shots/$1.png"; }
 key() { xdotool keydown "$1"; sleep .3; xdotool keyup "$1"; sleep .2; }
 window() {
@@ -60,7 +60,7 @@ kill $pc
 shot 07-lost 2
 tap 150 205                      # stop
 shot 08-stopped
-kill $app; wait $app 2>/dev/null
+pkill -9 -f squashfs-root; sleep 1
 
 # The .cia, installed, in a language the console does not have.
 sd=~/.local/share/azahar-emu/sdmc
@@ -72,7 +72,7 @@ window 5
 shot 09-cia
 tap 260 205
 shot 10-cia-options
-kill $app; wait $app 2>/dev/null
+pkill -9 -f squashfs-root; sleep 1
 find "$sd" -name "*.app" > shots/installed.txt
 cp ~/.local/share/azahar-emu/log/*.txt shots/ 2>/dev/null
 cat shots/pc.txt

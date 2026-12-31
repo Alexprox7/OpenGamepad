@@ -101,16 +101,16 @@ void uiTop(const Ui *u) {
 	if (u->net == NET_LOST) {
 		nub(NUB_SORRY, -12);
 		title(SAY(LOST), 58);
-		gfxText(24, 122, T_SMALL, LEFT, INK, 214, SAY(RETRYING));
-		gfxText(24, 142, T_SMALL, LEFT, INK, 214, SAY(PC_ON));
+		gfxText(24, 122, T_SMALL, LEFT, INK, 222, SAY(RETRYING));
+		gfxText(24, 142, T_SMALL, LEFT, INK, 222, SAY(PC_ON));
 	} else if (low) {
 		nub(NUB_SLEEPS, 0);
 		title(SAY(LOW), 58);
-		gfxText(24, 122, T_SMALL, LEFT, INK, 214, SAY(CHARGE));
+		gfxText(24, 122, T_SMALL, LEFT, INK, 222, SAY(CHARGE));
 	} else if (u->net == NET_ON || u->net == NET_CONNECTING) {
 		nub(NUB_OK, 0);
 		title(u->host.name[0] ? u->host.name : u->host.ip, 58);
-		gfxText(24, 84, T_MID, LEFT, INK, 214, SAY(u->net == NET_ON ? CONNECTED : CONNECTING));
+		gfxText(24, 84, T_MID, LEFT, INK, 222, SAY(u->net == NET_ON ? CONNECTED : CONNECTING));
 		if (u->net == NET_ON && u->player >= 0) {
 			char text[32];
 			snprintf(text, sizeof text, SAY(PLAYER), u->player + 1);
@@ -120,14 +120,14 @@ void uiTop(const Ui *u) {
 	} else if (u->net == NET_NO_WIFI) {
 		nub(NUB_SLEEPS, 0);
 		title(SAY(NO_WIFI), 58);
-		gfxText(24, 122, T_SMALL, LEFT, INK, 214, SAY(NO_WIFI_HINT));
+		gfxText(24, 122, T_SMALL, LEFT, INK, 222, SAY(NO_WIFI_HINT));
 	} else {
 		nub(u->hostCount ? NUB_HAPPY : NUB_OK, 0);
 		if (u->hostCount) title("OpenGamepad", 58);
 		else {
 			title(SAY(SEARCHING), 58);
-			gfxText(24, 122, T_SMALL, LEFT, INK, 214, SAY(OPEN_COMPANION));
-			gfxText(24, 142, T_SMALL, LEFT, INK, 214, SAY(SAME_NETWORK));
+			gfxText(24, 122, T_SMALL, LEFT, INK, 222, SAY(OPEN_COMPANION));
+			gfxText(24, 142, T_SMALL, LEFT, INK, 222, SAY(SAME_NETWORK));
 		}
 	}
 	battery(u);
@@ -136,7 +136,7 @@ void uiTop(const Ui *u) {
 // --- Lower screen
 
 static const OgBox WIDE = {Z_NONE, 14, 184, 286, 42}, HOME[3] = {{Z_NONE, 12, 184, 50, 42}, {Z_NONE, 71, 184, 146, 42}, {Z_NONE, 226, 184, 78, 42}},
-	THIRD[3] = {{Z_NONE, 10, 192, 92, 36}, {Z_NONE, 111, 192, 92, 36}, {Z_NONE, 212, 192, 94, 36}};
+	THIRD[3] = {{Z_NONE, 10, 192, 74, 36}, {Z_NONE, 93, 192, 104, 36}, {Z_NONE, 206, 192, 100, 36}};
 static OgBox rowBox(int i) { return (OgBox){Z_NONE, 14, 12 + i * 42, 286, 34}; }
 static OgBox optionBox(int i) { return (OgBox){Z_NONE, 10, 8 + i * 36, 296, 29}; }
 static bool in(const OgBox *b, int x, int y) { return x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h; }
